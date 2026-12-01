@@ -20,4 +20,9 @@ interface AuthRepository {
     suspend fun requestPasswordReset( // Allows the function to suspend during asynchronous operations, such as network requests
         email: String // Receives the user's email as a parameter
     ): Boolean // returns a Boolean indicating whether the password reset request was successful (true) or not (false)
+
+    // Sign in with Google
+    suspend fun googleSignIn(
+        email: String // Receives the user's email as a parameter
+    ): Boolean // returns a Boolean indicating whether the Google sign-in was successful (true) or
 }

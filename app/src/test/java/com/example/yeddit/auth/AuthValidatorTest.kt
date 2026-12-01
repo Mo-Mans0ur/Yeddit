@@ -27,7 +27,7 @@ class AuthValidatorTest {
 
     }
 
-    // Test whether a non-yeditepe email is rejected
+    // Test whether a non-Yeditepe email is rejected
     @Test
     fun nonStudentEmailIsRejected() {
 

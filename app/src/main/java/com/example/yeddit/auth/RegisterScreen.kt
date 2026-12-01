@@ -1,6 +1,9 @@
+
 package com.example.yeddit.auth
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -8,12 +11,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -21,6 +25,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
@@ -30,21 +37,57 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun RegisterScreen(
-    viewModel: RegisterViewModel, // The ViewModel that manages the state and logic for the registration screen
-    onRegisterSuccess: () -> Unit, // A callback function that will be called when the registration is successful
-    onSignInClick: () -> Unit, // A callback function that will be called when the "Sign In" button is clicked
-    onBackClick: () -> Unit, // A callback function that will be called when the "Back" button is clicked
-    modifier: Modifier = Modifier // A modifier that can be used to customize the layout and appearance
+    viewModel: RegisterViewModel,
+    onRegisterSuccess: () -> Unit,
+    onGoogleSignInSuccess: () -> Unit,
+    onSignInClick: () -> Unit,
+    onBackClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
 
-    //observes the registration UI state
+    // Observes the registration UI state
     val uiState by viewModel.uiState.collectAsState()
 
-    // Navigates after successful registration
+    // Controls the visibility of the Google account selector
+    var showGoogleAccountSelector by remember {
+        mutableStateOf(false)
+    }
+
+    // Determines whether the user can interact with the screen
+    val isInteractionEnabled =
+        !uiState.isLoading &&
+                !uiState.isRegistered &&
+                !uiState.isGoogleAuthenticated
+
+    // Navigates after successful regular registration
     LaunchedEffect(uiState.isRegistered) {
         if (uiState.isRegistered) {
-            onRegisterSuccess() // Call the onRegisterSuccess callback when the user is registered
+            onRegisterSuccess()
         }
+    }
+
+    // Navigates after successful Google authentication
+    LaunchedEffect(uiState.isGoogleAuthenticated) {
+        if (uiState.isGoogleAuthenticated) {
+            onGoogleSignInSuccess()
+        }
+    }
+
+    // Displays the simulated Google account selection dialog
+    if (showGoogleAccountSelector) {
+        GoogleAccountSelector(
+            onAccountSelected = { email ->
+
+                // Closes the account selector
+                showGoogleAccountSelector = false
+
+                // Authenticates using the selected account
+                viewModel.registerWithGoogle(email)
+            },
+            onDismiss = {
+                showGoogleAccountSelector = false
+            }
+        )
     }
 
     Column(
@@ -54,11 +97,14 @@ fun RegisterScreen(
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+
+        // Back button
         TextButton(
             onClick = onBackClick,
-            modifier = Modifier.align(Alignment.Start)
+            modifier = Modifier.align(Alignment.Start),
+            enabled = isInteractionEnabled
         ) {
-            Text(text = "Back")
+            Text("Back")
         }
 
         Spacer(modifier = Modifier.padding(32.dp))
@@ -86,10 +132,9 @@ fun RegisterScreen(
                 Text("Full Name")
             },
             singleLine = true,
-            enabled = !uiState.isLoading && !uiState.isRegistered,
-            modifier = Modifier.fillMaxWidth() // Disable the full name input field when a registration request is in progress or the user is already registered
+            enabled = isInteractionEnabled,
+            modifier = Modifier.fillMaxWidth()
         )
-
 
         Spacer(modifier = Modifier.padding(16.dp))
 
@@ -104,7 +149,7 @@ fun RegisterScreen(
                 keyboardType = KeyboardType.Email
             ),
             singleLine = true,
-            enabled = !uiState.isLoading && !uiState.isRegistered, // Disable the email input field when a registration request is in progress or the user is already registered
+            enabled = isInteractionEnabled,
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -128,7 +173,7 @@ fun RegisterScreen(
             trailingIcon = {
                 TextButton(
                     onClick = viewModel::togglePasswordVisibility,
-                    enabled = !uiState.isLoading && !uiState.isRegistered // Disable the toggle button when a registration request is in progress or the user is already registered
+                    enabled = isInteractionEnabled
                 ) {
                     Text(
                         text = if (uiState.isPasswordVisible) {
@@ -140,11 +185,11 @@ fun RegisterScreen(
                 }
             },
             singleLine = true,
-            enabled = !uiState.isLoading && !uiState.isRegistered, // Disable the password input field when a registration request is in progress or the user is already registered
+            enabled = isInteractionEnabled,
             modifier = Modifier.fillMaxWidth()
         )
 
-        // Display validation or registration error
+        // Displays validation or authentication errors
         uiState.errorMessage?.let { errorMessage ->
 
             Spacer(modifier = Modifier.padding(12.dp))
@@ -159,30 +204,68 @@ fun RegisterScreen(
 
         Spacer(modifier = Modifier.padding(24.dp))
 
-        // Registration button
+        // Regular registration button
         Button(
             onClick = viewModel::register,
-            enabled = !uiState.isLoading && !uiState.isRegistered, // Disable the registration button when a registration request is in progress or the user is already registered
+            enabled = isInteractionEnabled,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(50.dp)
-        ){
+        ) {
             if (uiState.isLoading) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(24.dp),
-                    strokeWidth = 2.dp,
+                    strokeWidth = 2.dp
                 )
             } else {
                 Text("Create")
             }
         }
 
-        Spacer(modifier = Modifier.padding(24.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
-        // Navigate to log in screen
+        // Divider between regular registration and Google Sign-In
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            HorizontalDivider(
+                modifier = Modifier.weight(1f)
+            )
+
+            Text(
+                text = "or",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            HorizontalDivider(
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        // Opens the simulated Google account selector
+        OutlinedButton(
+            onClick = {
+                showGoogleAccountSelector = true
+            },
+            enabled = isInteractionEnabled,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(50.dp)
+        ) {
+            Text("Continue with Google")
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        // Navigates to the login screen
         TextButton(
             onClick = onSignInClick,
-            enabled = !uiState.isLoading
+            enabled = isInteractionEnabled
         ) {
             Text("Already have an account? Sign In")
         }

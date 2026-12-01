@@ -81,4 +81,14 @@ class DemoAuthRepository : AuthRepository {
         // no actual email is sent in this demo implementation
         return true
     }
+
+    // Sign in with Google
+    override suspend fun googleSignIn(
+        email: String
+    ): Boolean {
+
+        val validationError = AuthValidator.validateEmail(email)
+
+        return validationError == null // Returns true if the email is valid, false otherwise
+    }
 }

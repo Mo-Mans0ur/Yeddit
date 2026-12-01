@@ -1,3 +1,4 @@
+
 package com.example.yeddit.auth
 
 import androidx.compose.runtime.Composable
@@ -20,16 +21,21 @@ fun AuthNavigation(
         startDestination = AuthDestination.Welcome.name,
         modifier = modifier
     ) {
+
         // Welcome screen
         composable(
             route = AuthDestination.Welcome.name
         ) {
             WelcomeScreen(
                 onSignInClick = {
-                    navController.navigate(AuthDestination.Login.name)
+                    navController.navigate(
+                        AuthDestination.Login.name
+                    )
                 },
                 onCreateAccountClick = {
-                    navController.navigate(AuthDestination.Register.name)
+                    navController.navigate(
+                        AuthDestination.Register.name
+                    )
                 }
             )
         }
@@ -43,6 +49,7 @@ fun AuthNavigation(
             LoginScreen(
                 viewModel = loginViewModel,
 
+                // Navigates to the home screen after successful login
                 onLoginSuccess = {
                     navController.navigate(
                         AuthDestination.Home.name
@@ -56,6 +63,7 @@ fun AuthNavigation(
                         launchSingleTop = true
                     }
                 },
+
                 onBackClick = {
                     navController.popBackStack()
                 },
@@ -65,6 +73,7 @@ fun AuthNavigation(
                         AuthDestination.ForgotPassword.name
                     )
                 },
+
                 onCreateAccountClick = {
                     navController.navigate(
                         AuthDestination.Register.name
@@ -82,6 +91,7 @@ fun AuthNavigation(
             RegisterScreen(
                 viewModel = registerViewModel,
 
+                // Navigates to login after regular registration
                 onRegisterSuccess = {
                     navController.navigate(
                         AuthDestination.Login.name
@@ -96,6 +106,22 @@ fun AuthNavigation(
                     }
                 },
 
+                // Navigates directly to home after Google authentication
+                onGoogleSignInSuccess = {
+                    navController.navigate(
+                        AuthDestination.Home.name
+                    ) {
+                        popUpTo(
+                            AuthDestination.Welcome.name
+                        ) {
+                            inclusive = true
+                        }
+
+                        launchSingleTop = true
+                    }
+                },
+
+                // Navigates to login when Sign In is clicked
                 onSignInClick = {
                     navController.navigate(
                         AuthDestination.Login.name
@@ -131,19 +157,15 @@ fun AuthNavigation(
                 },
 
                 onSignInClick = {
-                    navController.popBackStack(
-
-                    )
+                    navController.popBackStack()
                 }
             )
         }
 
-        // Temporary home screen after successful login
+        // Temporary home screen after successful authentication
         composable(
             route = AuthDestination.Home.name
         ) {
-
-
             LoginSuccessScreen()
         }
     }

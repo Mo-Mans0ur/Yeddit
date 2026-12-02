@@ -1,10 +1,16 @@
+
 package com.example.yeddit.auth.network
 
 import com.example.yeddit.auth.AuthRepository
+import com.example.yeddit.auth.session.SessionManager
 
 class RemoteAuthRepository(
     private val authApiService: AuthApiService =
-        RetrofitClient.authApiService
+        RetrofitClient.authApiService,
+
+    private val sessionManager: SessionManager =
+        SessionManager.instance
+
 ) : AuthRepository {
 
     // Authenticate a student through Mockoon
@@ -12,15 +18,36 @@ class RemoteAuthRepository(
         email: String,
         password: String
     ): Boolean {
+
         val request = LoginRequest(
-            email.trim(),
+            email = email.trim(),
             password = password
         )
 
         val response = authApiService.login(request)
 
-        return response.isSuccessful &&
-                response.body()?.success == true
+        val responseBody = response.body()
+
+        // Checks whether authentication was successful
+        if (
+            response.isSuccessful &&
+            responseBody?.success == true
+        ) {
+
+            val user = responseBody.user
+
+            // A successful login must return a user
+            if (user == null) {
+                return false
+            }
+
+            // Stores the authenticated user
+            sessionManager.createSession(user)
+
+            return true
+        }
+
+        return false
     }
 
     // Register a new student through Mockoon
@@ -31,8 +58,8 @@ class RemoteAuthRepository(
     ): Boolean {
 
         val request = RegisterRequest(
-            fullName.trim(),
-            email.trim(),
+            fullName = fullName.trim(),
+            email = email.trim(),
             password = password
         )
 
@@ -48,7 +75,7 @@ class RemoteAuthRepository(
     ): Boolean {
 
         val request = ForgotPasswordRequest(
-            email.trim()
+            email = email.trim()
         )
 
         val response = authApiService.forgotPassword(request)
@@ -57,17 +84,38 @@ class RemoteAuthRepository(
                 response.body()?.success == true
     }
 
-    // Sign in with Google
+    // Authenticate using simulated Google Sign-In
     override suspend fun googleSignIn(
         email: String
     ): Boolean {
+
         val request = GoogleSignInRequest(
             email = email.trim()
         )
 
         val response = authApiService.googleSignIn(request)
 
-        return response.isSuccessful &&
-                response.body()?.success == true
+        val responseBody = response.body()
+
+        // Checks whether Google authentication succeeded
+        if (
+            response.isSuccessful &&
+            responseBody?.success == true
+        ) {
+
+            val user = responseBody.user
+
+            // A successful login must return a user
+            if (user == null) {
+                return false
+            }
+
+            // Stores the authenticated Google user
+            sessionManager.createSession(user)
+
+            return true
+        }
+
+        return false
     }
 }

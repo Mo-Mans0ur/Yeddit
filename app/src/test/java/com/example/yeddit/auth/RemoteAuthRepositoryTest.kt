@@ -1,16 +1,20 @@
+
 package com.example.yeddit.auth
 
 import com.example.yeddit.auth.network.AuthApiService
 import com.example.yeddit.auth.network.AuthResponse
+import com.example.yeddit.auth.network.AuthUser
 import com.example.yeddit.auth.network.ForgotPasswordRequest
 import com.example.yeddit.auth.network.GoogleSignInRequest
 import com.example.yeddit.auth.network.LoginRequest
 import com.example.yeddit.auth.network.RegisterRequest
 import com.example.yeddit.auth.network.RemoteAuthRepository
+import com.example.yeddit.auth.session.SessionManager
 import kotlinx.coroutines.runBlocking
 import okhttp3.ResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
@@ -22,26 +26,35 @@ class RemoteAuthRepositoryTest {
     // Fake API service used instead of RetrofitClient
     private class FakeAuthApiService : AuthApiService {
 
+        // Simulated authenticated user
+        val demoUser = AuthUser(
+            id = 1,
+            fullName = "Demo Student",
+            email = "demo@std.yeditepe.edu.tr"
+        )
+
         // Default successful API response
         var response: Response<AuthResponse> =
             Response.success(
                 AuthResponse(
                     success = true,
-                    message = "Success"
+                    message = "Success",
+                    user = demoUser
                 )
             )
 
         // Optional exception for testing network failures
         var networkException: IOException? = null
 
-        // Stores the requests received from the repository
+        // Stores requests received from the repository
         var lastLoginRequest: LoginRequest? = null
         var lastRegisterRequest: RegisterRequest? = null
         var lastForgotPasswordRequest: ForgotPasswordRequest? = null
         var lastGoogleSignInRequest: GoogleSignInRequest? = null
 
-        // Returns the configured response or throws a network exception
+        // Returns the configured response or throws an exception
         private fun getApiResponse(): Response<AuthResponse> {
+
             networkException?.let {
                 throw it
             }
@@ -86,12 +99,16 @@ class RemoteAuthRepositoryTest {
         }
     }
 
-    // Creates a fake API service for each test
+    // Creates an independent fake API for each test
     private val fakeApiService = FakeAuthApiService()
 
-    // Injects the fake API instead of using a real network connection
+    // Creates an independent session for each test
+    private val sessionManager = SessionManager()
+
+    // Injects the fake API and isolated session manager
     private val repository = RemoteAuthRepository(
-        authApiService = fakeApiService
+        authApiService = fakeApiService,
+        sessionManager = sessionManager
     )
 
     // Creates an unsuccessful HTTP response
@@ -174,6 +191,13 @@ class RemoteAuthRepositoryTest {
     @Test
     fun successfulPasswordResetReturnsTrue() = runBlocking {
 
+        fakeApiService.response = Response.success(
+            AuthResponse(
+                success = true,
+                message = "Password reset requested"
+            )
+        )
+
         val result = repository.requestPasswordReset(
             email = "demo@std.yeditepe.edu.tr"
         )
@@ -218,7 +242,7 @@ class RemoteAuthRepositoryTest {
         assertFalse(result)
     }
 
-    // Tests an HTTP 200 response with success set to false
+    // Tests HTTP 200 with success set to false
     @Test
     fun unsuccessfulResponseBodyReturnsFalse() = runBlocking {
 
@@ -266,7 +290,7 @@ class RemoteAuthRepositoryTest {
         )
     }
 
-    // Tests whether passwords are preserved exactly as entered
+    // Tests whether passwords are preserved exactly
     @Test
     fun loginPasswordIsNotModified() = runBlocking {
 
@@ -281,7 +305,7 @@ class RemoteAuthRepositoryTest {
         )
     }
 
-    // Tests whether registration fields are trimmed correctly
+    // Tests whether registration fields are trimmed
     @Test
     fun registrationFieldsAreTrimmed() = runBlocking {
 
@@ -357,5 +381,175 @@ class RemoteAuthRepositoryTest {
                 exception.message
             )
         }
+    }
+
+    // SESSION MANAGEMENT TESTS
+
+    // Tests whether successful login creates a session
+    @Test
+    fun successfulLoginCreatesSession() = runBlocking {
+
+        val result = repository.login(
+            email = "demo@std.yeditepe.edu.tr",
+            password = "yeddit123"
+        )
+
+        assertTrue(result)
+        assertTrue(sessionManager.isLoggedIn)
+
+        assertEquals(
+            fakeApiService.demoUser,
+            sessionManager.getUser()
+        )
+    }
+
+    // Tests whether Google authentication creates a session
+    @Test
+    fun successfulGoogleSignInCreatesSession() = runBlocking {
+
+        val googleUser = AuthUser(
+            id = 82595,
+            fullName = "Google Student",
+            email = "google@std.yeditepe.edu.tr"
+        )
+
+        fakeApiService.response = Response.success(
+            AuthResponse(
+                success = true,
+                message = "Google sign-in successful",
+                user = googleUser
+            )
+        )
+
+        val result = repository.googleSignIn(
+            email = "google@std.yeditepe.edu.tr"
+        )
+
+        assertTrue(result)
+        assertTrue(sessionManager.isLoggedIn)
+
+        assertEquals(
+            googleUser,
+            sessionManager.getUser()
+        )
+    }
+
+    // Tests whether failed login leaves the session empty
+    @Test
+    fun failedLoginDoesNotCreateSession() = runBlocking {
+
+        fakeApiService.response = createErrorResponse(401)
+
+        val result = repository.login(
+            email = "demo@std.yeditepe.edu.tr",
+            password = "wrongpassword"
+        )
+
+        assertFalse(result)
+        assertFalse(sessionManager.isLoggedIn)
+        assertNull(sessionManager.getUser())
+    }
+
+    // Tests whether rejected Google login leaves the session empty
+    @Test
+    fun failedGoogleSignInDoesNotCreateSession() = runBlocking {
+
+        fakeApiService.response = createErrorResponse(403)
+
+        val result = repository.googleSignIn(
+            email = "student@gmail.com"
+        )
+
+        assertFalse(result)
+        assertFalse(sessionManager.isLoggedIn)
+        assertNull(sessionManager.getUser())
+    }
+
+    // Tests login with a successful response but no user
+    @Test
+    fun loginWithoutUserReturnsFalse() = runBlocking {
+
+        fakeApiService.response = Response.success(
+            AuthResponse(
+                success = true,
+                message = "Login successful",
+                user = null
+            )
+        )
+
+        val result = repository.login(
+            email = "demo@std.yeditepe.edu.tr",
+            password = "yeddit123"
+        )
+
+        assertFalse(result)
+        assertFalse(sessionManager.isLoggedIn)
+        assertNull(sessionManager.getUser())
+    }
+
+    // Tests Google login with missing user information
+    @Test
+    fun googleSignInWithoutUserReturnsFalse() = runBlocking {
+
+        fakeApiService.response = Response.success(
+            AuthResponse(
+                success = true,
+                message = "Google sign-in successful",
+                user = null
+            )
+        )
+
+        val result = repository.googleSignIn(
+            email = "demo@std.yeditepe.edu.tr"
+        )
+
+        assertFalse(result)
+        assertFalse(sessionManager.isLoggedIn)
+        assertNull(sessionManager.getUser())
+    }
+
+    // Tests whether registration avoids creating a session
+    @Test
+    fun registrationDoesNotCreateSession() = runBlocking {
+
+        fakeApiService.response = Response.success(
+            201,
+            AuthResponse(
+                success = true,
+                message = "Account created",
+                user = fakeApiService.demoUser
+            )
+        )
+
+        val result = repository.register(
+            fullName = "Demo Student",
+            email = "demo@std.yeditepe.edu.tr",
+            password = "yeddit123"
+        )
+
+        assertTrue(result)
+        assertFalse(sessionManager.isLoggedIn)
+        assertNull(sessionManager.getUser())
+    }
+
+    // Tests whether password recovery avoids creating a session
+    @Test
+    fun passwordResetDoesNotCreateSession() = runBlocking {
+
+        fakeApiService.response = Response.success(
+            AuthResponse(
+                success = true,
+                message = "Password reset requested",
+                user = fakeApiService.demoUser
+            )
+        )
+
+        val result = repository.requestPasswordReset(
+            email = "demo@std.yeditepe.edu.tr"
+        )
+
+        assertTrue(result)
+        assertFalse(sessionManager.isLoggedIn)
+        assertNull(sessionManager.getUser())
     }
 }

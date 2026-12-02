@@ -17,7 +17,7 @@
       "responses": [
         {
           "uuid": "970546b7-c7a8-4fb7-93a6-89c5d664b516",
-          "body": "{\n    \"success\": true,\n    \"message\": \"Login successful\",\n    \"user\": {\n        \"id\": 1,\n        \"fullName\": \"Demo Student\",\n        \"email\": \"demo@std.yeditepe.edu.tr\"\n    }\n}",
+          "body": "{\n  \"success\": true,\n  \"message\": \"Login successful\",\n  \"user\":\n  {{#each (dataRaw 'users')}}\n    {{#if (eq (lowercase this.email) (lowercase (bodyRaw 'email')))}}\n      {{#if (eq this.password (bodyRaw 'password'))}}\n        {{{stringify (object id=this.id fullName=this.fullName email=this.email)}}}\n      {{/if}}\n    {{/if}}\n  {{/each}}\n}",
           "latency": 0,
           "statusCode": 200,
           "label": "",
@@ -33,48 +33,17 @@
           "sendFileAsBody": false,
           "rules": [
             {
-              "target": "body",
-              "modifier": "email",
-              "value": "^[dD][eE][mM][oO]@[sS][tT][dD]\\.[yY][eE][dD][iI][tT][eE][pP][eE]\\.[eE][dD][uU]\\.[tT][rR]$",
+              "target": "templating",
+              "modifier": "{{#each (dataRaw 'users')}}{{#if (eq (lowercase this.email) (lowercase (bodyRaw 'email')))}}{{#if (eq this.password (bodyRaw 'password'))}}1{{/if}}{{/if}}{{/each}}",
+              "value": "^1+$",
               "invert": false,
               "operator": "regex"
-            },
-            {
-              "target": "body",
-              "modifier": "password",
-              "value": "yeddit123",
-              "invert": false,
-              "operator": "equals"
             }
           ],
           "rulesOperator": "AND",
           "disableTemplating": false,
           "fallbackTo404": false,
           "default": false,
-          "crudKey": "id",
-          "callbacks": []
-        },
-        {
-          "uuid": "252915ec-5e85-4d03-9a48-0b49c35bcacc",
-          "body": "{\n    \"success\": false,\n    \"message\": \"Incorrect email or password\"\n}",
-          "latency": 0,
-          "statusCode": 401,
-          "label": "",
-          "headers": [
-            {
-              "key": "Content-Type",
-              "value": "application/json"
-            }
-          ],
-          "bodyType": "INLINE",
-          "filePath": "",
-          "databucketID": "",
-          "sendFileAsBody": false,
-          "rules": [],
-          "rulesOperator": "OR",
-          "disableTemplating": false,
-          "fallbackTo404": false,
-          "default": true,
           "crudKey": "id",
           "callbacks": []
         },
@@ -107,6 +76,30 @@
           "disableTemplating": false,
           "fallbackTo404": false,
           "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "252915ec-5e85-4d03-9a48-0b49c35bcacc",
+          "body": "{\n    \"success\": false,\n    \"message\": \"Incorrect email or password\"\n}",
+          "latency": 0,
+          "statusCode": 401,
+          "label": "",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
           "crudKey": "id",
           "callbacks": []
         }
@@ -222,8 +215,40 @@
           "callbacks": []
         },
         {
+          "uuid": "4627a656-afb8-47a8-90c4-81e8d1c6d1a1",
+          "body": "{\n  \"success\": false,\n  \"message\": \"An account with this email already exists\"\n}",
+          "latency": 0,
+          "statusCode": 409,
+          "label": "",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": ""
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "templating",
+              "modifier": "{{#each (dataRaw 'users')}}{{#if (eq (lowercase this.email) (lowercase (bodyRaw 'email')))}}1{{/if}}{{/each}}",
+              "value": "^1+$",
+              "invert": false,
+              "operator": "regex"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
           "uuid": "32987d3f-9da4-4372-a618-ef7270c73979",
-          "body": "{\n    \"success\": true,\n    \"message\": \"Account created successfully\"\n}",
+          "body": "{{setData 'push' 'users' '' (object id=(faker 'number.int' min=1000 max=999999) fullName=(bodyRaw 'fullName') email=(lowercase (bodyRaw 'email')) password=(bodyRaw 'password') provider='email')}}\n{\n  \"success\": true,\n  \"message\": \"Account created successfully\"\n}",
           "latency": 0,
           "statusCode": 201,
           "label": "",
@@ -436,8 +461,40 @@
           "callbacks": []
         },
         {
+          "uuid": "6cad10b2-e037-45bd-bbde-6330c169c9b2",
+          "body": "{\n  \"success\": true,\n  \"message\": \"Google sign-in successful\",\n  \"user\":\n  {{#each (dataRaw 'users')}}\n    {{#if (eq (lowercase this.email) (lowercase (bodyRaw 'email')))}}\n      {{{stringify (object id=this.id fullName=this.fullName email=this.email)}}}\n    {{/if}}\n  {{/each}}\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Google - Existing account",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "templating",
+              "modifier": "{{#each (dataRaw 'users')}}{{#if (eq (lowercase this.email) (lowercase (bodyRaw 'email')))}}1{{/if}}{{/each}}",
+              "value": "^1$",
+              "invert": false,
+              "operator": "regex"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
           "uuid": "a99fcc41-5461-470a-9f73-108d81510aa7",
-          "body": "{\n    \"success\": true,\n    \"message\": \"Google sign-in successful\",\n    \"user\": {\n        \"id\": 1,\n        \"fullName\": \"Demo Student\",\n        \"email\": \"demo@std.yeditepe.edu.tr\"\n    }\n}",
+          "body": "\n{{setData 'push' 'users' '' (object id=(faker 'number.int' min=1000 max=999999) fullName='Google Student' email=(lowercase (bodyRaw 'email')) provider='google')}}\n{\n  \"success\": true,\n  \"message\": \"Google sign-in successful\",\n  \"user\":\n  {{#each (dataRaw 'users')}}\n    {{#if (eq (lowercase this.email) (lowercase (bodyRaw 'email')))}}\n      {{{stringify (object id=this.id fullName=this.fullName email=this.email)}}}\n    {{/if}}\n  {{/each}}\n}\n",
           "latency": 0,
           "statusCode": 200,
           "label": "",
@@ -447,6 +504,37 @@
               "value": "application/json"
             }
           ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "7ab2f698-2e3c-4cff-a2c0-d3cfb14eba9d",
+      "type": "http",
+      "documentation": "",
+      "method": "get",
+      "endpoint": "debug/users",
+      "responses": [
+        {
+          "uuid": "1b22f88a-e87d-4de0-9201-87e1cfb0bb0c",
+          "body": "{\n  \"totalUsers\": {{len (dataRaw 'users')}}\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "",
+          "headers": [],
           "bodyType": "INLINE",
           "filePath": "",
           "databucketID": "",
@@ -481,6 +569,10 @@
     {
       "type": "route",
       "uuid": "834c9b4c-68ad-4c53-a3e1-4970a562ef7c"
+    },
+    {
+      "type": "route",
+      "uuid": "7ab2f698-2e3c-4cff-a2c0-d3cfb14eba9d"
     }
   ],
   "proxyMode": false,
@@ -526,6 +618,14 @@
       "value": ""
     }
   ],
-  "data": [],
+  "data": [
+    {
+      "uuid": "35b6d8da-260b-430b-8065-56e8fa2282b9",
+      "id": "ja7y",
+      "name": "users",
+      "documentation": "",
+      "value": "\n[\n  {\n    \"id\": 1,\n    \"fullName\": \"Demo Student\",\n    \"email\": \"demo@std.yeditepe.edu.tr\",\n    \"password\": \"yeddit123\",\n    \"provider\": \"email\"\n  }\n]\n"
+    }
+  ],
   "callbacks": []
 }

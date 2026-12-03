@@ -1,9 +1,13 @@
-
 package com.example.yeddit.auth
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -16,15 +20,29 @@ fun AuthNavigation(
     modifier: Modifier = Modifier
 ) {
 
+    // Retrieves the application context
+    val context = LocalContext.current
+
     // Controls navigation between screens
     val navController = rememberNavController()
 
     // Retrieves the shared session manager
     val sessionManager = SessionManager.instance
 
+    // Creates persistent language storage
+    val languageStorage = remember(context) {
+        AuthLanguageStorage(context)
+    }
+
+    // Restores the previously selected language
+    var selectedLanguage by rememberSaveable {
+        mutableStateOf(
+            languageStorage.loadLanguage()
+        )
+    }
+
     // Determines the starting screen based on the saved session
     val startDestination = remember {
-
         if (sessionManager.isLoggedIn) {
 
             AuthDestination.Home.name
@@ -47,6 +65,16 @@ fun AuthNavigation(
         ) {
 
             WelcomeScreen(
+                selectedLanguage = selectedLanguage,
+
+                onLanguageSelected = { language ->
+
+                    // Updates the current language
+                    selectedLanguage = language
+
+                    // Saves the language permanently
+                    languageStorage.saveLanguage(language)
+                },
 
                 onSignInClick = {
 
@@ -73,6 +101,8 @@ fun AuthNavigation(
 
             LoginScreen(
                 viewModel = loginViewModel,
+
+                selectedLanguage = selectedLanguage,
 
                 // Navigates to Home after successful login
                 onLoginSuccess = {
@@ -121,6 +151,8 @@ fun AuthNavigation(
 
             RegisterScreen(
                 viewModel = registerViewModel,
+
+                selectedLanguage = selectedLanguage,
 
                 // Navigates to Login after regular registration
                 onRegisterSuccess = {
@@ -191,6 +223,8 @@ fun AuthNavigation(
             ForgotPasswordScreen(
                 viewModel = forgotPasswordViewModel,
 
+                selectedLanguage = selectedLanguage,
+
                 onBackClick = {
 
                     navController.popBackStack()
@@ -213,10 +247,11 @@ fun AuthNavigation(
 
                 onLogoutClick = {
 
-                    // Clears the in-memory and saved session
+                    // Clears the authentication session
                     sessionManager.clearSession()
 
-                    // Returns the user to the Welcome screen
+                    // Preserves the saved language preference
+
                     navController.navigate(
                         AuthDestination.Welcome.name
                     ) {

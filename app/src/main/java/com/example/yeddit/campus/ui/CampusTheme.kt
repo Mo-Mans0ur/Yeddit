@@ -1,0 +1,144 @@
+package com.example.yeddit.campus.ui
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.example.yeddit.R
+
+// Values measured from the Figma "etkinlik" frame (412 x 917) at 100-400% zoom.
+// Kept inside the campus package so the shared theme is not changed;
+// can move to ui/theme once the team agrees on one palette.
+object CampusColors {
+    val Maroon = Color(0xFF661A25)          // Katıl button, + button, badge, accents
+    val Background = Color(0xFFE6DCDB)      // screen + header background
+    val Surface = Color(0xFFFFFFFF)         // cards
+    val ChipBackground = Color(0xFFF9E4E9)  // "Öğrenci etkinliği" chip
+    val TextPrimary = Color(0xFF1B1B1B)     // titles
+    val TextSecondary = Color(0xFF696866)   // time / location rows
+    val TextBody = Color(0xFF6E6D6B)        // description
+    val TextMuted = Color(0xFF767573)       // "Ücretsiz"
+    val IconGrey = Color(0xFF595554)        // pin / camera icons
+    val HeaderDivider = Color(0xFFFFFCFB)
+    val HeaderSeparator = Color(0x80FFFFFF)
+    val NavBar = Color(0x99B37C80)          // translucent pink pill
+    val ImageButton = Color(0xB3FFFFFF)     // bookmark circle on photos
+    val Divider = Color(0xFFEFE7E6)
+    val Open = Color(0xFF2E7D4F)
+    val Closed = Color(0xFFB3261E)
+    val AttendeeDots = listOf(Color(0xFFC9A99A), Color(0xFFA1706B), Color(0xFF805044))
+}
+
+val Manrope = FontFamily(
+    Font(R.font.manrope_regular, FontWeight.Normal),
+    Font(R.font.manrope_medium, FontWeight.Medium),
+    Font(R.font.manrope_semibold, FontWeight.SemiBold),
+    Font(R.font.manrope_bold, FontWeight.Bold),
+    Font(R.font.manrope_extrabold, FontWeight.ExtraBold)
+)
+
+private val CampusColorScheme = lightColorScheme(
+    primary = CampusColors.Maroon,
+    onPrimary = Color.White,
+    primaryContainer = CampusColors.ChipBackground,
+    onPrimaryContainer = CampusColors.Maroon,
+    secondary = CampusColors.Maroon,
+    onSecondary = Color.White,
+    background = CampusColors.Background,
+    onBackground = CampusColors.TextPrimary,
+    surface = CampusColors.Surface,
+    onSurface = CampusColors.TextPrimary,
+    surfaceVariant = CampusColors.ChipBackground,
+    onSurfaceVariant = CampusColors.TextSecondary,
+    outline = CampusColors.Divider,
+    outlineVariant = CampusColors.Divider
+)
+
+private fun TextStyle.manrope() = copy(fontFamily = Manrope)
+
+private val CampusTypography = Typography().run {
+    Typography(
+        displayLarge = displayLarge.manrope(),
+        displayMedium = displayMedium.manrope(),
+        displaySmall = displaySmall.manrope(),
+        headlineLarge = headlineLarge.manrope(),
+        headlineMedium = headlineMedium.manrope(),
+        headlineSmall = headlineSmall.manrope(),
+        titleLarge = titleLarge.manrope(),
+        titleMedium = titleMedium.manrope(),
+        titleSmall = titleSmall.manrope(),
+        bodyLarge = bodyLarge.manrope(),
+        bodyMedium = bodyMedium.manrope(),
+        bodySmall = bodySmall.manrope(),
+        labelLarge = labelLarge.manrope(),
+        labelMedium = labelMedium.manrope(),
+        labelSmall = labelSmall.manrope()
+    )
+}
+
+// Text styles used by the campus screens (sizes measured from Figma)
+object CampusText {
+    val CardTitle = TextStyle(
+        fontFamily = Manrope, fontWeight = FontWeight.Bold,
+        fontSize = 20.sp, lineHeight = 28.sp, color = CampusColors.TextPrimary
+    )
+    val CompactTitle = TextStyle(
+        fontFamily = Manrope, fontWeight = FontWeight.Bold,
+        fontSize = 17.sp, lineHeight = 24.sp, color = CampusColors.TextPrimary
+    )
+    val Meta = TextStyle(
+        fontFamily = Manrope, fontWeight = FontWeight.Normal,
+        fontSize = 13.sp, lineHeight = 18.sp, color = CampusColors.TextSecondary
+    )
+    val Body = TextStyle(
+        fontFamily = Manrope, fontWeight = FontWeight.Normal,
+        fontSize = 14.sp, lineHeight = 20.sp, color = CampusColors.TextBody
+    )
+    val Chip = TextStyle(
+        fontFamily = Manrope, fontWeight = FontWeight.Medium,
+        fontSize = 12.sp, lineHeight = 16.sp, color = CampusColors.Maroon
+    )
+    val Club = TextStyle(
+        fontFamily = Manrope, fontWeight = FontWeight.Medium,
+        fontSize = 14.sp, lineHeight = 18.sp, color = CampusColors.Maroon
+    )
+    val Attendees = TextStyle(
+        fontFamily = Manrope, fontWeight = FontWeight.SemiBold,
+        fontSize = 13.sp, lineHeight = 16.sp, color = Color(0xFF1F1F1F)
+    )
+    val Price = TextStyle(
+        fontFamily = Manrope, fontWeight = FontWeight.Normal,
+        fontSize = 12.sp, lineHeight = 16.sp, color = CampusColors.TextMuted
+    )
+    val Button = TextStyle(
+        fontFamily = Manrope, fontWeight = FontWeight.SemiBold,
+        fontSize = 14.sp, lineHeight = 18.sp
+    )
+    val BadgeDay = TextStyle(
+        fontFamily = Manrope, fontWeight = FontWeight.ExtraBold,
+        fontSize = 16.sp, lineHeight = 20.sp, color = Color.White
+    )
+    val BadgeWeekday = TextStyle(
+        fontFamily = Manrope, fontWeight = FontWeight.Medium,
+        fontSize = 11.sp, lineHeight = 14.sp, color = Color.White
+    )
+    val SectionTitle = TextStyle(
+        fontFamily = Manrope, fontWeight = FontWeight.Bold,
+        fontSize = 18.sp, lineHeight = 24.sp, color = CampusColors.TextPrimary
+    )
+}
+
+@Composable
+fun CampusTheme(content: @Composable () -> Unit) {
+    MaterialTheme(
+        colorScheme = CampusColorScheme,
+        typography = CampusTypography,
+        content = content
+    )
+}

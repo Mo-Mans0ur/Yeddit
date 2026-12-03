@@ -1,0 +1,314 @@
+package com.example.yeddit.campus.events
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.yeddit.R
+import com.example.yeddit.campus.data.CampusEvent
+import com.example.yeddit.campus.data.EventCategory
+import com.example.yeddit.campus.data.hhmm
+import com.example.yeddit.campus.ui.AttendeeDots
+import com.example.yeddit.campus.ui.BookmarkCircle
+import com.example.yeddit.campus.ui.CampusColors
+import com.example.yeddit.campus.ui.CampusText
+import com.example.yeddit.campus.ui.CampusTheme
+import com.example.yeddit.campus.ui.CardShape
+import com.example.yeddit.campus.ui.CategoryChip
+import com.example.yeddit.campus.ui.DateBadge
+import com.example.yeddit.campus.ui.ErrorBox
+import com.example.yeddit.campus.ui.EventCover
+import com.example.yeddit.campus.ui.IconLine
+import com.example.yeddit.campus.ui.LoadingBox
+import com.example.yeddit.campus.ui.MaroonPillButton
+import java.time.LocalDate
+import java.time.LocalTime
+
+@Composable
+fun EventsScreen(
+    onEventClick: (CampusEvent) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: EventsViewModel = viewModel(),
+    bottomPadding: androidx.compose.ui.unit.Dp = 24.dp
+) {
+    val state by viewModel.uiState.collectAsState()
+    EventsContent(
+        state = state,
+        onEventClick = onEventClick,
+        onJoinClick = { viewModel.toggleJoin(it.id) },
+        onSaveClick = { viewModel.toggleSaved(it.id) },
+        onRetry = viewModel::loadEvents,
+        modifier = modifier,
+        bottomPadding = bottomPadding
+    )
+}
+
+// Stateless version, used by previews and tests.
+// Layout follows the Figma "etkinlik" frame: the first event is shown as the
+// large card (chip, description, attendees, Katıl), the rest as compact cards.
+@Composable
+fun EventsContent(
+    state: EventsUiState,
+    onEventClick: (CampusEvent) -> Unit,
+    onJoinClick: (CampusEvent) -> Unit,
+    onSaveClick: (CampusEvent) -> Unit,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+    bottomPadding: androidx.compose.ui.unit.Dp = 24.dp
+) {
+    when {
+        state.isLoading && state.events.isEmpty() -> LoadingBox(modifier)
+        state.errorMessage != null && state.events.isEmpty() ->
+            ErrorBox(state.errorMessage, onRetry, modifier)
+        else -> {
+            val events = state.visibleEvents
+            LazyColumn(
+                modifier = modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    start = 16.dp, end = 16.dp, top = 34.dp, bottom = bottomPadding
+                ),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                if (events.isEmpty()) {
+                    item {
+                        Text(
+                            if (state.onlySaved) "Henüz kaydettiğin etkinlik yok."
+                            else "Yaklaşan etkinlik yok.",
+                            style = CampusText.Meta,
+                            modifier = Modifier.fillMaxWidth().padding(24.dp)
+                        )
+                    }
+                }
+                itemsIndexed(events, key = { _, event -> event.id }) { index, event ->
+                    val pending = event.id in state.pendingEventIds
+                    if (index == 0) {
+                        FeaturedEventCard(
+                            event = event,
+                            isPending = pending,
+                            onClick = { onEventClick(event) },
+                            onJoinClick = { onJoinClick(event) },
+                            onSaveClick = { onSaveClick(event) }
+                        )
+                    } else {
+                        CompactEventCard(
+                            event = event,
+                            isPending = pending,
+                            onClick = { onEventClick(event) },
+                            onSaveClick = { onSaveClick(event) }
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Large card: 180dp photo + chip, title, time/place/club rows, description,
+// attendees and the Katıl button
+@Composable
+fun FeaturedEventCard(
+    event: CampusEvent,
+    isPending: Boolean,
+    onClick: () -> Unit,
+    onJoinClick: () -> Unit,
+    onSaveClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(CardShape)
+            .background(CampusColors.Surface)
+            .clickable(onClick = onClick)
+    ) {
+        CardPhoto(event, 180, isPending, onSaveClick)
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 16.dp)) {
+            CategoryChip(event.category.label)
+            Text(
+                event.title,
+                style = CampusText.CardTitle,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 8.dp)
+            )
+            Column(
+                Modifier.padding(top = 6.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                IconLine(
+                    R.drawable.campus_ic_clock,
+                    "${event.startTime.hhmm()}–${event.endTime.hhmm()}",
+                    iconTint = CampusColors.Maroon
+                )
+                IconLine(R.drawable.campus_ic_map_pin, event.location)
+                IconLine(organizerIcon(event.category), event.organizer)
+            }
+            Text(
+                event.description,
+                style = CampusText.Body,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 12.dp)
+            )
+            Row(
+                Modifier.fillMaxWidth().padding(top = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                AttendeeDots()
+                Column(Modifier.weight(1f).padding(start = 9.dp)) {
+                    Text("${event.attendeeCount} katılımcı", style = CampusText.Attendees)
+                    Text(
+                        if (event.isFree) "Ücretsiz" else "${event.priceTl} ₺",
+                        style = CampusText.Price
+                    )
+                }
+                JoinButton(event, isPending, onJoinClick)
+            }
+        }
+    }
+}
+
+// Compact card: 140dp photo + club, title and place
+@Composable
+fun CompactEventCard(
+    event: CampusEvent,
+    isPending: Boolean,
+    onClick: () -> Unit,
+    onSaveClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(CardShape)
+            .background(CampusColors.Surface)
+            .clickable(onClick = onClick)
+    ) {
+        CardPhoto(event, 140, isPending, onSaveClick)
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 14.dp)) {
+            IconLine(
+                organizerIcon(event.category),
+                event.organizer,
+                iconTint = CampusColors.Maroon,
+                style = CampusText.Club,
+                iconSize = 16.dp,
+                gap = 6.dp
+            )
+            Text(
+                event.title,
+                style = CampusText.CompactTitle,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 6.dp)
+            )
+            IconLine(
+                R.drawable.campus_ic_map_pin,
+                event.location,
+                modifier = Modifier.padding(top = 4.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun CardPhoto(
+    event: CampusEvent,
+    heightDp: Int,
+    isPending: Boolean,
+    onSaveClick: () -> Unit
+) {
+    EventCover(
+        image = event.coverImage,
+        colors = event.coverColors,
+        modifier = Modifier.fillMaxWidth().height(heightDp.dp)
+    ) {
+        DateBadge(event.date, Modifier.padding(12.dp).align(Alignment.TopStart))
+        BookmarkCircle(
+            saved = event.isSaved,
+            enabled = !isPending,
+            onClick = onSaveClick,
+            modifier = Modifier.padding(12.dp).align(Alignment.TopEnd)
+        )
+    }
+}
+
+@Composable
+fun JoinButton(
+    event: CampusEvent,
+    isPending: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val label = when {
+        event.isJoined -> "Katılıyorsun"
+        event.isFull -> "Dolu"
+        else -> "Katıl"
+    }
+    MaroonPillButton(
+        text = label,
+        onClick = onClick,
+        enabled = !isPending && (event.isJoined || !event.isFull),
+        outlined = event.isJoined,
+        modifier = modifier
+    )
+}
+
+fun organizerIcon(category: EventCategory): Int = when (category) {
+    EventCategory.MUSIC -> R.drawable.campus_ic_music
+    EventCategory.STUDENT -> R.drawable.campus_ic_camera
+    else -> R.drawable.campus_ic_users
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFFE6DCDB, widthDp = 412, heightDp = 917)
+@Composable
+private fun EventsContentPreview() {
+    val walk = CampusEvent(
+        id = "p",
+        title = "Kampüste fotoğraf yürüyüşü",
+        description = "Kampüsün sonbahar ışığını birlikte keşfedelim. " +
+            "Telefonunu ya da fotoğraf makineni al, gel.",
+        organizer = "Fotoğraf Kulübü",
+        category = EventCategory.STUDENT,
+        date = LocalDate.of(2026, 11, 6),
+        startTime = LocalTime.of(17, 30),
+        endTime = LocalTime.of(19, 0),
+        location = "Güzel Sanatlar önü",
+        attendeeCount = 32,
+        coverImage = R.drawable.campus_event_walk
+    )
+    val concert = walk.copy(
+        id = "q",
+        title = "Akustik kampüs buluşması",
+        organizer = "Müzik Kulübü",
+        category = EventCategory.MUSIC,
+        date = LocalDate.of(2026, 11, 14),
+        location = "Sosyal Tesisler · Etkinlik salonu",
+        coverImage = R.drawable.campus_event_concert
+    )
+    CampusTheme {
+        EventsContent(
+            state = EventsUiState(isLoading = false, events = listOf(walk, concert)),
+            onEventClick = {}, onJoinClick = {}, onSaveClick = {}, onRetry = {},
+            modifier = Modifier.background(CampusColors.Background)
+        )
+    }
+}

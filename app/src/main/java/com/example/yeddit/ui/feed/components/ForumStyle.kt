@@ -1,0 +1,132 @@
+package com.example.yeddit.ui.feed.components
+
+import android.graphics.BitmapFactory
+import android.net.Uri
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.yeddit.R
+import com.example.yeddit.data.model.Post
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+internal val ForumBg = Color(0xFFE6DDDE)
+internal val ForumWine = Color(0xFF741D2C)
+internal val ForumRose = Color(0xFFC8A3A6)
+internal val ForumInk = Color(0xFF292526)
+internal val ForumMuted = Color(0xFF817878)
+internal val ForumWhite = Color.White
+
+@Composable
+internal fun ForumTheme(content: @Composable () -> Unit) {
+    MaterialTheme(
+        colorScheme = lightColorScheme(
+            primary = ForumWine,
+            onPrimary = Color.White,
+            background = ForumBg,
+            onBackground = ForumInk,
+            surface = Color.White,
+            onSurface = ForumInk,
+            surfaceVariant = Color(0xFFF2E9E9),
+            onSurfaceVariant = ForumMuted,
+            secondary = ForumWine
+        ), content = content
+    )
+}
+
+@Composable
+internal fun ForumIcon(
+    id: Int,
+    description: String?,
+    modifier: Modifier = Modifier,
+    tint: Color = ForumWine
+) {
+    Icon(
+        painterResource(id),
+        contentDescription = description,
+        modifier = modifier.size(23.dp),
+        tint = tint
+    )
+}
+
+@Composable
+internal fun ForumAvatar(name: String, modifier: Modifier = Modifier) {
+    val initials =
+        name.split(" ").filter { it.isNotBlank() }.take(2).joinToString("") { it.take(1) }
+            .uppercase()
+    Box(
+        modifier
+            .size(40.dp)
+            .clip(CircleShape)
+            .background(ForumWine),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(initials, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+    }
+}
+
+@Composable
+internal fun ForumPhoto(post: Post, modifier: Modifier = Modifier) {
+    if (post.demoPhoto) {
+        Image(
+            painterResource(R.drawable.yeddit_demo_campus),
+            "Kampüs fotoğrafı",
+            modifier
+                .fillMaxWidth()
+                .height(180.dp)
+                .clip(RoundedCornerShape(10.dp)),
+            contentScale = ContentScale.Crop
+        )
+    } else if (post.imageUri != null) {
+        val context = LocalContext.current
+        val bitmap by produceState<android.graphics.Bitmap?>(null, post.imageUri) {
+            value = withContext(Dispatchers.IO) {
+                runCatching {
+                    val uri = Uri.parse(post.imageUri)
+                    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                    context.contentResolver.openInputStream(uri)
+                        ?.use { BitmapFactory.decodeStream(it, null, bounds) }
+                    var sample = 1
+                    while (maxOf(bounds.outWidth, bounds.outHeight) / sample > 1500) sample *= 2
+                    context.contentResolver.openInputStream(uri)?.use {
+                        BitmapFactory.decodeStream(
+                            it,
+                            null,
+                            BitmapFactory.Options().apply { inSampleSize = sample })
+                    }
+                }.getOrNull()
+            }
+        }
+        val image = bitmap
+        if (image != null) Image(
+            image.asImageBitmap(),
+            "Gönderi görseli",
+            modifier
+                .fillMaxWidth()
+                .height(220.dp)
+                .clip(RoundedCornerShape(10.dp)),
+            contentScale = ContentScale.Crop
+        )
+        else Box(
+            modifier
+                .fillMaxWidth()
+                .height(100.dp),
+            contentAlignment = Alignment.Center
+        ) { Text("Görsel yükleniyor veya erişilemiyor", color = ForumMuted) }
+    }
+}

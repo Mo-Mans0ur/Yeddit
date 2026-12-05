@@ -1,0 +1,9 @@
+package com.example.yeddit.data.repository
+
+import com.example.yeddit.data.model.Post
+
+interface PostRepository {
+    fun getPosts(): List<Post>
+    fun toggleLike(postId: String)
+    fun addPost(post: Post)
+}

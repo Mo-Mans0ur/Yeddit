@@ -1,16 +1,14 @@
 package com.example.yeddit
 
-MyAccountScreen.ktpackage com.example.yeddit
-
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -20,12 +18,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun MyAccountScreen(
+fun PrivacySettingsScreen(
+    initialPrivate: Boolean = false,
     onBackClick: () -> Unit = {},
-    onChangePasswordClick: () -> Unit = {},
-    onPrivacySettingClick: () -> Unit = {},
+    onPrivacyChanged: (isPrivate: Boolean) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    var isPrivate by remember { mutableStateOf(initialPrivate) }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -35,37 +35,47 @@ fun MyAccountScreen(
         LogoBar(onBackClick = onBackClick)
 
         Text(
-            text = "My Account",
+            text = "Privacy Settings",
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             color = AppAccent,
             modifier = Modifier.padding(start = 20.dp, top = 24.dp, bottom = 24.dp)
         )
 
-        AccountRow(
-            icon = Icons.Outlined.Lock,
-            title = "Change Password",
-            onClick = onChangePasswordClick
+        PrivacyOption(
+            icon = Icons.Outlined.Person,
+            title = "Public Account",
+            selected = !isPrivate,
+            onClick = {
+                isPrivate = false
+                onPrivacyChanged(false)
+            }
         )
         Spacer(Modifier.height(24.dp))
-        AccountRow(
-            icon = Icons.Outlined.Info,
-            title = "Privacy Setting",
-            onClick = onPrivacySettingClick
+        PrivacyOption(
+            icon = Icons.Outlined.Lock,
+            title = "Private Account",
+            selected = isPrivate,
+            onClick = {
+                isPrivate = true
+                onPrivacyChanged(true)
+            }
         )
     }
 }
 
 @Composable
-private fun AccountRow(
+private fun PrivacyOption(
     icon: ImageVector,
     title: String,
+    selected: Boolean,
     onClick: () -> Unit
 ) {
     Card(
         onClick = onClick,
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
+        border = if (selected) BorderStroke(2.dp, AppAccent) else null,
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 20.dp)
@@ -73,7 +83,7 @@ private fun AccountRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 16.dp),
+                .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(imageVector = icon, contentDescription = null, tint = AppAccent)
@@ -85,10 +95,10 @@ private fun AccountRow(
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f)
             )
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = AppAccent
+            RadioButton(
+                selected = selected,
+                onClick = onClick,
+                colors = RadioButtonDefaults.colors(selectedColor = AppAccent)
             )
         }
     }
@@ -96,8 +106,8 @@ private fun AccountRow(
 
 @Preview(showBackground = true)
 @Composable
-private fun MyAccountScreenPreview() {
+private fun PrivacySettingsScreenPreview() {
     MaterialTheme {
-        MyAccountScreen()
+        PrivacySettingsScreen()
     }
 }

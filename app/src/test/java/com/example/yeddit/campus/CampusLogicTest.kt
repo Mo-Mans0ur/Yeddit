@@ -5,6 +5,7 @@ import com.example.yeddit.campus.data.EventCategory
 import com.example.yeddit.campus.data.OpeningHours
 import com.example.yeddit.campus.data.ShuttleLine
 import com.example.yeddit.campus.events.filterEvents
+import com.example.yeddit.campus.events.monthGrid
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -13,6 +14,7 @@ import org.junit.Test
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.YearMonth
 
 class CampusLogicTest {
 
@@ -62,6 +64,24 @@ class CampusLogicTest {
     fun onlySaved() {
         val result = filterEvents(events, null, "", true)
         assertEquals(listOf("1"), result.map { it.id })
+    }
+
+    @Test
+    fun dateFilter() {
+        val other = event("4", "Kart oyunları", EventCategory.CLUB)
+            .copy(date = LocalDate.of(2026, 12, 10))
+        val result = filterEvents(events + other, null, "", false, LocalDate.of(2026, 12, 10))
+        assertEquals(listOf("4"), result.map { it.id })
+    }
+
+    @Test
+    fun monthGrid_startsOnMonday() {
+        // 1 December 2026 is a Tuesday -> one empty cell before it
+        val weeks = monthGrid(YearMonth.of(2026, 12))
+        assertNull(weeks[0][0])
+        assertEquals(LocalDate.of(2026, 12, 1), weeks[0][1])
+        assertTrue(weeks.all { it.size == 7 })
+        assertEquals(31, weeks.flatten().count { it != null })
     }
 
     @Test

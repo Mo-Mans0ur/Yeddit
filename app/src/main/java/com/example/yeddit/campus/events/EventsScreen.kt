@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -40,8 +41,10 @@ import com.example.yeddit.campus.ui.EventCover
 import com.example.yeddit.campus.ui.IconLine
 import com.example.yeddit.campus.ui.LoadingBox
 import com.example.yeddit.campus.ui.MaroonPillButton
+import com.example.yeddit.campus.ui.formatLongDate
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.YearMonth
 
 @Composable
 fun EventsScreen(
@@ -57,6 +60,9 @@ fun EventsScreen(
         onJoinClick = { viewModel.toggleJoin(it.id) },
         onSaveClick = { viewModel.toggleSaved(it.id) },
         onRetry = viewModel::loadEvents,
+        onSelectDate = viewModel::selectDate,
+        onClearDate = viewModel::clearDate,
+        onMonthChange = viewModel::showMonth,
         modifier = modifier,
         bottomPadding = bottomPadding
     )
@@ -73,6 +79,9 @@ fun EventsContent(
     onSaveClick: (CampusEvent) -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
+    onSelectDate: (LocalDate) -> Unit = {},
+    onClearDate: () -> Unit = {},
+    onMonthChange: (YearMonth) -> Unit = {},
     bottomPadding: androidx.compose.ui.unit.Dp = 24.dp
 ) {
     when {
@@ -84,15 +93,30 @@ fun EventsContent(
             LazyColumn(
                 modifier = modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
-                    start = 16.dp, end = 16.dp, top = 34.dp, bottom = bottomPadding
+                    start = 16.dp, end = 16.dp, top = 24.dp, bottom = bottomPadding
                 ),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
+                item(key = "calendar") {
+                    EventCalendar(
+                        month = state.visibleMonth,
+                        eventDays = state.eventDays,
+                        selectedDate = state.selectedDate,
+                        onSelectDate = onSelectDate,
+                        onMonthChange = onMonthChange
+                    )
+                }
+                item(key = "list-title") {
+                    ListTitle(state, onClearDate)
+                }
                 if (events.isEmpty()) {
                     item {
                         Text(
-                            if (state.onlySaved) "Henüz kaydettiğin etkinlik yok."
-                            else "Yaklaşan etkinlik yok.",
+                            when {
+                                state.selectedDate != null -> "Bu tarihte etkinlik yok."
+                                state.onlySaved -> "Henüz kaydettiğin etkinlik yok."
+                                else -> "Yaklaşan etkinlik yok."
+                            },
                             style = CampusText.Meta,
                             modifier = Modifier.fillMaxWidth().padding(24.dp)
                         )
@@ -118,6 +142,32 @@ fun EventsContent(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ListTitle(state: EventsUiState, onClearDate: () -> Unit) {
+    val date = state.selectedDate
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            when {
+                date != null -> "${formatLongDate(date)} etkinlikleri"
+                state.onlySaved -> "Kaydettiğin etkinlikler"
+                else -> "Yaklaşan etkinlikler"
+            },
+            style = CampusText.SectionTitle,
+            modifier = Modifier.weight(1f)
+        )
+        if (date != null) {
+            Text(
+                "Tümünü gör",
+                style = CampusText.Club,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .clickable(onClick = onClearDate)
+                    .padding(horizontal = 8.dp, vertical = 4.dp)
+            )
         }
     }
 }

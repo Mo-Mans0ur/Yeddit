@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.YearMonth
 
 class EventsViewModel(
     private val repository: CampusRepository = DemoCampusRepository()
@@ -50,6 +52,24 @@ class EventsViewModel(
 
     fun toggleOnlySaved() {
         _uiState.update { it.copy(onlySaved = !it.onlySaved) }
+    }
+
+    // Tapping the selected day again clears the filter
+    fun selectDate(date: LocalDate) {
+        _uiState.update {
+            it.copy(
+                selectedDate = if (it.selectedDate == date) null else date,
+                visibleMonth = YearMonth.from(date)
+            )
+        }
+    }
+
+    fun clearDate() {
+        _uiState.update { it.copy(selectedDate = null) }
+    }
+
+    fun showMonth(month: YearMonth) {
+        _uiState.update { it.copy(visibleMonth = month) }
     }
 
     fun toggleJoin(eventId: String) {

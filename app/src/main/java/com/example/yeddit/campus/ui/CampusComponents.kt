@@ -46,32 +46,53 @@ import java.time.format.TextStyle as DateTextStyle
 
 val CardShape = RoundedCornerShape(20.dp)
 
-// Header from the Figma frame: logo left, settings / bookmark / bell right,
-// thin white line underneath. 94dp tall including the line.
+// Header: page title left, settings / bookmark / bell right,
+// thin white line underneath. No logo (team decision).
 @Composable
 fun YedditHeader(
+    title: String,
     modifier: Modifier = Modifier,
-    savedOnly: Boolean = false,
+    savedOnly: Boolean = false,          // true = bookmark icon drawn filled
+    onBack: (() -> Unit)? = null,
     onSettingsClick: () -> Unit = {},
     onBookmarkClick: () -> Unit = {},
     onNotificationsClick: () -> Unit = {}
 ) {
     Column(modifier.fillMaxWidth().background(CampusColors.Background)) {
         Row(
-            Modifier.fillMaxWidth().height(93.dp).padding(start = 40.dp, end = 26.dp),
+            Modifier.fillMaxWidth().height(72.dp).padding(start = 20.dp, end = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Image(
-                painter = painterResource(R.drawable.campus_yeddit_logo),
-                contentDescription = "Yeddit",
-                modifier = Modifier.width(79.dp).height(63.dp)
+            if (onBack != null) {
+                Box(
+                    Modifier
+                        .padding(end = 12.dp)
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(CampusColors.Maroon)
+                        .clickable(onClick = onBack),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        painterResource(R.drawable.campus_ic_chevron_left),
+                        contentDescription = "Geri",
+                        tint = Color.White,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+            Text(
+                title,
+                style = CampusText.PageTitle,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
             )
-            Spacer(Modifier.weight(1f))
             HeaderIcon(R.drawable.campus_ic_settings, "Ayarlar", onSettingsClick)
             HeaderSeparator()
             HeaderIcon(
                 if (savedOnly) R.drawable.campus_ic_bookmark_filled else R.drawable.campus_ic_bookmark,
-                if (savedOnly) "Tüm etkinlikler" else "Kaydedilenler",
+                "Kaydedilenler",
                 onBookmarkClick
             )
             HeaderSeparator()
@@ -278,8 +299,16 @@ fun CampusBottomBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        NavIcon(R.drawable.campus_ic_home, "Ana sayfa", selected == CampusNavItem.HOME) {
-            onSelect(CampusNavItem.HOME)
+        if (selected == CampusNavItem.HOME) {
+            Image(
+                painterResource(R.drawable.campus_ic_home_filled),
+                contentDescription = "Ana sayfa",
+                modifier = Modifier.size(28.dp).clickable { onSelect(CampusNavItem.HOME) }
+            )
+        } else {
+            NavIcon(R.drawable.campus_ic_home, "Ana sayfa", false) {
+                onSelect(CampusNavItem.HOME)
+            }
         }
         NavIcon(R.drawable.campus_ic_search, "Ara", selected == CampusNavItem.SEARCH) {
             onSelect(CampusNavItem.SEARCH)

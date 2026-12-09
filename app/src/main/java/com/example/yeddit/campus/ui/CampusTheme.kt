@@ -43,6 +43,14 @@ val Manrope = FontFamily(
     Font(R.font.manrope_extrabold, FontWeight.ExtraBold)
 )
 
+// The "forum" (feed) frame in Figma uses Inter
+val Inter = FontFamily(
+    Font(R.font.inter_regular, FontWeight.Normal),
+    Font(R.font.inter_medium, FontWeight.Medium),
+    Font(R.font.inter_semibold, FontWeight.SemiBold),
+    Font(R.font.inter_bold, FontWeight.Bold)
+)
+
 private val CampusColorScheme = lightColorScheme(
     primary = CampusColors.Maroon,
     onPrimary = Color.White,
@@ -127,6 +135,57 @@ object CampusText {
     val BadgeWeekday = TextStyle(
         fontFamily = Manrope, fontWeight = FontWeight.Medium,
         fontSize = 11.sp, lineHeight = 14.sp, color = Color.White
+    )
+    // Feed ("forum" frame)
+    val PostAuthor = TextStyle(
+        fontFamily = Inter, fontWeight = FontWeight.SemiBold,
+        fontSize = 16.sp, lineHeight = 20.sp, color = CampusColors.TextPrimary
+    )
+    val PostMeta = TextStyle(
+        fontFamily = Inter, fontWeight = FontWeight.Normal,
+        fontSize = 13.sp, lineHeight = 16.sp, color = CampusColors.TextSecondary
+    )
+    val PostBody = TextStyle(
+        fontFamily = Inter, fontWeight = FontWeight.Normal,
+        fontSize = 16.sp, lineHeight = 24.sp, color = CampusColors.TextPrimary
+    )
+    val PostCount = TextStyle(
+        fontFamily = Inter, fontWeight = FontWeight.Normal,
+        fontSize = 15.sp, lineHeight = 18.sp, color = CampusColors.TextPrimary
+    )
+    val AnnouncementLabel = TextStyle(
+        fontFamily = Inter, fontWeight = FontWeight.SemiBold,
+        fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.5.sp,
+        color = CampusColors.TextPrimary
+    )
+    val AnnouncementTitle = TextStyle(
+        fontFamily = Inter, fontWeight = FontWeight.SemiBold,
+        fontSize = 16.sp, lineHeight = 22.sp, color = CampusColors.TextPrimary
+    )
+    val CommentAuthor = TextStyle(
+        fontFamily = Inter, fontWeight = FontWeight.SemiBold,
+        fontSize = 13.sp, lineHeight = 18.sp, color = CampusColors.TextPrimary
+    )
+    val CommentBody = TextStyle(
+        fontFamily = Inter, fontWeight = FontWeight.Normal,
+        fontSize = 14.sp, lineHeight = 20.sp, color = CampusColors.TextPrimary
+    )
+    // Calendar
+    val CalendarMonth = TextStyle(
+        fontFamily = Manrope, fontWeight = FontWeight.Bold,
+        fontSize = 17.sp, lineHeight = 24.sp, color = CampusColors.TextPrimary
+    )
+    val CalendarWeekday = TextStyle(
+        fontFamily = Manrope, fontWeight = FontWeight.SemiBold,
+        fontSize = 12.sp, lineHeight = 16.sp, color = CampusColors.TextMuted
+    )
+    val CalendarDay = TextStyle(
+        fontFamily = Manrope, fontWeight = FontWeight.SemiBold,
+        fontSize = 14.sp, lineHeight = 18.sp, color = CampusColors.TextPrimary
+    )
+    val PageTitle = TextStyle(
+        fontFamily = Manrope, fontWeight = FontWeight.ExtraBold,
+        fontSize = 24.sp, lineHeight = 30.sp, color = CampusColors.Maroon
     )
     val SectionTitle = TextStyle(
         fontFamily = Manrope, fontWeight = FontWeight.Bold,

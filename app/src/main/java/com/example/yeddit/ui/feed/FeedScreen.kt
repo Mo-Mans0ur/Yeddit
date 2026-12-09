@@ -1,6 +1,7 @@
 package com.example.yeddit.ui.feed
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -68,14 +69,19 @@ fun FeedScreen(viewModel: FeedViewModel = viewModel(), showBottomBar: Boolean = 
                 })
         } else {
             Scaffold(containerColor = ForumBg, topBar = {
-                Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (page == "search") ForumBackButton { goTo("feed") } else ForumLogo()
-                    Spacer(Modifier.weight(1f))
-                    IconButton(onClick = { if (onSettings != null) onSettings() else message = "Ayarlar ekranı ekip entegrasyonunda bağlanacak." }) { ForumIcon(R.drawable.yeddit_ic_settings, "Ayarlar") }
-                    // Bookmark functionality will be connected by the responsible teammate.
-                    IconButton(onClick = {}) { ForumIcon(R.drawable.yeddit_ic_bookmark, "Kaydedilenler") }
-                    IconButton(onClick = { if (onNotifications != null) onNotifications() else message = "Henüz bildirim yok." }) { ForumIcon(R.drawable.yeddit_ic_bell, "Bildirimler") }
-                }
+                ForumTopBar(
+                    isSearch = page == "search",
+                    onBack = { goTo("feed") },
+                    onSettings = {
+                        if (onSettings != null) onSettings()
+                        else message = "Ayarlar ekranı ekip entegrasyonunda bağlanacak."
+                    },
+                    onBookmarks = {}, // Connected by the responsible teammate later.
+                    onNotifications = {
+                        if (onNotifications != null) onNotifications()
+                        else message = "Henüz bildirim yok."
+                    }
+                )
             }, bottomBar = {
                 if (showBottomBar) ForumBottomBar(page, ::goTo, Modifier.navigationBarsPadding())
             }) { padding ->
@@ -112,6 +118,67 @@ fun FeedScreen(viewModel: FeedViewModel = viewModel(), showBottomBar: Boolean = 
         message?.let { text -> AlertDialog(onDismissRequest = { message = null }, text = { Text(text) }, confirmButton = { TextButton(onClick = { message = null }) { Text("Tamam") } }) }
     }
 }
+@Composable
+private fun ForumTopBar(
+    isSearch: Boolean,
+    onBack: () -> Unit,
+    onSettings: () -> Unit,
+    onBookmarks: () -> Unit,
+    onNotifications: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(ForumBg)
+            .statusBarsPadding()
+            .padding(horizontal = 16.dp)
+            .height(64.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+            if (isSearch) ForumBackButton(onClick = onBack) else ForumLogo()
+        }
+
+        Spacer(Modifier.weight(1f))
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            TopBarAction(R.drawable.yeddit_ic_settings, "Ayarlar", onSettings)
+
+            // Subtle divider between settings and bookmarks.
+            Box(
+                Modifier
+                    .padding(horizontal = 4.dp)
+                    .width(1.dp)
+                    .height(26.dp)
+                    .background(Color(0xFFE6DADA))
+            )
+
+            TopBarAction(R.drawable.yeddit_ic_bookmark, "Kaydedilenler", onBookmarks)
+
+            // Subtle divider between bookmarks and notifications.
+            Box(
+                Modifier
+                    .padding(horizontal = 4.dp)
+                    .width(1.dp)
+                    .height(26.dp)
+                    .background(Color(0xFFE6DADA))
+            )
+
+            TopBarAction(R.drawable.yeddit_ic_bell, "Bildirimler", onNotifications)
+        }
+    }
+}
+
+@Composable
+private fun TopBarAction(iconId: Int, description: String, onClick: () -> Unit) {
+    IconButton(onClick = onClick, modifier = Modifier.size(48.dp)) {
+        ForumIcon(iconId, description, modifier = Modifier.size(25.dp))
+    }
+}
+
 @Composable
 private fun AnnouncementCard(onClick: () -> Unit) {
     Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF9F7)), elevation = CardDefaults.cardElevation(defaultElevation = 3.dp), modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {

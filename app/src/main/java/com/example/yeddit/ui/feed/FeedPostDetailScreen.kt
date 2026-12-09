@@ -19,62 +19,30 @@ import com.example.yeddit.ui.comments.CommentItem
 import com.example.yeddit.ui.feed.components.*
 
 @Composable
-fun FeedPostDetailScreen(
-    post: Post, comments: List<Comment>, onBack: () -> Unit, onLike: () -> Unit,
-    onSend: (String) -> Unit, onTag: (String) -> Unit
-) {
+fun FeedPostDetailScreen(post: Post, comments: List<Comment>, onBack: () -> Unit, onLike: () -> Unit,
+    onSend: (String) -> Unit, onTag: (String) -> Unit, onReply: (() -> Unit)? = null) {
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     Scaffold(containerColor = ForumBg, topBar = {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(8.dp),
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onBack) { ForumIcon(R.drawable.yeddit_ic_back, "Akışa dön") }
+        Row(Modifier.fillMaxWidth().statusBarsPadding().padding(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            ForumBackButton(onBack)
             Text("Gönderi", style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.weight(1f)); TextButton(onClick = onBack) { Text("Akışa dön") }
         }
     }, bottomBar = {
         Surface(color = ForumWhite) {
-            Column(Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .imePadding()
-                .padding(12.dp)) {
-                if (post.commentsEnabled) key(post.id) { CommentInput(onSend) }
+            Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(12.dp)) {
+                if (post.commentsEnabled) {
+                    if (onReply != null) Button(onClick = onReply, modifier = Modifier.fillMaxWidth()) { Text("Yanıt ver") }
+                    else key(post.id) { CommentInput(onSend) }
+                }
                 else Text("Bu gönderiye yorum yapma kapalı.")
             }
         }
     }) { padding ->
-        LazyColumn(
-            Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(horizontal = 16.dp),
-            state = listState,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-            contentPadding = PaddingValues(vertical = 12.dp)
-        ) {
-            item {
-                PostCard(
-                    post,
-                    onLike,
-                    { scope.launch { listState.animateScrollToItem(1) } },
-                    onPostClick = {},
-                    expanded = true,
-                    onTagClick = onTag
-                )
-            }
-            item {
-                Text(
-                    "Yorumlar (${comments.size})",
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(4.dp)
-                )
-            }
+        LazyColumn(Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp), state = listState, verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 12.dp)) {
+            item { PostCard(post, onLike, { scope.launch { listState.animateScrollToItem(1) } }, onPostClick = {}, expanded = true, onTagClick = onTag) }
+            item { Text("Yorumlar (${comments.size})", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(4.dp)) }
             if (comments.isEmpty()) item { Text("Henüz yorum yok.", color = ForumMuted) }
             items(comments, key = { it.id }) { CommentItem(it) }
         }

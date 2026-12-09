@@ -1,5 +1,4 @@
 package com.example.yeddit.ui.feed
-
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -7,70 +6,32 @@ import androidx.lifecycle.ViewModel
 import com.example.yeddit.data.model.*
 import com.example.yeddit.data.repository.*
 import java.util.UUID
-
 class FeedViewModel : ViewModel() {
     private val postRepository = DemoRepositories.posts
     private val commentRepository = DemoRepositories.comments
     val currentUser = DemoRepositories.currentUser
     var uiState by mutableStateOf(FeedUiState())
         private set
-
-    init {
-        refreshData()
-    }
-
-    fun selectCategory(category: Category) {
-        uiState = uiState.copy(selectedCategory = category)
-    }
-
-    fun search(query: String) {
-        uiState = uiState.copy(search = query)
-    }
-
-    fun toggleLike(postId: String) {
-        postRepository.toggleLike(postId); refreshData()
-    }
-
+    init { refreshData() }
+    fun selectCategory(category: Category) { uiState = uiState.copy(selectedCategory = category) }
+    fun search(query: String) { uiState = uiState.copy(search = query) }
+    fun toggleLike(postId: String) { postRepository.toggleLike(postId); refreshData() }
     fun addComment(postId: String, content: String) {
-        if (content.isBlank() || uiState.posts.none { it.id == postId && it.commentsEnabled }) return
+        if (content.isBlank() || content.length > 500 || uiState.posts.none { it.id == postId && it.commentsEnabled }) return
         commentRepository.addComment(postId, currentUser, content)
         refreshData()
     }
-
-    fun createPost(
-        content: String,
-        tags: List<String>,
-        category: Category,
-        commentsEnabled: Boolean,
-        imageUri: String?
-    ): Boolean {
+    fun createPost(content: String, tags: List<String>, category: Category, commentsEnabled: Boolean, imageUri: String?): Boolean {
         if ((content.isBlank() && imageUri == null) || content.length > 2000) return false
-        postRepository.addPost(
-            Post(
-                UUID.randomUUID().toString(),
-            currentUser,
-            "",
-            content.trim(),
-            if (category == Category.ALL) Category.GENERAL else category,
-            "Şimdi",
-            tags = tags.map { it.trim().removePrefix("#") }.filter { it.isNotBlank() }.distinct()
-                .take(3),
-            commentsEnabled = commentsEnabled,
-            imageUri = imageUri,
-            authorSubtitle = "Kişisel hesabım"
-        )
-        )
+        postRepository.addPost(Post(UUID.randomUUID().toString(), currentUser, "", content.trim(),
+            if (category == Category.ALL) Category.GENERAL else category, "Şimdi", tags = tags.map { it.trim().removePrefix("#") }.filter { it.isNotBlank() }.distinct().take(3), commentsEnabled = commentsEnabled, imageUri = imageUri, authorSubtitle = "Kişisel hesabım"))
         uiState = uiState.copy(selectedCategory = Category.ALL, search = "")
         refreshData()
         return true
     }
-
     fun refreshData() {
         val posts = postRepository.getPosts()
         val comments = posts.associate { it.id to commentRepository.getComments(it.id) }
-        uiState = uiState.copy(
-            posts = posts.map { it.copy(commentCount = comments[it.id].orEmpty().size) },
-            commentsByPostId = comments
-        )
+        uiState = uiState.copy(posts = posts.map { it.copy(commentCount = comments[it.id].orEmpty().size) }, commentsByPostId = comments)
     }
 }

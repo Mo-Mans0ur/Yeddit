@@ -14,12 +14,14 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun BiographyScreen(
+    initialBio: String = "",
+    errorMessage: String? = null,
     onBackClick: () -> Unit = {},
     onSaveClick: (bio: String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    val maxLength = 150
-    var bio by remember { mutableStateOf("") }
+    val maxLength = ProfileValidator.MAX_BIO_LENGTH
+    var bio by remember { mutableStateOf(initialBio) }
 
     EditScaffold(onBackClick, modifier.imePadding()) {
         EditScreenTitle("Biography")
@@ -57,6 +59,7 @@ fun BiographyScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp, vertical = 6.dp)
             )
+            EditErrorText(errorMessage)
         }
 
         Text(

@@ -53,13 +53,15 @@ internal fun EditRoundedField(
     onValueChange: (String) -> Unit,
     placeholder: String,
     modifier: Modifier = Modifier,
-    singleLine: Boolean = true
+    singleLine: Boolean = true,
+    readOnly: Boolean = false
 ) {
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         placeholder = { Text(placeholder, color = EditMutedText) },
         singleLine = singleLine,
+        readOnly = readOnly,
         shape = RoundedCornerShape(14.dp),
         colors = OutlinedTextFieldDefaults.colors(
             focusedContainerColor = Color.White,
@@ -72,6 +74,18 @@ internal fun EditRoundedField(
             .fillMaxWidth()
             .padding(horizontal = 20.dp)
     )
+}
+
+@Composable
+internal fun EditErrorText(message: String?) {
+    if (message != null) {
+        Text(
+            text = message,
+            color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+        )
+    }
 }
 
 @Composable

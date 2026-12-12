@@ -10,12 +10,15 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun DepartmentClassScreen(
+    initialClassInfo: String = "",
+    initialDepartment: String = "",
+    errorMessage: String? = null,
     onBackClick: () -> Unit = {},
     onConfirmClick: (classInfo: String, department: String) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier
 ) {
-    var classInfo by remember { mutableStateOf("") }
-    var department by remember { mutableStateOf("") }
+    var classInfo by remember { mutableStateOf(initialClassInfo) }
+    var department by remember { mutableStateOf(initialDepartment) }
 
     EditScaffold(onBackClick, modifier) {
         EditScreenTitle("Department / Class Info")
@@ -23,6 +26,7 @@ fun DepartmentClassScreen(
         EditRoundedField(classInfo, { classInfo = it }, "Class Info")
         Spacer(Modifier.height(12.dp))
         EditRoundedField(department, { department = it }, "Department")
+        EditErrorText(errorMessage)
 
         Spacer(Modifier.height(24.dp))
         Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {

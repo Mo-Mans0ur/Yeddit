@@ -2,55 +2,49 @@ package com.example.yeddit.profilesettings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
-
-
-// These types are temporary, will change these when the app starts to mature a little bit.
-data class UserProfile(
-    val displayName: String,
-    val username: String,
-    val bio: String,
-    val postCount: Int,
-    val karma: Int,
-    val joined: String
-)
-// Variables we sent through this fake profile to the ProfileScreen function will
-// get proper context when the login stuff is ready \and we merge everything into one piece.
-private val fakeProfile = UserProfile(
-    displayName = "Some Student",
-    username = "somestudent",
-    bio = "Oylesine bir ogrenci :d",
-    postCount = 9999,
-    karma = 999999,
-    joined = "Sep 2026"
-)
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 
 @Composable
 fun ProfileScreen(
-    profile: UserProfile = fakeProfile,
+    profile: ProfileData?,
     onEditProfileClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
     val tabs = listOf("Posts", "Comments")
+
+    if (profile == null) {
+        Box(
+            modifier = modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "Profile not available. Please log in.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        return
+    }
 
     LazyColumn(modifier = modifier.fillMaxSize()) {
         item { ProfileHeader() }
@@ -61,7 +55,7 @@ fun ProfileScreen(
             )
         }
         item { ProfileInfo(profile) }
-        item { ProfileStats(profile) }
+        item { Spacer(Modifier.height(24.dp)) }
         item {
             TabRow(selectedTabIndex = selectedTab) {
                 tabs.forEachIndexed { index, title ->
@@ -91,10 +85,15 @@ fun ProfileScreen(
 }
 
 @Composable
-private fun ProfileInfo(profile: UserProfile) {
+private fun ProfileInfo(profile: ProfileData) {
+    // "Computer Engineering · Class of 2028", skipping whichever part is empty
+    val academicInfo = listOf(profile.department, profile.classInfo)
+        .filter { it.isNotBlank() }
+        .joinToString(" · ")
+
     Column(modifier = Modifier.padding(horizontal = 16.dp)) {
         Text(
-            text = profile.displayName,
+            text = profile.fullName,
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold
         )
@@ -103,38 +102,44 @@ private fun ProfileInfo(profile: UserProfile) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+
+        if (profile.isPrivate) {
+            Spacer(Modifier.height(6.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Outlined.Lock,
+                    contentDescription = null,
+                    modifier = Modifier.size(14.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.width(4.dp))
+                Text(
+                    text = "Private account",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        if (academicInfo.isNotEmpty()) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = academicInfo,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
         Spacer(Modifier.height(12.dp))
-        Text(text = profile.bio, style = MaterialTheme.typography.bodyMedium)
-    }
-}
-
-@Composable
-private fun ProfileStats(profile: UserProfile) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(32.dp)
-    ) {
-        StatItem(value = profile.postCount.toString(), label = "Posts")
-        StatItem(value = profile.karma.toString(), label = "Karma")
-        StatItem(value = profile.joined, label = "Joined")
-    }
-}
-
-@Composable
-private fun StatItem(value: String, label: String) {
-    Column {
-        Text(
-            text = value,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold
-        )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        if (profile.bio.isBlank()) {
+            Text(
+                text = "No biography yet.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else {
+            Text(text = profile.bio, style = MaterialTheme.typography.bodyMedium)
+        }
     }
 }
 
@@ -210,6 +215,16 @@ private fun ProfileActions(
 @Composable
 private fun ProfileScreenPreview() {
     MaterialTheme {
-        ProfileScreen()
+        ProfileScreen(
+            profile = ProfileData(
+                userId = 1,
+                fullName = "Demo Student",
+                email = "demo@std.yeditepe.edu.tr",
+                department = "Computer Engineering",
+                classInfo = "Class of 2028",
+                bio = "Coffee, cats and Kotlin.",
+                isPrivate = true
+            )
+        )
     }
 }

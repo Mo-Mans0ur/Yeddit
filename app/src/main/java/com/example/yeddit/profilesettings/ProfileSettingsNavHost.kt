@@ -53,6 +53,7 @@ fun ProfileSettingsNavHost(
     ) {
         composable(Routes.PROFILE) {
             ProfileScreen(
+                profile = profile,
                 onEditProfileClick = { open(Routes.EDIT_PROFILE) },
                 onSettingsClick = { open(Routes.SETTINGS) }
             )

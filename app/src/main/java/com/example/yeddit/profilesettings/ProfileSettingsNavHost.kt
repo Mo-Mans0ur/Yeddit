@@ -1,86 +1,132 @@
 package com.example.yeddit.profilesettings
 
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+
+private object Routes {
+    const val PROFILE = "ps_profile"
+    const val SETTINGS = "ps_settings"
+    const val MY_ACCOUNT = "ps_my_account"
+    const val PRIVACY = "ps_privacy"
+    const val NOTIFICATIONS = "ps_notifications"
+    const val EDIT_PROFILE = "ps_edit_profile"
+    const val CHANGE_NAME = "ps_change_name"
+    const val DEPARTMENT = "ps_department"
+    const val BIOGRAPHY = "ps_biography"
+    const val BACKGROUND = "ps_background"
+}
 
 @Composable
-fun BiographyScreen(
-    onBackClick: () -> Unit = {},
-    onSaveClick: (bio: String) -> Unit = {},
-    modifier: Modifier = Modifier
+fun ProfileSettingsNavHost(
+    onLogout: () -> Unit = {},
+    onChangeAccount: () -> Unit = {},
+    modifier: Modifier = Modifier,
+    viewModel: ProfileViewModel = viewModel()
 ) {
-    val maxLength = 150
-    var bio by remember { mutableStateOf("") }
+    val navController = rememberNavController()
+    val state by viewModel.uiState.collectAsState()
+    val profile = state.profile
 
-    EditScaffold(onBackClick, modifier.imePadding()) {
-        EditScreenTitle("Biography")
+    // After a successful save, go back one screen
+    LaunchedEffect(state.saveCompleted) {
+        if (state.saveCompleted) {
+            navController.popBackStack()
+            viewModel.consumeSaveCompleted()
+        }
+    }
 
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
-        ) {
-            EditSectionHeading(
-                title = "Describe yourself in a few sentences",
-                description = "Share your interests and the things that make you who you are with people who visit your profile."
-            )
-            Spacer(Modifier.height(24.dp))
-            Text(
-                text = "Your biography",
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(horizontal = 20.dp)
-            )
-            Spacer(Modifier.height(8.dp))
-            EditRoundedField(
-                value = bio,
-                onValueChange = { if (it.length <= maxLength) bio = it },
-                placeholder = "Tell us a bit about yourself...",
-                singleLine = false,
-                modifier = Modifier.height(160.dp)
-            )
-            Text(
-                text = "${bio.length} / $maxLength",
-                style = MaterialTheme.typography.labelSmall,
-                color = EditMutedText,
-                textAlign = TextAlign.End,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 6.dp)
+    val back: () -> Unit = { navController.popBackStack() }
+    // Clears an old error message before opening a screen
+    val open: (String) -> Unit = { route ->
+        viewModel.clearError()
+        navController.navigate(route)
+    }
+
+    NavHost(
+        navController = navController,
+        startDestination = Routes.PROFILE,
+        modifier = modifier
+    ) {
+        composable(Routes.PROFILE) {
+            ProfileScreen(
+                onEditProfileClick = { open(Routes.EDIT_PROFILE) },
+                onSettingsClick = { open(Routes.SETTINGS) }
             )
         }
 
-        Text(
-            text = "Your biography is visible to everyone on your profile.",
-            style = MaterialTheme.typography.labelSmall,
-            color = EditMutedText,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-        )
-        EditPrimaryButton(
-            text = "Save",
-            onClick = { onSaveClick(bio) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 16.dp)
-        )
-    }
-}
+        composable(Routes.SETTINGS) {
+            SettingsScreen(
+                onBackClick = back,
+                onMyAccountClick = { open(Routes.MY_ACCOUNT) },
+                onNotificationPreferencesClick = { open(Routes.NOTIFICATIONS) },
+                onChangeAccountClick = onChangeAccount,
+                onLogoutClick = onLogout
+            )
+        }
 
-@Preview(showBackground = true, heightDp = 800)
-@Composable
-private fun BiographyScreenPreview() {
-    MaterialTheme { BiographyScreen() }
+        composable(Routes.MY_ACCOUNT) {
+            MyAccountScreen(
+                onBackClick = back,
+                onPrivacySettingClick = { open(Routes.PRIVACY) }
+            )
+        }
+
+        composable(Routes.PRIVACY) {
+            PrivacySettingsScreen(
+                initialPrivate = profile?.isPrivate ?: false,
+                onBackClick = back,
+                onPrivacyChanged = viewModel::updatePrivacy
+            )
+        }
+
+        composable(Routes.NOTIFICATIONS) {
+            NotificationPreferencesScreen(onBackClick = back)
+        }
+
+        composable(Routes.EDIT_PROFILE) {
+            EditProfileScreen(
+                onBackClick = back,
+                onChangeNameClick = { open(Routes.CHANGE_NAME) },
+                onDepartmentClick = { open(Routes.DEPARTMENT) },
+                onBiographyClick = { open(Routes.BIOGRAPHY) },
+                onBackgroundClick = { open(Routes.BACKGROUND) }
+            )
+        }
+
+        composable(Routes.CHANGE_NAME) {
+            ChangeNameScreen(
+                currentName = profile?.fullName ?: "",
+                errorMessage = state.errorMessage,
+                onBackClick = back,
+                onConfirmClick = viewModel::updateName
+            )
+        }
+
+        composable(Routes.DEPARTMENT) {
+            DepartmentClassScreen(
+                initialClassInfo = profile?.classInfo ?: "",
+                initialDepartment = profile?.department ?: "",
+                errorMessage = state.errorMessage,
+                onBackClick = back,
+                onConfirmClick = viewModel::updateDepartmentAndClass
+            )
+        }
+
+        composable(Routes.BIOGRAPHY) {
+            BiographyScreen(
+                initialBio = profile?.bio ?: "",
+                errorMessage = state.errorMessage,
+                onBackClick = back,
+                onSaveClick = viewModel::updateBio
+            )
+        }
+
+        composable(Routes.BACKGROUND) {
+            ChangeBackgroundScreen(onBackClick = back)
+        }
+    }
 }

@@ -1,86 +1,106 @@
 package com.example.yeddit.profilesettings
 
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import android.app.Application
+import android.util.Log
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.yeddit.auth.session.SessionManager
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
-@Composable
-fun BiographyScreen(
-    onBackClick: () -> Unit = {},
-    onSaveClick: (bio: String) -> Unit = {},
-    modifier: Modifier = Modifier
-) {
-    val maxLength = 150
-    var bio by remember { mutableStateOf("") }
+data class ProfileUiState(
+    val profile: ProfileData? = null,
+    val isSaving: Boolean = false,
+    val errorMessage: String? = null,
+    val saveCompleted: Boolean = false   // one-shot: the screen goes back, then consumes it
+)
 
-    EditScaffold(onBackClick, modifier.imePadding()) {
-        EditScreenTitle("Biography")
+// @JvmOverloads lets the default viewModel() factory create it from just the Application
+class ProfileViewModel @JvmOverloads constructor(
+    application: Application,
+    private val repository: ProfileRepository = LocalProfileRepository(application),
+    private val sessionManager: SessionManager = SessionManager.instance
+) : AndroidViewModel(application) {
 
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
-        ) {
-            EditSectionHeading(
-                title = "Describe yourself in a few sentences",
-                description = "Share your interests and the things that make you who you are with people who visit your profile."
-            )
-            Spacer(Modifier.height(24.dp))
-            Text(
-                text = "Your biography",
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(horizontal = 20.dp)
-            )
-            Spacer(Modifier.height(8.dp))
-            EditRoundedField(
-                value = bio,
-                onValueChange = { if (it.length <= maxLength) bio = it },
-                placeholder = "Tell us a bit about yourself...",
-                singleLine = false,
-                modifier = Modifier.height(160.dp)
-            )
-            Text(
-                text = "${bio.length} / $maxLength",
-                style = MaterialTheme.typography.labelSmall,
-                color = EditMutedText,
-                textAlign = TextAlign.End,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 6.dp)
-            )
+    private val _uiState = MutableStateFlow(ProfileUiState())
+    val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
+
+    init {
+        loadProfile()
+    }
+
+    fun loadProfile() {
+        val user = sessionManager.getUser() ?: return
+        viewModelScope.launch {
+            val profile = repository.getProfile(user)
+            _uiState.update { it.copy(profile = profile) }
+        }
+    }
+
+    fun updateName(newName: String) =
+        save(ProfileValidator.validateName(newName)) {
+            it.copy(fullName = newName.trim())
         }
 
-        Text(
-            text = "Your biography is visible to everyone on your profile.",
-            style = MaterialTheme.typography.labelSmall,
-            color = EditMutedText,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-        )
-        EditPrimaryButton(
-            text = "Save",
-            onClick = { onSaveClick(bio) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 16.dp)
-        )
-    }
-}
+    fun updateDepartmentAndClass(classInfo: String, department: String) =
+        save(ProfileValidator.validateDepartmentAndClass(classInfo, department)) {
+            it.copy(classInfo = classInfo.trim(), department = department.trim())
+        }
 
-@Preview(showBackground = true, heightDp = 800)
-@Composable
-private fun BiographyScreenPreview() {
-    MaterialTheme { BiographyScreen() }
+    fun updateBio(bio: String) =
+        save(ProfileValidator.validateBio(bio)) {
+            it.copy(bio = bio.trim())
+        }
+
+    // Privacy changes stay on the same screen, so closeScreen is false
+    fun updatePrivacy(isPrivate: Boolean) =
+        save(null, closeScreen = false) { it.copy(isPrivate = isPrivate) }
+
+    fun consumeSaveCompleted() {
+        _uiState.update { it.copy(saveCompleted = false) }
+    }
+
+    fun clearError() {
+        _uiState.update { it.copy(errorMessage = null) }
+    }
+
+    private fun save(
+        validationError: String?,
+        closeScreen: Boolean = true,
+        change: (ProfileData) -> ProfileData
+    ) {
+        val current = _uiState.value.profile ?: return
+
+        if (validationError != null) {
+            _uiState.update { it.copy(errorMessage = validationError) }
+            return
+        }
+        if (_uiState.value.isSaving) return
+
+        val updated = change(current)
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isSaving = true, errorMessage = null) }
+            try {
+                repository.saveProfile(updated)
+                _uiState.update {
+                    it.copy(profile = updated, isSaving = false, saveCompleted = closeScreen)
+                }
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                Log.e("YedditProfile", "Saving profile failed", exception)
+                _uiState.update {
+                    it.copy(
+                        isSaving = false,
+                        errorMessage = "Unable to save your changes. Please try again."
+                    )
+                }
+            }
+        }
+    }
 }

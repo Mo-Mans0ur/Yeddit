@@ -9,26 +9,26 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun ChangeNameScreen(
+fun DepartmentClassScreen(
     onBackClick: () -> Unit = {},
-    onConfirmClick: (oldName: String, newName: String) -> Unit = { _, _ -> },
+    onConfirmClick: (classInfo: String, department: String) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier
 ) {
-    var oldName by remember { mutableStateOf("") }
-    var newName by remember { mutableStateOf("") }
+    var classInfo by remember { mutableStateOf("") }
+    var department by remember { mutableStateOf("") }
 
     EditScaffold(onBackClick, modifier) {
-        EditScreenTitle("Change Name")
+        EditScreenTitle("Department / Class Info")
 
-        EditRoundedField(oldName, { oldName = it }, "Old Name")
+        EditRoundedField(classInfo, { classInfo = it }, "Class Info")
         Spacer(Modifier.height(12.dp))
-        EditRoundedField(newName, { newName = it }, "New Name")
+        EditRoundedField(department, { department = it }, "Department")
 
         Spacer(Modifier.height(24.dp))
         Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             EditPrimaryButton(
                 text = "CONFIRM",
-                onClick = { onConfirmClick(oldName, newName) },
+                onClick = { onConfirmClick(classInfo, department) },
                 modifier = Modifier.width(160.dp)
             )
         }
@@ -37,6 +37,6 @@ fun ChangeNameScreen(
 
 @Preview(showBackground = true, heightDp = 800)
 @Composable
-private fun ChangeNameScreenPreview() {
-    MaterialTheme { ChangeNameScreen() }
+private fun DepartmentClassScreenPreview() {
+    MaterialTheme { DepartmentClassScreen() }
 }

@@ -1,4 +1,4 @@
-package com.example.yeddit
+package com.example.yeddit.profilesettings
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme

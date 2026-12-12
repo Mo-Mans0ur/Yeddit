@@ -1,4 +1,4 @@
-package com.example.yeddit
+package com.example.yeddit.profilesettings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -16,6 +16,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.yeddit.AppAccent
+import com.example.yeddit.AppBackground
+import com.example.yeddit.LogoBar
 
 @Composable
 fun MyAccountScreen(

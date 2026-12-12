@@ -1,146 +1,106 @@
 package com.example.yeddit
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.*
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
-internal val EditMutedText = Color(0xFF8A7F80)
-
 @Composable
-internal fun EditScaffold(
-    onBackClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit
-) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(AppBackground)
-            .statusBarsPadding()
-    ) {
-        LogoBar(onBackClick = onBackClick)
-        content()
-    }
-}
-
-@Composable
-internal fun EditScreenTitle(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.headlineMedium,
-        fontWeight = FontWeight.Bold,
-        color = AppAccent,
-        modifier = Modifier.padding(start = 20.dp, top = 24.dp, bottom = 24.dp)
-    )
-}
-
-@Composable
-internal fun EditRoundedField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    placeholder: String,
-    modifier: Modifier = Modifier,
-    singleLine: Boolean = true
-) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        placeholder = { Text(placeholder, color = EditMutedText) },
-        singleLine = singleLine,
-        shape = RoundedCornerShape(14.dp),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = Color.White,
-            unfocusedContainerColor = Color.White,
-            focusedBorderColor = AppAccent,
-            unfocusedBorderColor = Color.Transparent,
-            cursorColor = AppAccent
-        ),
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp)
-    )
-}
-
-@Composable
-internal fun EditPrimaryButton(
-    text: String,
-    onClick: () -> Unit,
+fun EditProfileScreen(
+    onBackClick: () -> Unit = {},
+    onChangePhotoClick: () -> Unit = {},
+    onChangeNameClick: () -> Unit = {},
+    onDepartmentClick: () -> Unit = {},
+    onBiographyClick: () -> Unit = {},
+    onBackgroundClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    Button(
-        onClick = onClick,
-        shape = RoundedCornerShape(10.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = AppAccent,
-            contentColor = Color.White
-        ),
-        modifier = modifier.height(48.dp)
-    ) {
-        Text(text, fontWeight = FontWeight.Bold)
-    }
-}
+    EditScaffold(onBackClick, modifier) {
+        EditScreenTitle("Edit Profile")
 
-@Composable
-internal fun EditSectionHeading(title: String, description: String) {
-    Column(modifier = Modifier.padding(horizontal = 20.dp)) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold
-        )
-        Spacer(Modifier.height(6.dp))
-        Text(
-            text = description,
-            style = MaterialTheme.typography.bodySmall,
-            color = EditMutedText
-        )
-    }
-}
-
-@Composable
-internal fun EditProfileRow(
-    icon: ImageVector,
-    title: String,
-    onClick: () -> Unit
-) {
-    Card(
-        onClick = onClick,
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp)
-    ) {
-        Row(
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 16.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .weight(1f)
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Icon(imageVector = icon, contentDescription = null, tint = AppAccent)
-            Spacer(Modifier.width(16.dp))
+            Box(
+                modifier = Modifier
+                    .size(130.dp)
+                    .clickable(onClick = onChangePhotoClick)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(CircleShape)
+                        .background(Color(0xFFE8D5D8)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Person,
+                        contentDescription = "Profile picture",
+                        tint = AppAccent,
+                        modifier = Modifier.size(64.dp)
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .background(AppAccent),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Edit,
+                        contentDescription = "Change profile photo",
+                        tint = Color.White,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(12.dp))
             Text(
-                text = title,
+                text = "Change Profile Photo",
                 color = AppAccent,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Bold,
                 style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier
+                    .clickable(onClick = onChangePhotoClick)
+                    .padding(8.dp)
             )
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = AppAccent
-            )
+
+            Spacer(Modifier.height(32.dp))
+            EditProfileRow(Icons.Outlined.Person, "Change Name", onChangeNameClick)
+            Spacer(Modifier.height(16.dp))
+            EditProfileRow(Icons.Outlined.AccountBox, "Department / Class Info", onDepartmentClick)
+            Spacer(Modifier.height(16.dp))
+            EditProfileRow(Icons.Outlined.Create, "Add Biography", onBiographyClick)
+            Spacer(Modifier.height(16.dp))
+            EditProfileRow(Icons.Outlined.Star, "Change Background", onBackgroundClick)
+            Spacer(Modifier.height(24.dp))
         }
     }
+}
+
+@Preview(showBackground = true, heightDp = 800)
+@Composable
+private fun EditProfileScreenPreview() {
+    MaterialTheme { EditProfileScreen() }
 }

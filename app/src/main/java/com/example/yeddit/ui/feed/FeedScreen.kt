@@ -27,9 +27,10 @@ import com.example.yeddit.ui.comments.FeedReplyScreen
 @Composable
 fun FeedScreen(viewModel: FeedViewModel = viewModel(), showBottomBar: Boolean = true,
     onEvents: (() -> Unit)? = null, onProfile: (() -> Unit)? = null,
-    onSettings: (() -> Unit)? = null, onNotifications: (() -> Unit)? = null) {
+    onSettings: (() -> Unit)? = null, onNotifications: (() -> Unit)? = null,
+    onBookmarks: (() -> Unit)? = null, startPage: String = "feed") {
     val state = viewModel.uiState
-    var page by rememberSaveable { mutableStateOf("feed") }
+    var page by rememberSaveable(startPage) { mutableStateOf(startPage) }
     var detailId by rememberSaveable { mutableStateOf<String?>(null) }
     var replyId by rememberSaveable { mutableStateOf<String?>(null) }
     var replyFromDetail by rememberSaveable { mutableStateOf(false) }
@@ -61,7 +62,9 @@ fun FeedScreen(viewModel: FeedViewModel = viewModel(), showBottomBar: Boolean = 
                 onBack = { detailId = null }, onLike = { viewModel.toggleLike(selectedPost.id) },
                 onSend = { viewModel.addComment(selectedPost.id, it) },
                 onReply = { replyFromDetail = true; replyId = selectedPost.id },
-                onTag = { tag -> detailId = null; viewModel.selectCategory(Category.ALL); viewModel.search(tag); page = "search" })
+                onTag = { tag -> detailId = null; viewModel.selectCategory(Category.ALL); viewModel.search(tag); page = "search" },
+                onSave = { viewModel.toggleSave(selectedPost.id) },
+                onSaveComment = { viewModel.toggleCommentSave(it) })
         } else if (page == "create") {
             FeedCreatePostScreen(user = viewModel.currentUser, onBack = { goTo("feed") },
                 onPublish = { content, tags, category, commentsEnabled, uri ->
@@ -76,7 +79,7 @@ fun FeedScreen(viewModel: FeedViewModel = viewModel(), showBottomBar: Boolean = 
                         if (onSettings != null) onSettings()
                         else message = "Ayarlar ekranı ekip entegrasyonunda bağlanacak."
                     },
-                    onBookmarks = {}, // Connected by the responsible teammate later.
+                    onBookmarks = { onBookmarks?.invoke() },
                     onNotifications = {
                         if (onNotifications != null) onNotifications()
                         else message = "Henüz bildirim yok."
@@ -108,7 +111,7 @@ fun FeedScreen(viewModel: FeedViewModel = viewModel(), showBottomBar: Boolean = 
                             if (posts.isEmpty()) item { Text("Gönderi bulunamadı.", modifier = Modifier.padding(12.dp)) }
                             items(posts, key = { it.id }) { post ->
                                 PostCard(post, { viewModel.toggleLike(post.id) }, { if (post.commentsEnabled) { replyFromDetail = false; replyId = post.id } else detailId = post.id },
-                                    onPostClick = { detailId = post.id })
+                                    onPostClick = { detailId = post.id }, onSaveClick = { viewModel.toggleSave(post.id) })
                             }
                         }
                     }
@@ -135,8 +138,11 @@ private fun ForumTopBar(
             .height(64.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-            if (isSearch) ForumBackButton(onClick = onBack) else ForumLogo()
+        // No logo on any page (team decision); page title instead
+        if (isSearch) {
+            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { ForumBackButton(onClick = onBack) }
+        } else {
+            Text("Ana sayfa", color = ForumWine, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineSmall)
         }
 
         Spacer(Modifier.weight(1f))

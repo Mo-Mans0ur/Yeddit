@@ -16,6 +16,8 @@ class FeedViewModel : ViewModel() {
     fun selectCategory(category: Category) { uiState = uiState.copy(selectedCategory = category) }
     fun search(query: String) { uiState = uiState.copy(search = query) }
     fun toggleLike(postId: String) { postRepository.toggleLike(postId); refreshData() }
+    fun toggleSave(postId: String) { postRepository.toggleSave(postId); refreshData() }
+    fun toggleCommentSave(commentId: String) { commentRepository.toggleSave(commentId); refreshData() }
     fun addComment(postId: String, content: String) {
         if (content.isBlank() || content.length > 500 || uiState.posts.none { it.id == postId && it.commentsEnabled }) return
         commentRepository.addComment(postId, currentUser, content)

@@ -20,7 +20,8 @@ import com.example.yeddit.ui.feed.components.*
 
 @Composable
 fun FeedPostDetailScreen(post: Post, comments: List<Comment>, onBack: () -> Unit, onLike: () -> Unit,
-    onSend: (String) -> Unit, onTag: (String) -> Unit, onReply: (() -> Unit)? = null) {
+    onSend: (String) -> Unit, onTag: (String) -> Unit, onReply: (() -> Unit)? = null,
+    onSave: () -> Unit = {}, onSaveComment: ((String) -> Unit)? = null) {
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     Scaffold(containerColor = ForumBg, topBar = {
@@ -41,10 +42,10 @@ fun FeedPostDetailScreen(post: Post, comments: List<Comment>, onBack: () -> Unit
         }
     }) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp), state = listState, verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 12.dp)) {
-            item { PostCard(post, onLike, { scope.launch { listState.animateScrollToItem(1) } }, onPostClick = {}, expanded = true, onTagClick = onTag) }
+            item { PostCard(post, onLike, { scope.launch { listState.animateScrollToItem(1) } }, onPostClick = {}, expanded = true, onTagClick = onTag, onSaveClick = onSave) }
             item { Text("Yorumlar (${comments.size})", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(4.dp)) }
             if (comments.isEmpty()) item { Text("Henüz yorum yok.", color = ForumMuted) }
-            items(comments, key = { it.id }) { CommentItem(it) }
+            items(comments, key = { it.id }) { c -> CommentItem(c, onSave = onSaveComment?.let { f -> { f(c.id) } }) }
         }
     }
 }

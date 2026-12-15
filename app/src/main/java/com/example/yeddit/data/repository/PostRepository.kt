@@ -6,4 +6,5 @@ interface PostRepository {
     fun getPosts(): List<Post>
     fun toggleLike(postId: String)
     fun addPost(post: Post)
+    fun toggleSave(postId: String)
 }

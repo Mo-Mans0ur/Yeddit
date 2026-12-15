@@ -25,7 +25,8 @@ import com.example.yeddit.data.model.Post
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-internal val ForumBg = Color(0xFFF8F3F2)
+// Figma background (#E6DCDB), same as the campus screens
+internal val ForumBg = Color(0xFFE6DCDB)
 internal val ForumWine = Color(0xFF711D2B)
 internal val ForumRose = Color(0xFFC69B9B)
 internal val ForumInk = Color(0xFF292526)
@@ -69,7 +70,9 @@ internal fun ForumAvatar(name: String, modifier: Modifier = Modifier) {
 }
 @Composable
 internal fun ForumPhoto(post: Post, modifier: Modifier = Modifier) {
-    if (post.demoPhoto) {
+    if (post.demoImageRes != null) {
+        Image(painterResource(post.demoImageRes), "Gönderi fotoğrafı", modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(12.dp)), contentScale = ContentScale.Crop)
+    } else if (post.demoPhoto) {
         Image(painterResource(if (post.id == "demo-walk") R.drawable.yeddit_demo_walk else R.drawable.yeddit_demo_campus), "Kampüs fotoğrafı", modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(10.dp)), contentScale = ContentScale.Crop)
     } else if (post.imageUri != null) {
         val context = LocalContext.current

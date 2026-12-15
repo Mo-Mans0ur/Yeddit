@@ -26,7 +26,7 @@ fun FeedReplyScreen(post: Post, user: User, onBack: () -> Unit, onLike: () -> Un
         Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             ForumBackButton(onBack)
             Text("Yanıt ver", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
-            Spacer(Modifier.weight(1f)); ForumLogo(Modifier.size(34.dp))
+            Spacer(Modifier.weight(1f))
         }
     }, bottomBar = {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(horizontal = 16.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(9.dp)) {

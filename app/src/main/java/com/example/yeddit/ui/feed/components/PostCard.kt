@@ -14,7 +14,8 @@ import com.example.yeddit.data.model.Post
 @Composable
 fun PostCard(post: Post, onLikeClick: () -> Unit, onCommentsClick: () -> Unit,
     modifier: Modifier = Modifier, onPostClick: () -> Unit = onCommentsClick,
-    expanded: Boolean = false, onTagClick: (String) -> Unit = {}, showTags: Boolean = true) {
+    expanded: Boolean = false, onTagClick: (String) -> Unit = {}, showTags: Boolean = true,
+    onSaveClick: () -> Unit = {}) {
     var menu by remember { mutableStateOf(false) }
     Card(modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = ForumWhite), elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)) {
         Column(Modifier.then(if (!expanded) Modifier.clickable(onClick = onPostClick) else Modifier).padding(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -52,9 +53,11 @@ fun PostCard(post: Post, onLikeClick: () -> Unit, onCommentsClick: () -> Unit,
                     Spacer(Modifier.width(5.dp)); Text(post.commentCount.toString(), color = ForumInk)
                 }
                 Spacer(Modifier.weight(1f))
-                // Visual placeholder only. No bookmark state or repository operation.
-                IconButton(onClick = {}) {
-                    ForumIcon(R.drawable.yeddit_ic_bookmark, "Kaydet")
+                IconButton(onClick = onSaveClick) {
+                    ForumIcon(
+                        if (post.savedByMe) R.drawable.campus_ic_bookmark_filled else R.drawable.yeddit_ic_bookmark,
+                        if (post.savedByMe) "Kaydedilenlerden çıkar" else "Kaydet"
+                    )
                 }
             }
         }

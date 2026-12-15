@@ -5,5 +5,6 @@ data class Comment(
     val postId: String,
     val author: User,
     val content: String,
-    val createdAt: String
+    val createdAt: String,
+    val savedByMe: Boolean = false
 )

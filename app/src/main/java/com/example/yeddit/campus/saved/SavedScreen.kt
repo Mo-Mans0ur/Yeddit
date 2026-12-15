@@ -41,11 +41,10 @@ import com.example.yeddit.campus.data.TR
 import com.example.yeddit.campus.data.hhmm
 import com.example.yeddit.campus.events.EventsViewModel
 import com.example.yeddit.campus.events.JoinButton
-import com.example.yeddit.campus.feed.Avatar
-import com.example.yeddit.campus.feed.FeedComment
-import com.example.yeddit.campus.feed.FeedPost
-import com.example.yeddit.campus.feed.FeedViewModel
-import com.example.yeddit.campus.feed.PostCard
+import com.example.yeddit.data.model.Comment
+import com.example.yeddit.data.model.Post
+import com.example.yeddit.ui.feed.FeedViewModel
+import com.example.yeddit.ui.feed.components.PostCard
 import com.example.yeddit.campus.ui.BookmarkCircle
 import com.example.yeddit.campus.ui.CampusColors
 import com.example.yeddit.campus.ui.CampusText
@@ -72,13 +71,14 @@ fun SavedScreen(
     modifier: Modifier = Modifier
 ) {
     val eventsState by eventsViewModel.uiState.collectAsState()
-    val feedState by feedViewModel.uiState.collectAsState()
+    // Posts and comments come from the community feed module (Compose state)
+    val feedState = feedViewModel.uiState
     var filter by rememberSaveable { mutableStateOf(SavedFilter.ALL) }
 
     val savedEvents = eventsState.events.filter { it.isSaved }
-    val savedPosts = feedState.posts.filter { it.isSaved }
+    val savedPosts = feedState.posts.filter { it.savedByMe }
     val savedComments = feedState.posts.flatMap { post ->
-        post.comments.filter { it.isSaved }.map { post to it }
+        feedState.commentsByPostId[post.id].orEmpty().filter { it.savedByMe }.map { post to it }
     }
     val total = savedEvents.size + savedPosts.size + savedComments.size
 
@@ -147,12 +147,10 @@ fun SavedScreen(
                 items(savedPosts, key = { "p-" + it.id }) { post ->
                     PostCard(
                         post = post,
-                        commentsOpen = post.id in feedState.openCommentsFor,
-                        onLike = { feedViewModel.toggleLike(post.id) },
-                        onSave = { feedViewModel.toggleSave(post.id) },
-                        onToggleComments = { feedViewModel.toggleComments(post.id) },
-                        onSendComment = { feedViewModel.addComment(post.id, it) },
-                        onSaveComment = { feedViewModel.toggleCommentSave(post.id, it) }
+                        onLikeClick = { feedViewModel.toggleLike(post.id) },
+                        onCommentsClick = {},
+                        onPostClick = {},
+                        onSaveClick = { feedViewModel.toggleSave(post.id) }
                     )
                 }
             }
@@ -163,7 +161,7 @@ fun SavedScreen(
                     SavedCommentCard(
                         post = post,
                         comment = comment,
-                        onUnsave = { feedViewModel.toggleCommentSave(post.id, comment.id) }
+                        onUnsave = { feedViewModel.toggleCommentSave(comment.id) }
                     )
                 }
             }
@@ -364,7 +362,7 @@ private fun SavedEventRow(event: CampusEvent, onClick: () -> Unit, onUnsave: () 
 
 // Saved comment, with the post it was written under for context
 @Composable
-private fun SavedCommentCard(post: FeedPost, comment: FeedComment, onUnsave: () -> Unit) {
+private fun SavedCommentCard(post: Post, comment: Comment, onUnsave: () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -373,10 +371,10 @@ private fun SavedCommentCard(post: FeedPost, comment: FeedComment, onUnsave: () 
             .padding(16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Avatar(comment.author, 36.dp)
+            Initials(comment.author.displayName, 36.dp)
             Column(Modifier.weight(1f).padding(start = 10.dp)) {
-                Text(comment.author.name, style = CampusText.CommentAuthor)
-                Text("${comment.author.subtitle} · ${comment.timeLabel}", style = CampusText.PostMeta)
+                Text(comment.author.displayName, style = CampusText.CommentAuthor)
+                Text(comment.createdAt, style = CampusText.PostMeta)
             }
             Icon(
                 painterResource(R.drawable.campus_ic_bookmark_filled),
@@ -389,7 +387,7 @@ private fun SavedCommentCard(post: FeedPost, comment: FeedComment, onUnsave: () 
                     .size(20.dp)
             )
         }
-        Text(comment.text, style = CampusText.PostBody, modifier = Modifier.padding(top = 10.dp))
+        Text(comment.content, style = CampusText.PostBody, modifier = Modifier.padding(top = 10.dp))
         // The post it belongs to
         Row(
             Modifier
@@ -400,25 +398,40 @@ private fun SavedCommentCard(post: FeedPost, comment: FeedComment, onUnsave: () 
                 .padding(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if (post.image != null) {
+            val image = post.demoImageRes
+            if (image != null) {
                 Image(
-                    painterResource(post.image),
+                    painterResource(image),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.size(40.dp).clip(RoundedCornerShape(8.dp))
                 )
             } else {
-                Avatar(post.author, 28.dp)
+                Initials(post.author.displayName, 28.dp)
             }
             Column(Modifier.padding(start = 10.dp)) {
-                Text("${post.author.name} gönderisine yorum", style = CampusText.CommentAuthor)
+                Text("${post.author.displayName} gönderisine yorum", style = CampusText.CommentAuthor)
                 Text(
-                    post.text,
+                    post.content,
                     style = CampusText.PostMeta,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }
         }
+    }
+}
+
+// Small maroon circle with the person's initials
+@Composable
+private fun Initials(name: String, size: androidx.compose.ui.unit.Dp) {
+    Box(
+        Modifier.size(size).clip(CircleShape).background(CampusColors.Maroon),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            name.split(" ").filter { it.isNotBlank() }.take(2).joinToString("") { it.take(1) }.uppercase(TR),
+            style = CampusText.CommentAuthor.copy(color = Color.White)
+        )
     }
 }

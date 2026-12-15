@@ -15,3 +15,5 @@ local.properties
 .cxx/
 *.apk
 *.aab
+# Android Studio IDE settings
+/.idea/

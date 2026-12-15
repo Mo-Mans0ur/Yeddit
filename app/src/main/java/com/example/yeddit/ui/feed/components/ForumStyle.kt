@@ -47,7 +47,7 @@ internal fun ForumIcon(id: Int, description: String?, modifier: Modifier = Modif
 internal fun ForumAvatar(name: String, modifier: Modifier = Modifier) {
     val photo = when (name) {
         "Ahmet Faruk Aydın" -> R.drawable.yeddit_avatar_ahmet
-        "Elif Yılmaz", "Sen" -> R.drawable.yeddit_avatar_elif
+        "Elif Yılmaz" -> R.drawable.yeddit_avatar_elif
         "Zeynep Kaya" -> R.drawable.yeddit_avatar_zeynep
         "Ece Şahin", "Ece" -> R.drawable.yeddit_avatar_ece
         "Mert Demir" -> R.drawable.yeddit_avatar_mert

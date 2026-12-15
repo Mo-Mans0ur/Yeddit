@@ -21,8 +21,8 @@ fun ForumBottomBar(selected: String, onSelect: (String) -> Unit, modifier: Modif
             tabs.forEach { (route, label, icon) ->
                 val center = route == "create"
                 Box(Modifier.size(48.dp).clip(CircleShape).background(if (center) ForumWine else if (selected == route) Color.White.copy(alpha = .30f) else Color.Transparent).clickable { onSelect(route) }, contentAlignment = Alignment.Center) {
-                    if (route == "profile") ForumAvatar("Elif Yılmaz", Modifier.size(23.dp))
-                    else ForumIcon(icon, label, tint = if (center) Color.White else ForumWine)
+                    // Generic person icon; users add their own photo in the profile
+                    ForumIcon(icon, label, tint = if (center) Color.White else ForumWine)
                 }
             }
         }

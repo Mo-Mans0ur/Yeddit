@@ -2,6 +2,12 @@ package com.example.yeddit
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,6 +33,9 @@ import com.example.yeddit.profilesettings.ProfileSettingsNavHost
 import com.example.yeddit.ui.feed.FeedScreen
 import com.example.yeddit.ui.feed.FeedViewModel
 import com.example.yeddit.ui.feed.components.ForumBottomBar
+import com.example.yeddit.ui.feed.components.ForumTheme
+import com.example.yeddit.ui.feed.components.PostCard
+import com.example.yeddit.ui.comments.CommentItem
 
 private enum class HomeScreen { FEED, EVENTS, PROFILE, SAVED }
 
@@ -45,8 +54,17 @@ fun YedditHome(onLogout: () -> Unit) {
     val feedViewModel: FeedViewModel = viewModel()
     val eventsViewModel: EventsViewModel = viewModel()
 
+    var feedPostId by rememberSaveable { mutableStateOf<String?>(null) }
+
     fun openFeed(page: String) {
         feedPage = page
+        feedPostId = null
+        screen = HomeScreen.FEED
+    }
+
+    fun openPost(postId: String) {
+        feedPage = "feed"
+        feedPostId = postId
         screen = HomeScreen.FEED
     }
 
@@ -54,6 +72,7 @@ fun YedditHome(onLogout: () -> Unit) {
         HomeScreen.FEED -> FeedScreen(
             viewModel = feedViewModel,
             startPage = feedPage,
+            startPostId = feedPostId,
             onEvents = { screen = HomeScreen.EVENTS },
             onProfile = { screen = HomeScreen.PROFILE },
             onSettings = { screen = HomeScreen.PROFILE },
@@ -127,8 +146,60 @@ fun YedditHome(onLogout: () -> Unit) {
             ProfileSettingsNavHost(
                 onLogout = onLogout,
                 onChangeAccount = onLogout,
-                modifier = Modifier.fillMaxSize().statusBarsPadding()
+                modifier = Modifier.fillMaxSize().statusBarsPadding(),
+                // Posts / Comments tabs show what the logged-in user shared in the feed
+                profileTabContent = { tab ->
+                    val me = feedViewModel.currentUser.id
+                    val state = feedViewModel.uiState
+                    if (tab == 0) {
+                        val myPosts = state.posts.filter { it.author.id == me }
+                        if (myPosts.isEmpty()) item { ProfileEmpty("Henüz gönderin yok") }
+                        items(myPosts, key = { it.id }) { post ->
+                            ForumTheme {
+                                PostCard(
+                                    post = post,
+                                    onLikeClick = { feedViewModel.toggleLike(post.id) },
+                                    onCommentsClick = { openPost(post.id) },
+                                    onSaveClick = { feedViewModel.toggleSave(post.id) },
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                )
+                            }
+                        }
+                    } else {
+                        val myComments = state.commentsByPostId.values.flatten().filter { it.author.id == me }
+                        if (myComments.isEmpty()) item { ProfileEmpty("Henüz yorumun yok") }
+                        items(myComments, key = { it.id }) { comment ->
+                            CommentItem(
+                                comment = comment,
+                                modifier = Modifier
+                                    .padding(horizontal = 12.dp, vertical = 4.dp)
+                                    .clickable { openPost(comment.postId) }
+                            )
+                        }
+                    }
+                    item { Spacer(Modifier.height(96.dp)) } // room for the bottom bar
+                },
+                bottomBar = {
+                    ForumBottomBar(
+                        selected = "profile",
+                        onSelect = { route ->
+                            when (route) {
+                                "profile" -> Unit
+                                "events" -> screen = HomeScreen.EVENTS
+                                else -> openFeed(route)
+                            }
+                        },
+                        modifier = Modifier.navigationBarsPadding()
+                    )
+                }
             )
         }
+    }
+}
+
+@Composable
+private fun ProfileEmpty(text: String) {
+    Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) {
+        androidx.compose.material3.Text(text, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

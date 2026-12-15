@@ -9,7 +9,7 @@ import java.util.UUID
 class FeedViewModel : ViewModel() {
     private val postRepository = DemoRepositories.posts
     private val commentRepository = DemoRepositories.comments
-    val currentUser = DemoRepositories.currentUser
+    val currentUser get() = DemoRepositories.currentUser
     var uiState by mutableStateOf(FeedUiState())
         private set
     init { refreshData() }

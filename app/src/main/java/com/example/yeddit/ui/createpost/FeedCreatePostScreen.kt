@@ -57,7 +57,7 @@ fun FeedCreatePostScreen(user: User, onBack: () -> Unit,
     }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                ForumAvatar(user.displayName); Spacer(Modifier.width(10.dp)); Column { Text(user.displayName, fontWeight = FontWeight.Bold); Text("@elifyilmaz · Kişisel hesabın", color = ForumMuted, style = MaterialTheme.typography.bodySmall) }
+                ForumAvatar(user.displayName); Spacer(Modifier.width(10.dp)); Column { Text(user.displayName, fontWeight = FontWeight.Bold); Text("Kişisel hesabın", color = ForumMuted, style = MaterialTheme.typography.bodySmall) }
             }
             Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = ForumWhite)) {
                 Column(Modifier.fillMaxWidth().padding(14.dp)) {

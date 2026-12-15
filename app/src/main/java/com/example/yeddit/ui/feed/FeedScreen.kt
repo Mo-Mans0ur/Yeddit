@@ -28,10 +28,10 @@ import com.example.yeddit.ui.comments.FeedReplyScreen
 fun FeedScreen(viewModel: FeedViewModel = viewModel(), showBottomBar: Boolean = true,
     onEvents: (() -> Unit)? = null, onProfile: (() -> Unit)? = null,
     onSettings: (() -> Unit)? = null, onNotifications: (() -> Unit)? = null,
-    onBookmarks: (() -> Unit)? = null, startPage: String = "feed") {
+    onBookmarks: (() -> Unit)? = null, startPage: String = "feed", startPostId: String? = null) {
     val state = viewModel.uiState
     var page by rememberSaveable(startPage) { mutableStateOf(startPage) }
-    var detailId by rememberSaveable { mutableStateOf<String?>(null) }
+    var detailId by rememberSaveable(startPostId) { mutableStateOf(startPostId) }
     var replyId by rememberSaveable { mutableStateOf<String?>(null) }
     var replyFromDetail by rememberSaveable { mutableStateOf(false) }
     var message by rememberSaveable { mutableStateOf<String?>(null) }

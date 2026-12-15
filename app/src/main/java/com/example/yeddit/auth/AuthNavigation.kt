@@ -12,7 +12,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.example.yeddit.LoginSuccessScreen
+import com.example.yeddit.YedditHome
 import com.example.yeddit.auth.session.SessionManager
 
 @Composable
@@ -237,15 +237,13 @@ fun AuthNavigation(
             )
         }
 
-        // Temporary Home screen after successful authentication
+        // Main app after successful authentication (feed, events, profile)
         composable(
             route = AuthDestination.Home.name
         ) {
 
-            LoginSuccessScreen(
-                sessionManager = sessionManager,
-
-                onLogoutClick = {
+            YedditHome(
+                onLogout = {
 
                     // Clears the authentication session
                     sessionManager.clearSession()

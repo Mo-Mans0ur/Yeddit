@@ -7,6 +7,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
@@ -55,7 +56,11 @@ class MainActivity : ComponentActivity() {
                 ) { innerPadding ->
 
                     AuthNavigation(
-                        modifier = Modifier.padding(innerPadding)
+                        // consumeWindowInsets: inner screens that add their own
+                        // status bar padding don't get it twice
+                        modifier = Modifier
+                            .padding(innerPadding)
+                            .consumeWindowInsets(innerPadding)
                     )
                 }
             }

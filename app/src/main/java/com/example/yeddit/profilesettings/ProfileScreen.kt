@@ -3,6 +3,7 @@ package com.example.yeddit.profilesettings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
@@ -27,7 +28,9 @@ fun ProfileScreen(
     profile: ProfileData?,
     onEditProfileClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    // Optional: fills the Posts (0) / Comments (1) tab with the user's real content
+    tabContent: (LazyListScope.(tab: Int) -> Unit)? = null
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
     val tabs = listOf("Posts", "Comments")
@@ -67,7 +70,7 @@ fun ProfileScreen(
                 }
             }
         }
-        item {
+        if (tabContent != null) tabContent(selectedTab) else item {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()

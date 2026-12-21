@@ -1,6 +1,5 @@
 package com.example.yeddit
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -12,8 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -25,15 +22,10 @@ fun LogoBar(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(80.dp),              // the bar's height, adjust to taste
+                .height(64.dp),
             contentAlignment = Alignment.Center
         ) {
-            Image(
-                painter = painterResource(R.drawable.logo),
-                contentDescription = "Yeddit logo",
-                contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxHeight()   // logo = bar height
-            )
+            // No logo on any page (team decision); the bar keeps the back button
 
             if (onBackClick != null) {
                 FilledIconButton(

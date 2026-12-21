@@ -1,6 +1,9 @@
 package com.example.yeddit.profilesettings
 
 import androidx.compose.runtime.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
@@ -25,7 +28,10 @@ fun ProfileSettingsNavHost(
     onLogout: () -> Unit = {},
     onChangeAccount: () -> Unit = {},
     modifier: Modifier = Modifier,
-    viewModel: ProfileViewModel = viewModel()
+    viewModel: ProfileViewModel = viewModel(),
+    // Optional app navigation bar, shown only on the main profile page
+    bottomBar: @Composable () -> Unit = {},
+    profileTabContent: (androidx.compose.foundation.lazy.LazyListScope.(Int) -> Unit)? = null
 ) {
     val navController = rememberNavController()
     val state by viewModel.uiState.collectAsState()
@@ -52,11 +58,15 @@ fun ProfileSettingsNavHost(
         modifier = modifier
     ) {
         composable(Routes.PROFILE) {
-            ProfileScreen(
-                profile = profile,
-                onEditProfileClick = { open(Routes.EDIT_PROFILE) },
-                onSettingsClick = { open(Routes.SETTINGS) }
-            )
+            Box(Modifier.fillMaxSize()) {
+                ProfileScreen(
+                    profile = profile,
+                    onEditProfileClick = { open(Routes.EDIT_PROFILE) },
+                    onSettingsClick = { open(Routes.SETTINGS) },
+                    tabContent = profileTabContent
+                )
+                Box(Modifier.align(Alignment.BottomCenter)) { bottomBar() }
+            }
         }
 
         composable(Routes.SETTINGS) {

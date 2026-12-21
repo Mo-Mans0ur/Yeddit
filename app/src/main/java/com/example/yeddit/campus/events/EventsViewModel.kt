@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.yeddit.campus.data.CampusEvent
 import com.example.yeddit.campus.data.CampusRepository
-import com.example.yeddit.campus.data.DemoCampusRepository
+import com.example.yeddit.campus.data.CampusRepositories
 import com.example.yeddit.campus.data.EventCategory
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,7 +16,7 @@ import java.time.LocalDate
 import java.time.YearMonth
 
 class EventsViewModel(
-    private val repository: CampusRepository = DemoCampusRepository()
+    private val repository: CampusRepository = CampusRepositories.demo
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(EventsUiState())

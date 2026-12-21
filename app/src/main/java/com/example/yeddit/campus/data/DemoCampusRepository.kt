@@ -9,8 +9,19 @@ import java.time.LocalTime
 // shows upcoming events. Phone numbers are placeholders, not real numbers.
 class DemoCampusRepository(
     private val today: LocalDate = LocalDate.now(),
-    private val networkDelayMs: Long = 400
+    private val networkDelayMs: Long = 400,
+    // Joined / saved events are kept per user, so every account sees only its own
+    private val currentUserId: () -> String = { "me" }
 ) : CampusRepository {
+
+    private val joinedBy = mutableMapOf<String, MutableSet<String>>()  // eventId -> user ids
+    private val savedBy = mutableMapOf<String, MutableSet<String>>()
+
+
+    // ACM431 presentations are always on 4-5 January (the next one coming up)
+    private val acmDay: LocalDate = LocalDate.of(today.year, 1, 4).let {
+        if (today.isAfter(it.plusDays(1))) it.plusYears(1) else it
+    }
 
     private val events = mutableListOf(
         CampusEvent(
@@ -27,8 +38,7 @@ class DemoCampusRepository(
             attendeeCount = 32,
             capacity = 40,
             coverImage = R.drawable.campus_event_walk,
-            coverColors = 0xFF8C4A2F to 0xFFE0A458,
-            isSaved = true
+            coverColors = 0xFF8C4A2F to 0xFFE0A458
         ),
         CampusEvent(
             id = "e2",
@@ -43,8 +53,7 @@ class DemoCampusRepository(
             location = "Sosyal Tesisler · Etkinlik salonu",
             attendeeCount = 118,
             coverImage = R.drawable.campus_event_concert,
-            isSaved = true,
-            coverColors = 0xFF2B1B4F to 0xFFC2477A
+                        coverColors = 0xFF2B1B4F to 0xFFC2477A
         ),
         CampusEvent(
             id = "e3",
@@ -59,6 +68,7 @@ class DemoCampusRepository(
             location = "Mühendislik Fakültesi · Lab 3",
             attendeeCount = 54,
             capacity = 60,
+            coverImage = R.drawable.campus_event_ctf,
             coverColors = 0xFF0F2E2A to 0xFF3FA37C
         ),
         CampusEvent(
@@ -73,6 +83,7 @@ class DemoCampusRepository(
             endTime = LocalTime.of(14, 30),
             location = "Rektörlük · Konferans salonu",
             attendeeCount = 76,
+            coverImage = R.drawable.campus_event_masters,
             coverColors = 0xFF1F3A5F to 0xFF7FA7D9
         ),
         CampusEvent(
@@ -88,6 +99,7 @@ class DemoCampusRepository(
             location = "Spor Salonu",
             attendeeCount = 140,
             priceTl = 50,
+            coverImage = R.drawable.campus_event_volleyball,
             coverColors = 0xFF6B1F2B to 0xFFE07A5F
         ),
         CampusEvent(
@@ -103,6 +115,7 @@ class DemoCampusRepository(
             location = "Kütüphane · Seminer odası",
             attendeeCount = 41,
             capacity = 80,
+            coverImage = R.drawable.campus_event_ai,
             coverColors = 0xFF3D3B3C to 0xFFA39A9E
         )
     )
@@ -123,6 +136,7 @@ class DemoCampusRepository(
                 location = "Öğrenci Merkezi · Oyun odası",
                 attendeeCount = 46,
                 capacity = 64,
+                coverImage = R.drawable.campus_event_cards,
                 coverColors = 0xFF3B2A5C to 0xFFE29587
             ),
             CampusEvent(
@@ -151,7 +165,119 @@ class DemoCampusRepository(
                 endTime = LocalTime.of(18, 0),
                 location = "Merkez çim alan",
                 attendeeCount = 210,
+                coverImage = R.drawable.campus_event_xmas,
                 coverColors = 0xFF6B1F2B to 0xFFE6B655
+            ),
+            CampusEvent(
+                id = "e10",
+                title = "Kampüs sineması: film gecesi",
+                description = "Dev perdede kült bir bilim kurgu filmi. Patlamış mısır kulüpten, " +
+                    "battaniyeni getirmeyi unutma.",
+                organizer = "Sinema Kulübü",
+                category = EventCategory.CLUB,
+                date = today.plusDays(1),
+                startTime = LocalTime.of(19, 30),
+                endTime = LocalTime.of(22, 0),
+                location = "Kültür Merkezi · Salon B",
+                attendeeCount = 88,
+                capacity = 120,
+                coverImage = R.drawable.campus_event_film,
+                coverColors = 0xFF0B0E18 to 0xFF2B3766
+            ),
+            CampusEvent(
+                id = "e11",
+                title = "Jetpack Compose atölyesi",
+                description = "Sıfırdan ilk Android ekranını yaz. Laptopunu getir, " +
+                    "Android Studio kurulu olsun yeter.",
+                organizer = "Yazılım Kulübü",
+                category = EventCategory.ACADEMIC,
+                date = today.plusDays(7),
+                startTime = LocalTime.of(14, 0),
+                endTime = LocalTime.of(17, 0),
+                location = "Mühendislik Fakültesi · Lab 1",
+                attendeeCount = 37,
+                capacity = 40,
+                coverImage = R.drawable.campus_event_compose,
+                coverColors = 0xFF0C2E2A to 0xFF2E9E6E
+            ),
+            CampusEvent(
+                id = "e12",
+                title = "Satranç turnuvası",
+                description = "10+5 hızlı satranç, İsviçre sistemi 6 tur. " +
+                    "Her seviyeden oyuncuya açık.",
+                organizer = "Satranç Kulübü",
+                category = EventCategory.CLUB,
+                date = today.plusDays(9),
+                startTime = LocalTime.of(11, 0),
+                endTime = LocalTime.of(16, 0),
+                location = "Kütüphane · Etkinlik alanı",
+                attendeeCount = 28,
+                capacity = 48,
+                coverImage = R.drawable.campus_event_chess,
+                coverColors = 0xFF1E1E24 to 0xFF6E6A78
+            ),
+            CampusEvent(
+                id = "e13",
+                title = "24 saatlik kampüs hackathonu",
+                description = "Ekibini kur, bir gecede uygulamanı çıkar. Pizza ve kahve " +
+                    "sınırsız, uyku isteğe bağlı.",
+                organizer = "Yazılım Kulübü",
+                category = EventCategory.STUDENT,
+                date = acmDay.minusDays(1),
+                startTime = LocalTime.of(10, 0),
+                endTime = LocalTime.of(23, 59),
+                location = "İnovasyon Merkezi",
+                attendeeCount = 96,
+                capacity = 120,
+                coverImage = R.drawable.campus_event_hackathon,
+                coverColors = 0xFF140C2B to 0xFF5B3CC4
+            ),
+            // ACM431 week: the course's app presentations (yes, Yeddit is one of them)
+            CampusEvent(
+                id = "acm431-1",
+                title = "ACM431 Uygulama Geliştirme Sunumları · 1. gün",
+                description = "Mobil uygulama geliştirme dersinin final sunumları başlıyor. " +
+                    "Her ekip uygulamasını canlı demo ile anlatıyor. Yeddit ekibi de " +
+                    "sahnede: şu an kullandığın uygulamanın sunumunu kaçırma 😉",
+                organizer = "ACM431 · Mobil Uygulama Geliştirme",
+                category = EventCategory.ACADEMIC,
+                date = acmDay,
+                startTime = LocalTime.of(10, 0),
+                endTime = LocalTime.of(17, 0),
+                location = "Mühendislik Fakültesi · Amfi 1",
+                attendeeCount = 64,
+                coverImage = R.drawable.campus_event_acm1,
+                coverColors = 0xFF3E0E16 to 0xFFB44A5A
+            ),
+            CampusEvent(
+                id = "acm431-2",
+                title = "ACM431 Uygulama Geliştirme Sunumları · 2. gün",
+                description = "Sunumların ikinci günü. Kalan ekipler demolarını yapıyor, " +
+                    "sorular ve geri bildirimler için herkes davetli.",
+                organizer = "ACM431 · Mobil Uygulama Geliştirme",
+                category = EventCategory.ACADEMIC,
+                date = acmDay.plusDays(1),
+                startTime = LocalTime.of(10, 0),
+                endTime = LocalTime.of(16, 0),
+                location = "Mühendislik Fakültesi · Amfi 1",
+                attendeeCount = 58,
+                coverImage = R.drawable.campus_event_acm2,
+                coverColors = 0xFF16233F to 0xFF4E76B8
+            ),
+            CampusEvent(
+                id = "acm431-award",
+                title = "ACM431 Uygulama Yarışması · Ödül töreni",
+                description = "Sunumların ardından jüri en iyi uygulamayı seçiyor. " +
+                    "Kategoriler: en iyi tasarım, en iyi kullanıcı deneyimi ve yılın uygulaması.",
+                organizer = "ACM431 · Mobil Uygulama Geliştirme",
+                category = EventCategory.ACADEMIC,
+                date = acmDay.plusDays(1),
+                startTime = LocalTime.of(17, 0),
+                endTime = LocalTime.of(18, 30),
+                location = "Mühendislik Fakültesi · Fuaye",
+                attendeeCount = 102,
+                coverImage = R.drawable.campus_event_trophy,
+                coverColors = 0xFF3B1F0A to 0xFFE6B655
             )
         )
     }
@@ -239,36 +365,53 @@ class DemoCampusRepository(
 
     override suspend fun getEvents(): List<CampusEvent> {
         delay(networkDelayMs)
-        return events.sortedWith(compareBy({ it.date }, { it.startTime }))
+        return events.map { forCurrentUser(it) }
+            .sortedWith(compareBy({ it.date }, { it.startTime }))
     }
 
-    override suspend fun setJoined(eventId: String, joined: Boolean): CampusEvent =
-        update(eventId) { event ->
-            if (event.isJoined == joined) return@update event
-            if (joined && event.isFull) error("Etkinlik kontenjanı dolu")
-            event.copy(
-                isJoined = joined,
-                attendeeCount = event.attendeeCount + if (joined) 1 else -1
-            )
-        }
+    override suspend fun setJoined(eventId: String, joined: Boolean): CampusEvent {
+        val event = find(eventId)
+        if (joined && !event.isJoined && event.isFull) error("Etkinlik kontenjanı dolu")
+        joinedBy.mark(eventId, joined)
+        return find(eventId)
+    }
 
-    override suspend fun setSaved(eventId: String, saved: Boolean): CampusEvent =
-        update(eventId) { it.copy(isSaved = saved) }
+    override suspend fun setSaved(eventId: String, saved: Boolean): CampusEvent {
+        find(eventId)
+        savedBy.mark(eventId, saved)
+        return find(eventId)
+    }
+
+    private fun MutableMap<String, MutableSet<String>>.mark(eventId: String, on: Boolean) {
+        val users = getOrPut(eventId) { mutableSetOf() }
+        if (on) users.add(currentUserId()) else users.remove(currentUserId())
+    }
+
+    private fun forCurrentUser(event: CampusEvent): CampusEvent {
+        val me = currentUserId()
+        val joined = joinedBy[event.id].orEmpty()
+        return event.copy(
+            attendeeCount = event.attendeeCount + joined.size,
+            isJoined = me in joined,
+            isSaved = me in savedBy[event.id].orEmpty()
+        )
+    }
+
+    private suspend fun find(eventId: String): CampusEvent {
+        delay(networkDelayMs / 2)
+        val event = events.firstOrNull { it.id == eventId } ?: error("Etkinlik bulunamadı")
+        return forCurrentUser(event)
+    }
 
     override suspend fun getCampusInfo(): CampusInfo {
         delay(networkDelayMs)
         return campusInfo
     }
+}
 
-    private suspend fun update(
-        eventId: String,
-        transform: (CampusEvent) -> CampusEvent
-    ): CampusEvent {
-        delay(networkDelayMs / 2)
-        val index = events.indexOfFirst { it.id == eventId }
-        require(index >= 0) { "Etkinlik bulunamadı" }
-        val updated = transform(events[index])
-        events[index] = updated
-        return updated
+// One shared demo repository for the whole app, tied to the logged-in user
+object CampusRepositories {
+    val demo: CampusRepository by lazy {
+        DemoCampusRepository(currentUserId = { com.example.yeddit.data.repository.DemoRepositories.currentUser.id })
     }
 }

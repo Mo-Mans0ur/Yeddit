@@ -7,6 +7,6 @@ object DemoRepositories {
         get() = SessionManager.instance.currentUser.value
             ?.let { User("session-${it.id}", it.fullName) }
             ?: User("me", "Sen")
-    val posts: PostRepository = InMemoryPostRepository()
-    val comments: CommentRepository = InMemoryCommentRepository()
+    val posts: PostRepository = InMemoryPostRepository { currentUser.id }
+    val comments: CommentRepository = InMemoryCommentRepository { currentUser.id }
 }

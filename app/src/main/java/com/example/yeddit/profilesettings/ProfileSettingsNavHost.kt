@@ -21,6 +21,7 @@ private object Routes {
     const val DEPARTMENT = "ps_department"
     const val BIOGRAPHY = "ps_biography"
     const val BACKGROUND = "ps_background"
+    const val CHANGE_PASSWORD = "ps_change_password"
 }
 
 @Composable
@@ -82,8 +83,13 @@ fun ProfileSettingsNavHost(
         composable(Routes.MY_ACCOUNT) {
             MyAccountScreen(
                 onBackClick = back,
+                onChangePasswordClick = { open(Routes.CHANGE_PASSWORD) },
                 onPrivacySettingClick = { open(Routes.PRIVACY) }
             )
+        }
+
+        composable(Routes.CHANGE_PASSWORD) {
+            ChangePasswordScreen(onBackClick = back)
         }
 
         composable(Routes.PRIVACY) {

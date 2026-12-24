@@ -22,6 +22,8 @@ private object Routes {
     const val BIOGRAPHY = "ps_biography"
     const val BACKGROUND = "ps_background"
     const val CHANGE_PASSWORD = "ps_change_password"
+    const val FOLLOWERS = "ps_followers"
+    const val FOLLOWING = "ps_following"
 }
 
 @Composable
@@ -32,7 +34,11 @@ fun ProfileSettingsNavHost(
     viewModel: ProfileViewModel = viewModel(),
     // Optional app navigation bar, shown only on the main profile page
     bottomBar: @Composable () -> Unit = {},
-    profileTabContent: (androidx.compose.foundation.lazy.LazyListScope.(Int) -> Unit)? = null
+    profileTabContent: (androidx.compose.foundation.lazy.LazyListScope.(Int) -> Unit)? = null,
+    followers: List<FollowUser> = emptyList(),
+    following: List<FollowUser> = emptyList(),
+    onToggleFollow: (FollowUser) -> Unit = {},
+    onUnfollow: (FollowUser) -> Unit = {},
 ) {
     val navController = rememberNavController()
     val state by viewModel.uiState.collectAsState()
@@ -64,10 +70,32 @@ fun ProfileSettingsNavHost(
                     profile = profile,
                     onEditProfileClick = { open(Routes.EDIT_PROFILE) },
                     onSettingsClick = { open(Routes.SETTINGS) },
+                    followerCount = followers.size,
+                    followingCount = following.size,
+                    onFollowersClick = { open(Routes.FOLLOWERS) },
+                    onFollowingClick = { open(Routes.FOLLOWING) },
                     tabContent = profileTabContent
                 )
                 Box(Modifier.align(Alignment.BottomCenter)) { bottomBar() }
             }
+        }
+
+        composable(Routes.FOLLOWERS) {
+            FollowersScreen(
+                username = profile?.username ?: "",
+                followers = followers,
+                onBackClick = back,
+                onToggleFollowClick = onToggleFollow
+            )
+        }
+
+        composable(Routes.FOLLOWING) {
+            FollowingScreen(
+                username = profile?.username ?: "",
+                following = following,
+                onBackClick = back,
+                onUnfollowClick = onUnfollow
+            )
         }
 
         composable(Routes.SETTINGS) {

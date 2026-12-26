@@ -48,4 +48,13 @@ class AuthLanguageStorage(context: Context) {
             .remove(KEY_LANGUAGE)
             .apply()
     }
+    fun observeLanguage(onChange: (AuthLanguage) -> Unit): () -> Unit {
+        val listener =
+            android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                if (key == KEY_LANGUAGE) onChange(loadLanguage())
+            }
+        preferences.registerOnSharedPreferenceChangeListener(listener)
+        return { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
 }
+

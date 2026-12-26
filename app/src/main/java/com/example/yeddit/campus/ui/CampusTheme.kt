@@ -27,7 +27,7 @@ object CampusColors {
     val IconGrey = Color(0xFF595554)        // pin / camera icons
     val HeaderDivider = Color(0xFFFFFCFB)
     val HeaderSeparator = Color(0x80FFFFFF)
-    val NavBar = Color(0x99B37C80)          // translucent pink pill
+    val NavBar = Color(0xFF701F2B)          // translucent pink pill
     val ImageButton = Color(0xB3FFFFFF)     // bookmark circle on photos
     val Divider = Color(0xFFEFE7E6)
     val Open = Color(0xFF2E7D4F)

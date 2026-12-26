@@ -33,7 +33,7 @@ fun ProfileScreen(
     tabContent: (LazyListScope.(tab: Int) -> Unit)? = null
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
-    val tabs = listOf("Posts", "Comments")
+    val tabs = listOf(com.example.yeddit.auth.appText("Posts", "Gönderiler"), com.example.yeddit.auth.appText("Comments", "Yorumlar"))
 
     if (profile == null) {
         Box(
@@ -41,7 +41,7 @@ fun ProfileScreen(
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = "Profile not available. Please log in.",
+                text = com.example.yeddit.auth.appText("Profile not available. Please log in.", "Profil kullanılamıyor. Lütfen giriş yapın."),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -78,7 +78,7 @@ fun ProfileScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "No ${tabs[selectedTab].lowercase()} yet",
+                    text = com.example.yeddit.auth.appText(if (selectedTab == 0) "No posts yet" else "No comments yet", if (selectedTab == 0) "Henüz gönderi yok" else "Henüz yorum yok"),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -117,7 +117,7 @@ private fun ProfileInfo(profile: ProfileData) {
                 )
                 Spacer(Modifier.width(4.dp))
                 Text(
-                    text = "Private account",
+                    text = com.example.yeddit.auth.appText("Private account", "Gizli hesap"),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -136,7 +136,7 @@ private fun ProfileInfo(profile: ProfileData) {
         Spacer(Modifier.height(12.dp))
         if (profile.bio.isBlank()) {
             Text(
-                text = "No biography yet.",
+                text = com.example.yeddit.auth.appText("No biography yet.", "Henüz biyografi yok."),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -172,7 +172,7 @@ private fun ProfileHeader() {
         ) {
             Icon(
                 imageVector = Icons.Default.Person,
-                contentDescription = "Profile picture",
+                contentDescription = com.example.yeddit.auth.appText("Profile picture", "Profil fotoğrafı"),
                 modifier = Modifier.size(48.dp),
                 tint = MaterialTheme.colorScheme.onSecondaryContainer
             )
@@ -199,7 +199,7 @@ private fun ProfileActions(
                 modifier = Modifier.size(ButtonDefaults.IconSize)
             )
             Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-            Text("Edit profile")
+            Text(com.example.yeddit.auth.appText("Edit profile", "Profili düzenle"))
         }
         Spacer(Modifier.width(8.dp))
         OutlinedButton(onClick = onSettingsClick) {
@@ -209,7 +209,7 @@ private fun ProfileActions(
                 modifier = Modifier.size(ButtonDefaults.IconSize)
             )
             Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-            Text("Settings")
+            Text(com.example.yeddit.auth.appText("Settings", "Ayarlar"))
         }
     }
 }

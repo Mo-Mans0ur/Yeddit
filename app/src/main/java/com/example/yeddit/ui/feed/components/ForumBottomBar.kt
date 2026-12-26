@@ -14,15 +14,55 @@ import androidx.compose.ui.unit.dp
 import com.example.yeddit.R
 
 @Composable
-fun ForumBottomBar(selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
-    val tabs = listOf(Triple("feed", "Akış", R.drawable.yeddit_ic_home), Triple("search", "Ara", R.drawable.yeddit_ic_search), Triple("create", "Gönderi oluştur", R.drawable.yeddit_ic_plus), Triple("events", "Etkinlikler", R.drawable.yeddit_ic_calendar), Triple("profile", "Profil", R.drawable.yeddit_ic_person))
-    Box(modifier.fillMaxWidth().padding(bottom = 8.dp), contentAlignment = Alignment.Center) {
-        Row(Modifier.widthIn(max = 290.dp).clip(CircleShape).background(ForumRose).padding(horizontal = 8.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceEvenly) {
+fun ForumBottomBar(
+    selected: String,
+    onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val tabs = listOf(
+        Triple("feed", "Akış", R.drawable.yeddit_ic_home),
+        Triple("search", "Ara", R.drawable.yeddit_ic_search),
+        Triple("create", "Gönderi oluştur", R.drawable.yeddit_ic_plus),
+        Triple("events", "Etkinlikler", R.drawable.yeddit_ic_calendar),
+        Triple("profile", "Profil", R.drawable.yeddit_ic_person)
+    )
+
+    Box(
+        modifier.fillMaxWidth().padding(bottom = 8.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Row(
+            Modifier
+                .widthIn(max = 290.dp)
+                .clip(CircleShape)
+                .background(Color(0xFFC09595).copy(alpha = 0.84f))
+                .padding(horizontal = 8.dp, vertical = 3.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceEvenly
+        ) {
             tabs.forEach { (route, label, icon) ->
                 val center = route == "create"
-                Box(Modifier.size(48.dp).clip(CircleShape).background(if (center) ForumWine else if (selected == route) Color.White.copy(alpha = .30f) else Color.Transparent).clickable { onSelect(route) }, contentAlignment = Alignment.Center) {
+
+                Box(
+                    Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .background(
+                            if (center) Color(0xFF701F2B)
+                            else if (selected == route)
+                                Color.White.copy(alpha = .30f)
+                            else Color.Transparent
+                        )
+                        .clickable { onSelect(route) },
+                    contentAlignment = Alignment.Center
+                ) {
                     // Generic person icon; users add their own photo in the profile
-                    ForumIcon(icon, label, tint = if (center) Color.White else ForumWine)
+                    ForumIcon(
+                        icon,
+                        label,
+                        tint = if (center) Color.White
+                        else Color(0xFF701F2B)
+                    )
                 }
             }
         }

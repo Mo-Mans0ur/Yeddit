@@ -94,9 +94,9 @@ fun FeedScreen(viewModel: FeedViewModel = viewModel(), showBottomBar: Boolean = 
                             onCategory = viewModel::selectCategory, onOpenPost = { detailId = it }, onEvents = { goTo("events") })
                     } else if (page == "profile" || page == "events") {
                         Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                            Text(if (page == "profile") "Profil" else "Etkinlikler", style = MaterialTheme.typography.headlineSmall)
+                            Text(if (page == "profile") com.example.yeddit.auth.appText("Profile", "Profil") else com.example.yeddit.auth.appText("Events", "Etkinlikler"), style = MaterialTheme.typography.headlineSmall)
                             Text("Bu ekran diğer ekip üyesinin modülüne bağlanacak.")
-                            TextButton(onClick = { goTo("feed") }) { Text("Akışa dön") }
+                            TextButton(onClick = { goTo("feed") }) { Text(com.example.yeddit.auth.appText("Back to feed", "Akışa dön")) }
                         }
                     } else {
                         val posts = state.posts
@@ -108,7 +108,7 @@ fun FeedScreen(viewModel: FeedViewModel = viewModel(), showBottomBar: Boolean = 
                                     )
                                 }
                             }
-                            if (posts.isEmpty()) item { Text("Gönderi bulunamadı.", modifier = Modifier.padding(12.dp)) }
+                            if (posts.isEmpty()) item { Text(com.example.yeddit.auth.appText("No posts found.", "Gönderi bulunamadı."), modifier = Modifier.padding(12.dp)) }
                             items(posts, key = { it.id }) { post ->
                                 PostCard(post, { viewModel.toggleLike(post.id) }, { if (post.commentsEnabled) { replyFromDetail = false; replyId = post.id } else detailId = post.id },
                                     onPostClick = { detailId = post.id }, onSaveClick = { viewModel.toggleSave(post.id) })
@@ -142,7 +142,7 @@ private fun ForumTopBar(
         if (isSearch) {
             Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { ForumBackButton(onClick = onBack) }
         } else {
-            Text("Ana sayfa", color = ForumWine, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineSmall)
+            Text(com.example.yeddit.auth.appText("Home", "Ana sayfa"), color = ForumWine, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineSmall)
         }
 
         Spacer(Modifier.weight(1f))
@@ -151,7 +151,7 @@ private fun ForumTopBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            TopBarAction(R.drawable.yeddit_ic_settings, "Ayarlar", onSettings)
+            TopBarAction(R.drawable.yeddit_ic_settings, com.example.yeddit.auth.appText("Settings", "Ayarlar"), onSettings)
 
             // Subtle divider between settings and bookmarks.
             Box(
@@ -162,7 +162,7 @@ private fun ForumTopBar(
                     .background(Color(0xFFE6DADA))
             )
 
-            TopBarAction(R.drawable.yeddit_ic_bookmark, "Kaydedilenler", onBookmarks)
+            TopBarAction(R.drawable.yeddit_ic_bookmark, com.example.yeddit.auth.appText("Saved", "Kaydedilenler"), onBookmarks)
 
             // Subtle divider between bookmarks and notifications.
             Box(
@@ -173,7 +173,7 @@ private fun ForumTopBar(
                     .background(Color(0xFFE6DADA))
             )
 
-            TopBarAction(R.drawable.yeddit_ic_bell, "Bildirimler", onNotifications)
+            TopBarAction(R.drawable.yeddit_ic_bell, com.example.yeddit.auth.appText("Notifications", "Bildirimler"), onNotifications)
         }
     }
 }

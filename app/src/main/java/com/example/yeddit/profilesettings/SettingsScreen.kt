@@ -39,7 +39,7 @@ fun SettingsScreen(
         LogoBar(onBackClick = onBackClick)
 
         Text(
-            text = "Settings",
+            text = com.example.yeddit.auth.appText("Settings", "Ayarlar"),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             color = AppAccent,
@@ -48,21 +48,25 @@ fun SettingsScreen(
 
         SettingsRow(
             icon = Icons.Outlined.Person,
-            title = "My Account",
+            title = com.example.yeddit.auth.appText("My Account", "Hesabım"),
             onClick = onMyAccountClick
         )
         Spacer(Modifier.height(24.dp))
         SettingsRow(
             icon = Icons.Outlined.Notifications,
-            title = "Notification Preferences",
+            title = com.example.yeddit.auth.appText("Notification Preferences", "Bildirim Tercihleri"),
             onClick = onNotificationPreferencesClick
         )
+        val languageContext = androidx.compose.ui.platform.LocalContext.current
+        Spacer(Modifier.height(24.dp))
+        Text(com.example.yeddit.auth.appText("Language", "Dil"), modifier = Modifier.padding(start = 20.dp), color = AppAccent)
+        com.example.yeddit.auth.AuthLanguageSelector(selectedLanguage = com.example.yeddit.auth.currentAppLanguage(), onLanguageSelected = { com.example.yeddit.auth.AuthLanguageStorage(languageContext).saveLanguage(it) }, modifier = Modifier.padding(start = 20.dp, top = 8.dp))
 
         // pushes everything below to the bottom of the screen
         Spacer(Modifier.weight(1f))
 
         Text(
-            text = "Change Account",
+            text = com.example.yeddit.auth.appText("Change Account", "Hesabı Değiştir"),
             color = AppAccent,
             fontWeight = FontWeight.Medium,
             modifier = Modifier
@@ -84,7 +88,7 @@ fun SettingsScreen(
                 .padding(horizontal = 20.dp, vertical = 16.dp)
                 .height(48.dp)
         ) {
-            Text("Log Out", fontWeight = FontWeight.Medium)
+            Text(com.example.yeddit.auth.appText("Log Out", "Çıkış Yap"), fontWeight = FontWeight.Medium)
         }
     }
 }

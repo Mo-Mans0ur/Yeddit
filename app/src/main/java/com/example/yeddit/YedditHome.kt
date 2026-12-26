@@ -153,7 +153,7 @@ fun YedditHome(onLogout: () -> Unit) {
                     val state = feedViewModel.uiState
                     if (tab == 0) {
                         val myPosts = state.posts.filter { it.author.id == me }
-                        if (myPosts.isEmpty()) item { ProfileEmpty("Henüz gönderin yok") }
+                        if (myPosts.isEmpty()) item { ProfileEmpty(com.example.yeddit.auth.appText("No posts yet", "Henüz gönderin yok")) }
                         items(myPosts, key = { it.id }) { post ->
                             ForumTheme {
                                 PostCard(
@@ -167,7 +167,7 @@ fun YedditHome(onLogout: () -> Unit) {
                         }
                     } else {
                         val myComments = state.commentsByPostId.values.flatten().filter { it.author.id == me }
-                        if (myComments.isEmpty()) item { ProfileEmpty("Henüz yorumun yok") }
+                        if (myComments.isEmpty()) item { ProfileEmpty(com.example.yeddit.auth.appText("No comments yet", "Henüz yorumun yok")) }
                         items(myComments, key = { it.id }) { comment ->
                             CommentItem(
                                 comment = comment,

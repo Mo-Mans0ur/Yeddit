@@ -1,5 +1,6 @@
 package com.example.yeddit.profilesettings
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -22,12 +23,21 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.style.TextAlign
+import com.example.yeddit.AppAccent
 
 @Composable
 fun ProfileScreen(
     profile: ProfileData?,
     onEditProfileClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
+    followerCount: Int = 0,
+    followingCount: Int = 0,
+    onFollowersClick: () -> Unit = {},
+    onFollowingClick: () -> Unit = {},
     modifier: Modifier = Modifier,
     // Optional: fills the Posts (0) / Comments (1) tab with the user's real content
     tabContent: (LazyListScope.(tab: Int) -> Unit)? = null
@@ -58,15 +68,31 @@ fun ProfileScreen(
             )
         }
         item { ProfileInfo(profile) }
+        item {
+            FollowStats(
+                followerCount = followerCount,
+                followingCount = followingCount,
+                onFollowersClick = onFollowersClick,
+                onFollowingClick = onFollowingClick,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+            )
+        }
         item { Spacer(Modifier.height(24.dp)) }
         item {
-            TabRow(selectedTabIndex = selectedTab) {
-                tabs.forEachIndexed { index, title ->
-                    Tab(
-                        selected = selectedTab == index,
-                        onClick = { selectedTab = index },
-                        text = { Text(title) }
-                    )
+            // Makes the tab indicator line use the accent color
+            MaterialTheme(
+                colorScheme = MaterialTheme.colorScheme.copy(primary = AppAccent)
+            ) {
+                TabRow(selectedTabIndex = selectedTab) {
+                    tabs.forEachIndexed { index, title ->
+                        Tab(
+                            selected = selectedTab == index,
+                            onClick = { selectedTab = index },
+                            selectedContentColor = AppAccent,
+                            unselectedContentColor = AppAccent,
+                            text = { Text(title) }
+                        )
+                    }
                 }
             }
         }
@@ -147,6 +173,63 @@ private fun ProfileInfo(profile: ProfileData) {
 }
 
 @Composable
+private fun FollowStats(
+    followerCount: Int,
+    followingCount: Int,
+    onFollowersClick: () -> Unit,
+    onFollowingClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val shape = RoundedCornerShape(8.dp)
+
+    Row(
+        modifier = modifier
+            .height(IntrinsicSize.Min)
+            .clip(shape)
+            .border(1.dp, AppAccent, shape)
+    ) {
+        FollowStatItem(followerCount, "Followers", onFollowersClick)
+        // thin divider between the two halves
+        Box(
+            modifier = Modifier
+                .fillMaxHeight()
+                .width(1.dp)
+                .background(AppAccent)
+        )
+        FollowStatItem(followingCount, "Following", onFollowingClick)
+    }
+}
+
+@Composable
+private fun FollowStatItem(
+    count: Int,
+    label: String,
+    onClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .clickable(onClick = onClick)
+            .padding(horizontal = 24.dp, vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = count.toString(),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            color = AppAccent,
+            textAlign = TextAlign.Center
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = AppAccent,
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
+@Composable
 private fun ProfileHeader() {
     val avatarSize = 88.dp
 
@@ -156,7 +239,7 @@ private fun ProfileHeader() {
             modifier = Modifier
                 .fillMaxWidth()
                 .height(150.dp)
-                .background(MaterialTheme.colorScheme.primaryContainer)
+                .background(AppAccent)
         )
 
         // Profile picture: bottom-left of the banner, overlapping its lower edge
@@ -192,7 +275,11 @@ private fun ProfileActions(
         horizontalArrangement = Arrangement.End,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        OutlinedButton(onClick = onEditProfileClick) {
+        OutlinedButton(
+            onClick = onEditProfileClick,
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = AppAccent),
+            border = BorderStroke(1.dp, AppAccent)
+        ) {
             Icon(
                 imageVector = Icons.Default.Edit,
                 contentDescription = null,
@@ -202,7 +289,11 @@ private fun ProfileActions(
             Text(com.example.yeddit.auth.appText("Edit profile", "Profili düzenle"))
         }
         Spacer(Modifier.width(8.dp))
-        OutlinedButton(onClick = onSettingsClick) {
+        OutlinedButton(
+            onClick = onSettingsClick,
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = AppAccent),
+            border = BorderStroke(1.dp, AppAccent)
+        ) {
             Icon(
                 imageVector = Icons.Default.Settings,
                 contentDescription = null,
@@ -227,7 +318,9 @@ private fun ProfileScreenPreview() {
                 classInfo = "Class of 2028",
                 bio = "Coffee, cats and Kotlin.",
                 isPrivate = true
-            )
+            ),
+            followerCount = 2,
+            followingCount = 2
         )
     }
 }

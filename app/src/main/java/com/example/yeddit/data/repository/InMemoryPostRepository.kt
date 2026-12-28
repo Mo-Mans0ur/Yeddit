@@ -54,7 +54,7 @@ class InMemoryPostRepository(
             "Sonbahar yürüyüşünden ilk kareler. Cumartesi yine buradayız!",
             Category.EVENTS, "1 sa.", likeCount = 32,
             tags = listOf("fotoğraf", "kampüs"), authorSubtitle = "Kulüp",
-            demoImageRes = R.drawable.campus_post_building),
+            demoImageRes = R.drawable.gallery_03_lawn),
         Post("n4", User("c4", "Yazılım Kulübü"), "",
             "Jetpack Compose atölyesinde son 3 kişilik yer kaldı, laptopunu kapan gelsin 💻",
             Category.EVENTS, "1 sa.", likeCount = 44,

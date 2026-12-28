@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -343,15 +342,9 @@ fun CampusBottomBar(
                 onSelect(CampusNavItem.EVENTS)
             }
         }
-        Image(
-            painterResource(R.drawable.campus_avatar_user),
-            contentDescription = appText("Profile", "Profil"),
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .size(23.dp)
-                .clip(CircleShape)
-                .clickable { onSelect(CampusNavItem.PROFILE) }
-        )
+        NavIcon(R.drawable.campus_ic_user, appText("Profile", "Profil"), selected == CampusNavItem.PROFILE) {
+            onSelect(CampusNavItem.PROFILE)
+        }
     }
 }
 

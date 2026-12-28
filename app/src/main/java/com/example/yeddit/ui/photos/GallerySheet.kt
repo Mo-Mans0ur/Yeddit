@@ -49,7 +49,6 @@ private val galleryPhotos: List<GalleryPhoto> by lazy {
 }
 
 private val campusPhotos = listOf(
-    GalleryPhoto("campus_post_building", R.drawable.campus_post_building),
     GalleryPhoto("campus_event_walk", R.drawable.campus_event_walk),
     GalleryPhoto("campus_event_concert", R.drawable.campus_event_concert)
 )

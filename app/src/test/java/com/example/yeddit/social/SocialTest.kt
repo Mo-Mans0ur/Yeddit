@@ -66,4 +66,25 @@ class SocialTest {
         assertEquals(listOf(NotificationKind.LIKE, NotificationKind.COMMENT), list.map { it.kind })
         assertTrue(list.all { it.actorId == "b" })
     }
+
+    @Test
+    fun search_findsPeopleAndTheTeamClub() {
+        assertEquals(listOf("team-peker"), social.searchPeople("peker tulumcu").map { it.id })
+        assertEquals(listOf("u2"), social.searchPeople("ece sahin").map { it.id })
+        assertEquals(listOf("c7"), social.searchClubs("yeddit").map { it.id })
+        assertEquals(4, social.followersOf("c7").size)
+    }
+
+    @Test
+    fun onlyTheAuthorCanDeleteAPost() {
+        var user = "a"
+        val repository = InMemoryPostRepository { user }
+        repository.addPost(Post("mine", User("a", "A"), "", "hello", Category.GENERAL, "now"))
+        user = "b"
+        repository.deletePost("mine")
+        assertTrue(repository.getPosts().any { it.id == "mine" })
+        user = "a"
+        repository.deletePost("mine")
+        assertFalse(repository.getPosts().any { it.id == "mine" })
+    }
 }

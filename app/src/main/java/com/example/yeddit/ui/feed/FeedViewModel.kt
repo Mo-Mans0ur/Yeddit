@@ -19,9 +19,13 @@ class FeedViewModel : ViewModel() {
     fun toggleSave(postId: String) { postRepository.toggleSave(postId); refreshData() }
     fun toggleCommentSave(commentId: String) { commentRepository.toggleSave(commentId); refreshData() }
     fun getLikers(postId: String): Set<String> = postRepository.getLikers(postId)
-    fun addComment(postId: String, content: String, imageUri: String? = null) {
+    fun toggleCommentLike(commentId: String) { commentRepository.toggleLike(commentId); refreshData() }
+    fun deleteComment(commentId: String) { commentRepository.deleteComment(commentId); refreshData() }
+    fun deletePost(postId: String) { postRepository.deletePost(postId); refreshData() }
+    fun isMine(author: User) = author.id == currentUser.id
+    fun addComment(postId: String, content: String, imageUri: String? = null, parentId: String? = null) {
         if ((content.isBlank() && imageUri == null) || content.length > 500 || uiState.posts.none { it.id == postId && it.commentsEnabled }) return
-        commentRepository.addComment(postId, currentUser, content, imageUri)
+        commentRepository.addComment(postId, currentUser, content, imageUri, parentId)
         refreshData()
     }
     fun createPost(content: String, tags: List<String>, category: Category, commentsEnabled: Boolean, imageUri: String?): Boolean {

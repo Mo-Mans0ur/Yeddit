@@ -18,7 +18,16 @@ import com.example.yeddit.data.model.Post
 fun PostCard(post: Post, onLikeClick: () -> Unit, onCommentsClick: () -> Unit,
     modifier: Modifier = Modifier, onPostClick: () -> Unit = onCommentsClick,
     expanded: Boolean = false, onTagClick: (String) -> Unit = {}, showTags: Boolean = true,
-    onSaveClick: () -> Unit = {}, onAuthorClick: (() -> Unit)? = null) {
+    onSaveClick: () -> Unit = {}, onAuthorClick: (() -> Unit)? = null, onDelete: (() -> Unit)? = null) {
+    var confirmDelete by remember { mutableStateOf(false) }
+    if (confirmDelete && onDelete != null) AlertDialog(
+        onDismissRequest = { confirmDelete = false },
+        containerColor = ForumWhite,
+        title = { Text(appText("Delete post?", "Gönderi silinsin mi?")) },
+        text = { Text(appText("This post and its comments will be removed.", "Bu gönderi ve yorumları kaldırılacak.")) },
+        confirmButton = { TextButton(onClick = { confirmDelete = false; onDelete() }) { Text(appText("Delete", "Sil")) } },
+        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(appText("Cancel", "Vazgeç")) } }
+    )
     var menu by remember { mutableStateOf(false) }
     Card(modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = ForumWhite), elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)) {
         Column(Modifier.then(if (!expanded) Modifier.clickable(onClick = onPostClick) else Modifier).padding(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -31,11 +40,13 @@ fun PostCard(post: Post, onLikeClick: () -> Unit, onCommentsClick: () -> Unit,
                     Text(sampleText(post.author.displayName), color = ForumInk, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
                     Text(listOf(sampleText(post.authorSubtitle).ifBlank { post.category.text() }, sampleText(post.createdAt)).joinToString(" · "), color = ForumMuted, style = MaterialTheme.typography.bodySmall)
                 }
-                if (!expanded) {
+                if (!expanded || onDelete != null) {
                     Box {
                         IconButton(onClick = { menu = true }, modifier = Modifier.size(40.dp)) { ForumIcon(R.drawable.yeddit_ic_more, appText("Post options", "Gönderi seçenekleri")) }
-                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                            DropdownMenuItem(text = { Text(appText("Open post", "Gönderiyi aç")) }, onClick = { menu = false; onPostClick() })
+                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = ForumWhite) {
+                            if (!expanded) DropdownMenuItem(text = { Text(appText("Open post", "Gönderiyi aç")) }, onClick = { menu = false; onPostClick() })
+                            // Only for the user's own posts
+                            if (onDelete != null) DropdownMenuItem(text = { Text(appText("Delete", "Sil"), color = MaterialTheme.colorScheme.error) }, onClick = { menu = false; confirmDelete = true })
                         }
                     }
                 }

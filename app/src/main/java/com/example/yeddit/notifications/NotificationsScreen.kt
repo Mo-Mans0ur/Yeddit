@@ -129,6 +129,7 @@ private fun NotificationCard(n: AppNotification, unread: Boolean, onClick: () ->
             val action = when (n.kind) {
                 NotificationKind.LIKE -> appText(" liked your post.", " gönderini beğendi.")
                 NotificationKind.COMMENT -> appText(" commented on your post.", " gönderine yorum yaptı.")
+                NotificationKind.REPLY -> appText(" replied to your comment.", " yorumuna yanıt verdi.")
                 NotificationKind.FOLLOW -> appText(" started following you.", " seni takip etmeye başladı.")
                 NotificationKind.NEW_EVENT -> appText(" shared a new event.", " yeni bir etkinlik paylaştı.")
                 NotificationKind.EVENT_REMINDER -> ""

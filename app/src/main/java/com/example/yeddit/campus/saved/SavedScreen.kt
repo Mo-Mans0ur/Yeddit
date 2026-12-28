@@ -79,6 +79,7 @@ fun SavedScreen(
     onBack: () -> Unit,
     onEventClick: (CampusEvent) -> Unit,
     onOpenPost: (String) -> Unit = {},
+    onOpenComment: (Comment) -> Unit = {},
     onOpenProfile: (String) -> Unit = {},
     onSettings: () -> Unit = {},
     onNotifications: () -> Unit = {},
@@ -177,7 +178,8 @@ fun SavedScreen(
                     SavedCommentCard(
                         post = post,
                         comment = comment,
-                        onUnsave = { feedViewModel.toggleCommentSave(comment.id) }
+                        onUnsave = { feedViewModel.toggleCommentSave(comment.id) },
+                        onOpen = { onOpenComment(comment) }
                     )
                 }
             }
@@ -377,12 +379,13 @@ private fun SavedEventRow(event: CampusEvent, onClick: () -> Unit, onUnsave: () 
 
 // Saved comment, with the post it was written under for context
 @Composable
-private fun SavedCommentCard(post: Post, comment: Comment, onUnsave: () -> Unit) {
+private fun SavedCommentCard(post: Post, comment: Comment, onUnsave: () -> Unit, onOpen: () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
             .clip(CardShape)
             .background(CampusColors.Surface)
+            .clickable(onClick = onOpen)
             .padding(16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

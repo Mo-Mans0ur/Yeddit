@@ -8,7 +8,7 @@ import com.example.yeddit.data.repository.UserProfile
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
-enum class NotificationKind { LIKE, COMMENT, FOLLOW, EVENT_REMINDER, NEW_EVENT }
+enum class NotificationKind { LIKE, COMMENT, REPLY, FOLLOW, EVENT_REMINDER, NEW_EVENT }
 
 data class AppNotification(
     val id: String,
@@ -17,6 +17,7 @@ data class AppNotification(
     val actorName: String = "",
     val quote: String? = null,
     val postId: String? = null,
+    val commentId: String? = null,
     val event: CampusEvent? = null,
     val daysLeft: Int = 0,
     val isToday: Boolean = true
@@ -45,9 +46,18 @@ fun buildNotifications(
     val comments = myPosts.flatMap { post ->
         commentsByPostId[post.id].orEmpty().filter { it.author.id != me }.map { comment ->
             AppNotification("comment-${comment.id}", NotificationKind.COMMENT, comment.author.id,
-                comment.author.displayName, quote = comment.content, postId = post.id)
+                comment.author.displayName, quote = comment.content, postId = post.id, commentId = comment.id)
         }
     }
+    // Answers to the user's comments under other people's posts
+    val allComments = commentsByPostId.values.flatten()
+    val myCommentIds = allComments.filter { it.author.id == me }.map { it.id }.toSet()
+    val replies = allComments
+        .filter { it.parentId in myCommentIds && it.author.id != me && myPosts.none { post -> post.id == it.postId } }
+        .map {
+            AppNotification("reply-${it.id}", NotificationKind.REPLY, it.author.id, it.author.displayName,
+                quote = it.content, postId = it.postId, commentId = it.id)
+        }
     val reminders = events.filter { it.isSaved || it.isJoined }.mapNotNull { event ->
         val days = ChronoUnit.DAYS.between(today, event.date).toInt()
         if (days !in 0..3) null
@@ -59,7 +69,7 @@ fun buildNotifications(
     val clubEvents = events.filter { it.organizer in followedClubNames && !it.date.isBefore(today) }.map {
         AppNotification("event-${it.id}", NotificationKind.NEW_EVENT, actorName = it.organizer, event = it, isToday = false)
     }
-    return likes + comments + reminders + follows + clubEvents
+    return likes + comments + replies + reminders + follows + clubEvents
 }
 
 // Remembers which notifications each account has already opened

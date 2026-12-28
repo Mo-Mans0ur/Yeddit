@@ -54,6 +54,9 @@ fun UserProfileScreen(
     onFollowersClick: () -> Unit,
     onFollowingClick: () -> Unit,
     onOpenPost: (String) -> Unit,
+    onOpenComment: (Comment) -> Unit,
+    onLikeComment: (String) -> Unit,
+    replyCountOf: (String) -> Int,
     onLike: (String) -> Unit,
     onSave: (String) -> Unit,
     modifier: Modifier = Modifier
@@ -125,13 +128,13 @@ fun UserProfileScreen(
             }
         }
         item {
-            Stats(followerCount, followingCount, onFollowersClick, onFollowingClick,
+            Stats(profile.isClub, followerCount, followingCount, onFollowersClick, onFollowingClick,
                 Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
         }
         item { Spacer(Modifier.height(12.dp)) }
         item {
             MaterialTheme(colorScheme = MaterialTheme.colorScheme.copy(primary = AppAccent)) {
-                TabRow(selectedTabIndex = selectedTab) {
+                TabRow(selectedTabIndex = selectedTab, containerColor = ForumBg) {
                     tabs.forEachIndexed { index, title ->
                         Tab(selected = selectedTab == index, onClick = { selectedTab = index },
                             selectedContentColor = AppAccent, unselectedContentColor = AppAccent,
@@ -158,7 +161,9 @@ fun UserProfileScreen(
             items(comments, key = { "uc-${it.id}" }) { comment ->
                 CommentItem(
                     comment = comment,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp).clickable { onOpenPost(comment.postId) }
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp).clickable { onOpenComment(comment) },
+                    onLike = { onLikeComment(comment.id) },
+                    replyCount = replyCountOf(comment.id)
                 )
             }
         }
@@ -189,12 +194,14 @@ private fun Header(profile: UserProfile) {
 }
 
 @Composable
-private fun Stats(followers: Int, following: Int, onFollowers: () -> Unit, onFollowing: () -> Unit, modifier: Modifier) {
+private fun Stats(isClub: Boolean, followers: Int, following: Int, onFollowers: () -> Unit, onFollowing: () -> Unit, modifier: Modifier) {
     val shape = RoundedCornerShape(8.dp)
     Row(modifier.height(IntrinsicSize.Min).clip(shape).border(1.dp, AppAccent, shape)) {
-        StatItem(followers, appText("Followers", "Takipçi"), onFollowers)
-        Box(Modifier.fillMaxHeight().width(1.dp).background(AppAccent))
-        StatItem(following, appText("Following", "Takip"), onFollowing)
+        StatItem(followers, if (isClub) appText("Members", "Üye") else appText("Followers", "Takipçi"), onFollowers)
+        if (!isClub) {
+            Box(Modifier.fillMaxHeight().width(1.dp).background(AppAccent))
+            StatItem(following, appText("Following", "Takip"), onFollowing)
+        }
     }
 }
 

@@ -47,6 +47,7 @@ import com.example.yeddit.profilesettings.ProfileSettingsNavHost
 import com.example.yeddit.profilesettings.UserFollowList
 import com.example.yeddit.profilesettings.UserProfileScreen
 import com.example.yeddit.profilesettings.toFollowUser
+import com.example.yeddit.data.model.Comment
 import com.example.yeddit.data.repository.DemoRepositories
 import com.example.yeddit.ui.feed.FeedScreen
 import com.example.yeddit.ui.feed.FeedViewModel
@@ -72,20 +73,11 @@ fun YedditHome(onLogout: () -> Unit) {
     val feedViewModel: FeedViewModel = viewModel()
     val eventsViewModel: EventsViewModel = viewModel()
 
-    var feedPostId by rememberSaveable { mutableStateOf<String?>(null) }
     // Goes up when a new feed page is requested, so an old scroll position is not restored for it
     var feedVisit by rememberSaveable { mutableIntStateOf(0) }
 
     fun openFeed(page: String) {
         feedPage = page
-        feedPostId = null
-        feedVisit++
-        screen = HomeScreen.FEED
-    }
-
-    fun openPost(postId: String) {
-        feedPage = "feed"
-        feedPostId = postId
         feedVisit++
         screen = HomeScreen.FEED
     }
@@ -115,7 +107,8 @@ fun YedditHome(onLogout: () -> Unit) {
     val hasUnread = notifications.any { !NotificationCenter.isRead(me, it.id) }
 
     // Profiles of other students and clubs, opened on top of the current screen.
-    // Each entry is a profile id, or "followers:<id>" / "following:<id>" for its lists.
+    // Each entry is a profile id, "followers:<id>" / "following:<id>" for its lists,
+    // or "post:<post id>:<comment id>" for a single post. Back returns to the previous entry.
     var profileStack by rememberSaveable { mutableStateOf(emptyList<String>()) }
 
     fun openProfile(userId: String) {
@@ -127,6 +120,9 @@ fun YedditHome(onLogout: () -> Unit) {
         }
     }
 
+    fun openPost(postId: String, commentId: String = "") { profileStack = profileStack + "post:$postId:$commentId" }
+    fun openComment(comment: Comment) = openPost(comment.postId, comment.id)
+
     // Keeps the scroll position and open post of a screen while a profile is on top of it
     val stateHolder = rememberSaveableStateHolder()
 
@@ -134,6 +130,20 @@ fun YedditHome(onLogout: () -> Unit) {
     if (top != null) {
         val back = { profileStack = profileStack.dropLast(1) }
         BackHandler { back() }
+        if (top.startsWith("post:")) {
+            val (_, postId, commentId) = top.split(":")
+            stateHolder.SaveableStateProvider("post-${profileStack.size}-$postId") {
+                FeedScreen(
+                    viewModel = feedViewModel,
+                    startPostId = postId,
+                    onOpenProfile = { openProfile(it) },
+                    onClose = { back() },
+                    onSearchTag = { profileStack = emptyList(); openFeed("search") },
+                    highlightCommentId = commentId.ifEmpty { null }
+                )
+            }
+            return
+        }
         val userId = top.substringAfter(":")
         val profile = social.profile(userId)
         if (top.contains(":")) {
@@ -163,7 +173,10 @@ fun YedditHome(onLogout: () -> Unit) {
                     onToggleFollow = { social.toggleFollow(userId) },
                     onFollowersClick = { profileStack = profileStack + "followers:$userId" },
                     onFollowingClick = { profileStack = profileStack + "following:$userId" },
-                    onOpenPost = { profileStack = emptyList(); openPost(it) },
+                    onOpenPost = { openPost(it) },
+                    onOpenComment = { openComment(it) },
+                    onLikeComment = { feedViewModel.toggleCommentLike(it) },
+                    replyCountOf = { id -> state.commentsByPostId.values.flatten().count { it.parentId == id } },
                     onLike = { feedViewModel.toggleLike(it) },
                     onSave = { feedViewModel.toggleSave(it) }
                 )
@@ -177,13 +190,14 @@ fun YedditHome(onLogout: () -> Unit) {
         HomeScreen.FEED -> FeedScreen(
             viewModel = feedViewModel,
             startPage = feedPage,
-            startPostId = feedPostId,
             onEvents = { screen = HomeScreen.EVENTS },
             onProfile = { screen = HomeScreen.PROFILE },
             onSettings = { screen = HomeScreen.PROFILE },
             onBookmarks = { screen = HomeScreen.SAVED },
             onNotifications = { screen = HomeScreen.NOTIFICATIONS },
             hasUnread = hasUnread,
+            events = eventsState.events,
+            onOpenEvent = { openEventId = it; screen = HomeScreen.EVENTS },
             onOpenProfile = { openProfile(it) }
         )
 
@@ -246,6 +260,7 @@ fun YedditHome(onLogout: () -> Unit) {
                     onBack = { openFeed("feed") },
                     onEventClick = { openEventId = it.id },
                     onOpenPost = { openPost(it) },
+                    onOpenComment = { openComment(it) },
                     onOpenProfile = { openProfile(it) },
                     onSettings = { screen = HomeScreen.PROFILE },
                     onNotifications = { screen = HomeScreen.NOTIFICATIONS },
@@ -265,7 +280,7 @@ fun YedditHome(onLogout: () -> Unit) {
                     val postId = n.postId
                     when {
                         event != null -> { openEventId = event.id; screen = HomeScreen.EVENTS }
-                        postId != null -> openPost(postId)
+                        postId != null -> openPost(postId, n.commentId.orEmpty())
                         n.actorId.isNotEmpty() -> openProfile(n.actorId)
                     }
                 },
@@ -302,6 +317,7 @@ fun YedditHome(onLogout: () -> Unit) {
                                     onLikeClick = { feedViewModel.toggleLike(post.id) },
                                     onCommentsClick = { openPost(post.id) },
                                     onSaveClick = { feedViewModel.toggleSave(post.id) },
+                                    onDelete = { feedViewModel.deletePost(post.id) },
                                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                                 )
                             }
@@ -314,7 +330,10 @@ fun YedditHome(onLogout: () -> Unit) {
                                 comment = comment,
                                 modifier = Modifier
                                     .padding(horizontal = 12.dp, vertical = 4.dp)
-                                    .clickable { openPost(comment.postId) }
+                                    .clickable { openComment(comment) },
+                                onLike = { feedViewModel.toggleCommentLike(comment.id) },
+                                onDelete = { feedViewModel.deleteComment(comment.id) },
+                                replyCount = state.commentsByPostId.values.flatten().count { it.parentId == comment.id }
                             )
                         }
                     }

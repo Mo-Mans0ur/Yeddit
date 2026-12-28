@@ -9,6 +9,10 @@ import androidx.compose.ui.draw.clip
 import com.example.yeddit.auth.sampleText
 import com.example.yeddit.auth.appText
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.Color
+import com.example.yeddit.ui.feed.components.ForumWine
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -30,10 +34,13 @@ import com.example.yeddit.R
 import com.example.yeddit.data.model.Comment
 
 @Composable
-fun CommentItem(comment: Comment, modifier: Modifier = Modifier, onSave: (() -> Unit)? = null, onAuthorClick: (() -> Unit)? = null) {
+fun CommentItem(comment: Comment, modifier: Modifier = Modifier, onSave: (() -> Unit)? = null, onAuthorClick: (() -> Unit)? = null,
+    onLike: (() -> Unit)? = null, onReply: (() -> Unit)? = null, onDelete: (() -> Unit)? = null, replyCount: Int = 0,
+    highlighted: Boolean = false) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surface,
+        color = Color.White,
+        border = if (highlighted) BorderStroke(1.5.dp, ForumWine) else null,
         shape = MaterialTheme.shapes.medium
     ) {
         Column(
@@ -63,11 +70,49 @@ fun CommentItem(comment: Comment, modifier: Modifier = Modifier, onSave: (() -> 
                 UriImage(it, appText("Comment photo", "Yorum fotoğrafı"),
                     Modifier.fillMaxWidth().height(160.dp).clip(RoundedCornerShape(12.dp)))
             }
-            Text(
-                sampleText(comment.createdAt),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelSmall
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    sampleText(comment.createdAt),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelSmall
+                )
+                Spacer(Modifier.width(10.dp))
+                Row(
+                    Modifier.clip(CircleShape)
+                        .then(if (onLike != null) Modifier.clickable(onClick = onLike) else Modifier)
+                        .padding(horizontal = 6.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        painterResource(if (comment.likedByMe) R.drawable.campus_ic_heart_filled else R.drawable.campus_ic_heart),
+                        contentDescription = appText("Like comment", "Yorumu beğen"),
+                        tint = ForumWine, modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Text(comment.likeCount.toString(), style = MaterialTheme.typography.labelMedium)
+                }
+                if (replyCount > 0 || onReply != null) Row(
+                    Modifier.clip(CircleShape)
+                        .then(if (onReply != null) Modifier.clickable(onClick = onReply) else Modifier)
+                        .padding(horizontal = 6.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(painterResource(R.drawable.campus_ic_comment), null, tint = ForumWine, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        if (onReply == null) replyCount.toString()
+                        else appText("Reply", "Yanıtla") + if (replyCount > 0) " · $replyCount" else "",
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                }
+                Spacer(Modifier.weight(1f))
+                if (onDelete != null) Text(
+                    appText("Delete", "Sil"),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.clip(CircleShape).clickable(onClick = onDelete).padding(6.dp)
+                )
+            }
         }
     }
 }

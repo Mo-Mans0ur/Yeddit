@@ -94,7 +94,7 @@ fun ProfileScreen(
             MaterialTheme(
                 colorScheme = MaterialTheme.colorScheme.copy(primary = AppAccent)
             ) {
-                TabRow(selectedTabIndex = selectedTab) {
+                TabRow(selectedTabIndex = selectedTab, containerColor = ForumBg) {
                     tabs.forEachIndexed { index, title ->
                         Tab(
                             selected = selectedTab == index,

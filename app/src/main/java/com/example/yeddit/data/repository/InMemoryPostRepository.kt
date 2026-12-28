@@ -8,6 +8,12 @@ class InMemoryPostRepository(
     private val currentUserId: () -> String = { "me" }
 ) : PostRepository {
     private val posts = mutableListOf(
+        Post("t0", User("team-peker", "Peker Tulumcu"), "",
+            "Engin hocamıza selamlar 👋 Dönem boyunca verdiğiniz emek için çok teşekkür ederiz hocam. " +
+                "Dönemin başında boş bir ekranla başladık, bugün elimizde çalışan bir uygulama var. İyi ki bu dersi sizden aldık 🙏",
+            Category.GENERAL, "5 dk.", likeCount = 128,
+            tags = listOf("ACM431", "Yeddit"), authorSubtitle = "ACM431 · Yeddit ekibi",
+            demoImageRes = R.drawable.gallery_01_faculty),
         Post("t1", User("team-peker", "Peker Tulumcu"), "",
             "Etkinlikler sayfası hazır! Takvimden 4-5 Ocak'a bir bakın, ACM431 sunumları orada 👀",
             Category.EVENTS, "12 dk.", likeCount = 41,
@@ -26,6 +32,11 @@ class InMemoryPostRepository(
             Category.EVENTS, "35 dk.", likeCount = 58,
             tags = listOf("sinema", "kampüs"), authorSubtitle = "Kulüp",
             demoImageRes = R.drawable.campus_event_film),
+        Post("y1", User("c7", "Yeddit Team"), "",
+            "Yeddit'i deneyen herkese teşekkürler! Önerilerini bu gönderinin altına yazabilirsin 💬",
+            Category.GENERAL, "30 dk.", likeCount = 46,
+            tags = listOf("Yeddit"), authorSubtitle = "Kulüp",
+            demoImageRes = R.drawable.campus_event_acm2),
         Post("t2", User("team-fatih", "Fatih Tunç"), "",
             "Ana sayfa ve arama ekranları tamam. Bir gönderi paylaşıp deneyin, hata görürseniz yorumlara yazın 🙏",
             Category.GENERAL, "40 dk.", likeCount = 27,
@@ -114,6 +125,8 @@ class InMemoryPostRepository(
     }
     override fun getLikers(postId: String): Set<String> = likedBy[postId].orEmpty().toSet()
     override fun addPost(post: Post) { posts.add(0, post.copy(likedByMe = false, savedByMe = false)) }
+    // Only the author can delete a post
+    override fun deletePost(postId: String) { posts.removeAll { it.id == postId && it.author.id == currentUserId() } }
     override fun toggleSave(postId: String) { savedBy.toggle(postId, currentUserId()) }
     override fun toggleLike(postId: String) { likedBy.toggle(postId, currentUserId()) }
 }

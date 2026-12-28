@@ -3,6 +3,7 @@ package com.example.yeddit.data.repository
 import androidx.annotation.DrawableRes
 import androidx.compose.runtime.mutableIntStateOf
 import com.example.yeddit.R
+import com.example.yeddit.data.matchesSearch
 
 // A person or club that has a profile page
 data class UserProfile(
@@ -12,7 +13,9 @@ data class UserProfile(
     val department: String = "",
     val bio: String = "",
     @DrawableRes val cover: Int? = null,
-    val isClub: Boolean = false
+    val isClub: Boolean = false,
+    // Third line in search results: a person's club, or a club's field
+    val tagline: String = ""
 )
 
 // Keeps who follows whom while the app is running.
@@ -29,29 +32,31 @@ class SocialRepository(
         UserProfile("u1", "Ahmet Faruk Aydın", "ahmetfarukaydin", "İletişim Fakültesi · 3. sınıf",
             "Kampüsten anlar, yeni fikirler ve iyi sohbetler. Burada paylaşacak çok şey var.", R.drawable.gallery_06_moon),
         UserProfile("u2", "Ece Şahin", "ecesahin", "Mimarlık Fakültesi · 1. sınıf",
-            "Mimarlık, fotoğraf ve şehrin küçük detayları. Her köşede yeni bir kadraj.", R.drawable.gallery_08_gingham),
+            "Mimarlık, fotoğraf ve şehrin küçük detayları. Her köşede yeni bir kadraj.", R.drawable.gallery_08_gingham, tagline = "Fotoğraf Kulübü"),
         UserProfile("u3", "Zeynep Kaya", "zeynepkaya", "Psikoloji · 2. sınıf",
-            "Psikoloji, iyi filmler ve uzun sohbetler. Bir sonraki filmde görüşürüz!", R.drawable.gallery_09_film),
+            "Psikoloji, iyi filmler ve uzun sohbetler. Bir sonraki filmde görüşürüz!", R.drawable.gallery_09_film, tagline = "Sinema Kulübü"),
         UserProfile("u4", "Elif Yılmaz", "elifyilmaz", "Bilgisayar Mühendisliği · 3. sınıf",
             "Kod, kahve ve kampüste uzun yürüyüşler. Birlikte üretmeye her zaman varım. ☕", R.drawable.gallery_07_swirl),
         UserProfile("u5", "Mert Demir", "mertdemir", "Bilgisayar Mühendisliği",
-            "Kod, kahve ve yeni projeler. Birlikte üretmek için her zaman buradayım.", R.drawable.gallery_10_football),
+            "Kod, kahve ve yeni projeler. Birlikte üretmek için her zaman buradayım.", R.drawable.gallery_10_football, tagline = "Yazılım Kulübü"),
         UserProfile("c1", "Fotoğraf Kulübü", "fotografkulubu", "Kulüp",
-            "Kampüsü birlikte keşfet", R.drawable.campus_event_walk, isClub = true),
+            "Kampüsü birlikte keşfet", R.drawable.campus_event_walk, isClub = true, tagline = "Sanat ve yaratıcılık"),
         UserProfile("c2", "Müzik Kulübü", "muzikkulubu", "Kulüp",
-            "Kampüsün ritmine katıl", R.drawable.campus_event_concert, isClub = true),
+            "Kampüsün ritmine katıl", R.drawable.campus_event_concert, isClub = true, tagline = "Müzik ve sahne"),
         UserProfile("c3", "Sinema Kulübü", "sinemakulubu", "Kulüp",
-            "Her film, yeni bir bakış açısı", R.drawable.campus_event_film, isClub = true),
+            "Her film, yeni bir bakış açısı", R.drawable.campus_event_film, isClub = true, tagline = "Sinema ve kültür"),
         UserProfile("c4", "Yazılım Kulübü", "yazilimkulubu", "Kulüp",
-            "Birlikte üret, birlikte öğren", R.drawable.campus_event_compose, isClub = true),
+            "Birlikte üret, birlikte öğren", R.drawable.campus_event_compose, isClub = true, tagline = "Teknoloji ve yazılım"),
         UserProfile("c5", "Girişimcilik Kulübü", "girisimcilikkulubu", "Kulüp",
-            "Fikrini birlikte büyüt", R.drawable.campus_event_hackathon, isClub = true),
+            "Fikrini birlikte büyüt", R.drawable.campus_event_hackathon, isClub = true, tagline = "İnovasyon ve girişimcilik"),
         UserProfile("c6", "Bilgi Güvenliği Kulübü", "bilgiguvenligi", "Kulüp",
-            "", R.drawable.campus_event_ctf, isClub = true),
-        UserProfile("team-peker", "Peker Tulumcu", "pekertulumcu", "ACM431 · Yeddit ekibi", "", R.drawable.campus_event_acm1),
-        UserProfile("team-fatih", "Fatih Tunç", "fatihtunc", "ACM431 · Yeddit ekibi", "", R.drawable.campus_event_acm2),
-        UserProfile("team-mo", "Mo Mansour", "momansour", "ACM431 · Yeddit ekibi", "", R.drawable.campus_event_trophy),
-        UserProfile("team-ishtr", "ishtr", "ishtr", "ACM431 · Yeddit ekibi", "", R.drawable.gallery_01_faculty)
+            "", R.drawable.campus_event_ctf, isClub = true, tagline = "Teknoloji ve yazılım"),
+        UserProfile("c7", "Yeddit Team", "yedditteam", "Kulüp",
+            "ACM431 mobil uygulama projesi ekibi", R.drawable.gallery_03_lawn, isClub = true, tagline = "Proje ekibi"),
+        UserProfile("team-peker", "Peker Tulumcu", "pekertulumcu", "ACM431 · Yeddit ekibi", "", R.drawable.campus_event_acm1, tagline = "Yeddit Team"),
+        UserProfile("team-fatih", "Fatih Tunç", "fatihtunc", "ACM431 · Yeddit ekibi", "", R.drawable.campus_event_acm2, tagline = "Yeddit Team"),
+        UserProfile("team-mo", "Mo Mansour", "momansour", "ACM431 · Yeddit ekibi", "", R.drawable.campus_event_trophy, tagline = "Yeddit Team"),
+        UserProfile("team-ishtr", "ishtr", "ishtr", "ACM431 · Yeddit ekibi", "", R.drawable.gallery_01_faculty, tagline = "Yeddit Team")
     ).associateBy { it.id }
 
     // Accounts that logged in on this phone, so they can be opened from their posts too
@@ -64,10 +69,10 @@ class SocialRepository(
         "u3" to mutableSetOf("u1", "u2", "u4", "c2", "c3"),
         "u4" to mutableSetOf("u2", "u3", "u5", "c4", "c6"),
         "u5" to mutableSetOf("u1", "u4", "c4", "c5", "c6"),
-        "team-peker" to mutableSetOf("team-fatih", "team-mo", "team-ishtr", "u1", "c6", "c4"),
-        "team-fatih" to mutableSetOf("team-peker", "team-mo", "team-ishtr", "c4", "c5"),
-        "team-mo" to mutableSetOf("team-peker", "team-fatih", "team-ishtr", "c4", "c2"),
-        "team-ishtr" to mutableSetOf("team-peker", "team-fatih", "team-mo", "c1", "c2")
+        "team-peker" to mutableSetOf("team-fatih", "team-mo", "team-ishtr", "u1", "c6", "c4", "c7"),
+        "team-fatih" to mutableSetOf("team-peker", "team-mo", "team-ishtr", "c4", "c5", "c7"),
+        "team-mo" to mutableSetOf("team-peker", "team-fatih", "team-ishtr", "c4", "c2", "c7"),
+        "team-ishtr" to mutableSetOf("team-peker", "team-fatih", "team-mo", "c1", "c2", "c7")
     )
     private val startedAccounts = mutableSetOf<String>()
 
@@ -97,6 +102,16 @@ class SocialRepository(
     }
 
     fun profileByName(name: String): UserProfile? = profiles.values.firstOrNull { it.name == name }
+
+    // Search by name, username, department or club. Accounts of this phone are found too.
+    fun searchPeople(query: String): List<UserProfile> {
+        val myId = me()
+        return (profiles.values.filterNot { it.isClub } + accounts.values.filter { it.id != myId })
+            .filter { matchesSearch(query, it.name, it.username, it.department, it.tagline) }
+    }
+
+    fun searchClubs(query: String): List<UserProfile> = profiles.values.filter { it.isClub }
+        .filter { matchesSearch(query, it.name, it.username, it.bio, it.tagline) }
 
     fun isFollowing(id: String): Boolean = id in follows[me()].orEmpty()
     fun followsMe(id: String): Boolean = me() in follows[id].orEmpty()

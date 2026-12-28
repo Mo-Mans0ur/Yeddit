@@ -7,5 +7,6 @@ interface PostRepository {
     fun toggleLike(postId: String)
     fun getLikers(postId: String): Set<String>
     fun addPost(post: Post)
+    fun deletePost(postId: String)
     fun toggleSave(postId: String)
 }

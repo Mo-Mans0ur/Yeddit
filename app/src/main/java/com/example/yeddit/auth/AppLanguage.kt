@@ -67,6 +67,7 @@ private val sampleLabels = mapOf(
         "Code, coffee and long walks on campus. Always up for building something together. ☕",
     "Kod, kahve ve yeni projeler. Birlikte üretmek için her zaman buradayım." to
         "Code, coffee and new projects. Always here to build together.",
+    "ACM431 mobil uygulama projesi ekibi" to "ACM431 mobile app project team", "Proje ekibi" to "Project team",
     "Fotoğraf Kulübü" to "Photography Club", "Yazılım Kulübü" to "Software Club",
     "Sinema Kulübü" to "Cinema Club", "Müzik Kulübü" to "Music Club",
     "Girişimcilik Kulübü" to "Entrepreneurship Club", "Bilgi Güvenliği Kulübü" to "Information Security Club"

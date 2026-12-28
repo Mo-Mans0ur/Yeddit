@@ -30,9 +30,9 @@ class SocialRepository(
     // People and texts from the Figma profile frames, clubs from the search frame
     private val profiles = listOf(
         UserProfile("u1", "Ahmet Faruk Aydın", "ahmetfarukaydin", "İletişim Fakültesi · 3. sınıf",
-            "Kampüsten anlar, yeni fikirler ve iyi sohbetler. Burada paylaşacak çok şey var.", R.drawable.gallery_06_moon),
+            "Kampüsten anlar, yeni fikirler ve iyi sohbetler. Burada paylaşacak çok şey var.", R.drawable.gallery_04_stars),
         UserProfile("u2", "Ece Şahin", "ecesahin", "Mimarlık Fakültesi · 1. sınıf",
-            "Mimarlık, fotoğraf ve şehrin küçük detayları. Her köşede yeni bir kadraj.", R.drawable.gallery_08_gingham, tagline = "Fotoğraf Kulübü"),
+            "Mimarlık, fotoğraf ve şehrin küçük detayları. Her köşede yeni bir kadraj.", R.drawable.gallery_11_venice, tagline = "Fotoğraf Kulübü"),
         UserProfile("u3", "Zeynep Kaya", "zeynepkaya", "Psikoloji · 2. sınıf",
             "Psikoloji, iyi filmler ve uzun sohbetler. Bir sonraki filmde görüşürüz!", R.drawable.gallery_09_film, tagline = "Sinema Kulübü"),
         UserProfile("u4", "Elif Yılmaz", "elifyilmaz", "Bilgisayar Mühendisliği · 3. sınıf",

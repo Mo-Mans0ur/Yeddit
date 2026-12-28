@@ -1,5 +1,6 @@
 package com.example.yeddit.profilesettings
 
+import com.example.yeddit.auth.appText
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -20,23 +21,23 @@ fun ChangeNameScreen(
     var newName by remember { mutableStateOf("") }
 
     EditScaffold(onBackClick, modifier) {
-        EditScreenTitle("Change Name")
+        EditScreenTitle(appText("Change Name", "İsim Değiştir"))
 
         Text(
-            text = "Current name",
+            text = appText("Current name", "Mevcut isim"),
             style = MaterialTheme.typography.labelMedium,
             color = EditMutedText,
             modifier = Modifier.padding(start = 20.dp, bottom = 6.dp)
         )
-        EditRoundedField(currentName, {}, "Old Name", readOnly = true)
+        EditRoundedField(currentName, {}, appText("Old Name", "Eski isim"), readOnly = true)
         Spacer(Modifier.height(12.dp))
-        EditRoundedField(newName, { newName = it }, "New Name")
+        EditRoundedField(newName, { newName = it }, appText("New Name", "Yeni isim"))
         EditErrorText(errorMessage)
 
         Spacer(Modifier.height(24.dp))
         Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             EditPrimaryButton(
-                text = "CONFIRM",
+                text = appText("CONFIRM", "ONAYLA"),
                 onClick = { onConfirmClick(newName) },
                 modifier = Modifier.width(160.dp)
             )

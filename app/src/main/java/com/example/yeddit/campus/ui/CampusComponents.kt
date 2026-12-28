@@ -1,5 +1,7 @@
 package com.example.yeddit.campus.ui
 
+import com.example.yeddit.auth.appLocale
+import com.example.yeddit.auth.appText
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -53,6 +55,7 @@ fun YedditHeader(
     title: String,
     modifier: Modifier = Modifier,
     savedOnly: Boolean = false,          // true = bookmark icon drawn filled
+    notificationsOnly: Boolean = false,  // true = bell icon drawn filled
     onBack: (() -> Unit)? = null,
     onSettingsClick: () -> Unit = {},
     onBookmarkClick: () -> Unit = {},
@@ -75,7 +78,7 @@ fun YedditHeader(
                 ) {
                     Icon(
                         painterResource(R.drawable.campus_ic_chevron_left),
-                        contentDescription = "Geri",
+                        contentDescription = appText("Back", "Geri"),
                         tint = Color.White,
                         modifier = Modifier.size(20.dp)
                     )
@@ -88,15 +91,15 @@ fun YedditHeader(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
             )
-            HeaderIcon(R.drawable.campus_ic_settings, "Ayarlar", onSettingsClick)
+            HeaderIcon(R.drawable.campus_ic_settings, appText("Settings", "Ayarlar"), onSettingsClick)
             HeaderSeparator()
             HeaderIcon(
                 if (savedOnly) R.drawable.campus_ic_bookmark_filled else R.drawable.campus_ic_bookmark,
-                "Kaydedilenler",
+                appText("Saved", "Kaydedilenler"),
                 onBookmarkClick
             )
             HeaderSeparator()
-            HeaderIcon(R.drawable.campus_ic_bell, "Bildirimler", onNotificationsClick)
+            HeaderIcon(if (notificationsOnly) R.drawable.campus_ic_bell_filled else R.drawable.campus_ic_bell, appText("Notifications", "Bildirimler"), onNotificationsClick)
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(CampusColors.HeaderDivider))
     }
@@ -128,8 +131,9 @@ private fun HeaderSeparator() {
 // "6 KAS / CUMA" badge on the event photo
 @Composable
 fun DateBadge(date: LocalDate, modifier: Modifier = Modifier) {
-    val month = date.month.getDisplayName(DateTextStyle.SHORT, TR).uppercase(TR)
-    val day = date.dayOfWeek.getDisplayName(DateTextStyle.FULL, TR).uppercase(TR)
+    val locale = appLocale()
+    val month = date.month.getDisplayName(DateTextStyle.SHORT, locale).uppercase(locale)
+    val day = date.dayOfWeek.getDisplayName(DateTextStyle.FULL, locale).uppercase(locale)
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(10.dp))
@@ -162,7 +166,7 @@ fun BookmarkCircle(
             painterResource(
                 if (saved) R.drawable.campus_ic_bookmark_filled else R.drawable.campus_ic_bookmark
             ),
-            contentDescription = if (saved) "Kaydedilenlerden çıkar" else "Kaydet",
+            contentDescription = if (saved) appText("Remove from saved", "Kaydedilenlerden çıkar") else appText("Save", "Kaydet"),
             tint = CampusColors.Maroon,
             modifier = Modifier.size(18.dp)
         )
@@ -302,15 +306,15 @@ fun CampusBottomBar(
         if (selected == CampusNavItem.HOME) {
             Image(
                 painterResource(R.drawable.campus_ic_home_filled),
-                contentDescription = "Ana sayfa",
+                contentDescription = appText("Home", "Ana sayfa"),
                 modifier = Modifier.size(28.dp).clickable { onSelect(CampusNavItem.HOME) }
             )
         } else {
-            NavIcon(R.drawable.campus_ic_home, "Ana sayfa", false) {
+            NavIcon(R.drawable.campus_ic_home, appText("Home", "Ana sayfa"), false) {
                 onSelect(CampusNavItem.HOME)
             }
         }
-        NavIcon(R.drawable.campus_ic_search, "Ara", selected == CampusNavItem.SEARCH) {
+        NavIcon(R.drawable.campus_ic_search, appText("Search", "Ara"), selected == CampusNavItem.SEARCH) {
             onSelect(CampusNavItem.SEARCH)
         }
         Box(
@@ -323,7 +327,7 @@ fun CampusBottomBar(
         ) {
             Icon(
                 painterResource(R.drawable.campus_ic_plus),
-                contentDescription = "Paylaş",
+                contentDescription = appText("Share", "Paylaş"),
                 tint = Color.White,
                 modifier = Modifier.size(22.dp)
             )
@@ -331,17 +335,17 @@ fun CampusBottomBar(
         if (selected == CampusNavItem.EVENTS) {
             Image(
                 painterResource(R.drawable.campus_ic_calendar_filled),
-                contentDescription = "Etkinlikler",
+                contentDescription = appText("Events", "Etkinlikler"),
                 modifier = Modifier.size(30.dp).clickable { onSelect(CampusNavItem.EVENTS) }
             )
         } else {
-            NavIcon(R.drawable.campus_ic_calendar, "Etkinlikler", false) {
+            NavIcon(R.drawable.campus_ic_calendar, appText("Events", "Etkinlikler"), false) {
                 onSelect(CampusNavItem.EVENTS)
             }
         }
         Image(
             painterResource(R.drawable.campus_avatar_user),
-            contentDescription = "Profil",
+            contentDescription = appText("Profile", "Profil"),
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(23.dp)
@@ -381,7 +385,7 @@ fun ErrorBox(message: String, onRetry: () -> Unit, modifier: Modifier = Modifier
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(message, style = CampusText.Meta)
-        MaroonPillButton("Tekrar dene", onRetry, Modifier.padding(top = 12.dp))
+        MaroonPillButton(appText("Try again", "Tekrar dene"), onRetry, Modifier.padding(top = 12.dp))
     }
 }
 
@@ -396,5 +400,5 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier, trailing: String? 
     }
 }
 
-fun formatLongDate(date: LocalDate): String =
-    date.format(DateTimeFormatter.ofPattern("d MMMM EEEE", TR))
+fun formatLongDate(date: LocalDate, locale: java.util.Locale = TR): String =
+    date.format(DateTimeFormatter.ofPattern(if (locale.language == "tr") "d MMMM EEEE" else "EEEE, d MMMM", locale))

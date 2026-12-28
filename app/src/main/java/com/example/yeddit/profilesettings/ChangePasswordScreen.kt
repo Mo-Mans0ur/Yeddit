@@ -1,5 +1,6 @@
 package com.example.yeddit.profilesettings
 
+import com.example.yeddit.auth.appText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -39,7 +40,7 @@ fun ChangePasswordScreen(
         LogoBar(onBackClick = onBackClick)
 
         Text(
-            text = "Change password",
+            text = appText("Change password", "Şifre değiştir"),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             color = AppAccent,
@@ -49,24 +50,24 @@ fun ChangePasswordScreen(
         PasswordInput(
             value = currentPassword,
             onValueChange = { currentPassword = it; errorMessage = null },
-            placeholder = "Current password"
+            placeholder = appText("Current password", "Mevcut şifre")
         )
         Spacer(Modifier.height(12.dp))
         PasswordInput(
             value = newPassword,
             onValueChange = { newPassword = it; errorMessage = null },
-            placeholder = "New password"
+            placeholder = appText("New password", "Yeni şifre")
         )
         Spacer(Modifier.height(12.dp))
         PasswordInput(
             value = repeatPassword,
             onValueChange = { repeatPassword = it; errorMessage = null },
-            placeholder = "Re-enter new password"
+            placeholder = appText("Re-enter new password", "Yeni şifreyi tekrar gir")
         )
 
         if (errorMessage != null) {
             Text(
-                text = errorMessage ?: "",
+                text = localizedError(errorMessage ?: ""),
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
@@ -97,7 +98,7 @@ fun ChangePasswordScreen(
                     .width(160.dp)
                     .height(48.dp)
             ) {
-                Text("CONFIRM", fontWeight = FontWeight.Bold)
+                Text(appText("CONFIRM", "ONAYLA"), fontWeight = FontWeight.Bold)
             }
         }
     }

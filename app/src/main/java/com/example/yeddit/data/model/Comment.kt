@@ -6,5 +6,6 @@ data class Comment(
     val author: User,
     val content: String,
     val createdAt: String,
-    val savedByMe: Boolean = false
+    val savedByMe: Boolean = false,
+    val imageUri: String? = null
 )

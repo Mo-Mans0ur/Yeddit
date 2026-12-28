@@ -1,5 +1,19 @@
 package com.example.yeddit
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.ui.platform.LocalContext
+import com.example.yeddit.auth.appText
+import com.example.yeddit.auth.session.SessionManager
+import com.example.yeddit.notifications.NotificationCenter
+import com.example.yeddit.notifications.NotificationsScreen
+import com.example.yeddit.notifications.buildNotifications
+import com.example.yeddit.profilesettings.LocalProfileRepository
+import com.example.yeddit.profilesettings.toUserProfile
+import com.example.yeddit.ui.photos.ProfilePhotos
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -30,6 +44,10 @@ import com.example.yeddit.campus.ui.CampusColors
 import com.example.yeddit.campus.ui.CampusTheme
 import com.example.yeddit.campus.ui.YedditHeader
 import com.example.yeddit.profilesettings.ProfileSettingsNavHost
+import com.example.yeddit.profilesettings.UserFollowList
+import com.example.yeddit.profilesettings.UserProfileScreen
+import com.example.yeddit.profilesettings.toFollowUser
+import com.example.yeddit.data.repository.DemoRepositories
 import com.example.yeddit.ui.feed.FeedScreen
 import com.example.yeddit.ui.feed.FeedViewModel
 import com.example.yeddit.ui.feed.components.ForumBottomBar
@@ -37,7 +55,7 @@ import com.example.yeddit.ui.feed.components.ForumTheme
 import com.example.yeddit.ui.feed.components.PostCard
 import com.example.yeddit.ui.comments.CommentItem
 
-private enum class HomeScreen { FEED, EVENTS, PROFILE, SAVED }
+private enum class HomeScreen { FEED, EVENTS, PROFILE, SAVED, NOTIFICATIONS }
 
 // App shell shown after login. Connects the team's modules:
 //  - Ana sayfa, arama, gönderi paylaş, yanıt ver -> community feed (Fatih)
@@ -55,19 +73,106 @@ fun YedditHome(onLogout: () -> Unit) {
     val eventsViewModel: EventsViewModel = viewModel()
 
     var feedPostId by rememberSaveable { mutableStateOf<String?>(null) }
+    // Goes up when a new feed page is requested, so an old scroll position is not restored for it
+    var feedVisit by rememberSaveable { mutableIntStateOf(0) }
 
     fun openFeed(page: String) {
         feedPage = page
         feedPostId = null
+        feedVisit++
         screen = HomeScreen.FEED
     }
 
     fun openPost(postId: String) {
         feedPage = "feed"
         feedPostId = postId
+        feedVisit++
         screen = HomeScreen.FEED
     }
 
+    // Saved photos and profile of the logged-in account
+    val context = LocalContext.current
+    remember { ProfilePhotos.initialize(context); true }
+    val social = DemoRepositories.social
+    LaunchedEffect(Unit) {
+        SessionManager.instance.getUser()?.let { user ->
+            social.updateAccount(LocalProfileRepository(context).getProfile(user).toUserProfile())
+        }
+    }
+    social.version.intValue // recompose after follow / unfollow
+
+    val me = feedViewModel.currentUser.id
+    val eventsState by eventsViewModel.uiState.collectAsState()
+    val notifications = buildNotifications(
+        me = me,
+        posts = feedViewModel.uiState.posts,
+        commentsByPostId = feedViewModel.uiState.commentsByPostId,
+        likersOf = { postId -> feedViewModel.getLikers(postId).map { social.profile(it) } },
+        followers = social.followersOf(me),
+        followedClubNames = social.followingOf(me).filter { it.isClub }.map { it.name }.toSet(),
+        events = eventsState.events
+    )
+    val hasUnread = notifications.any { !NotificationCenter.isRead(me, it.id) }
+
+    // Profiles of other students and clubs, opened on top of the current screen.
+    // Each entry is a profile id, or "followers:<id>" / "following:<id>" for its lists.
+    var profileStack by rememberSaveable { mutableStateOf(emptyList<String>()) }
+
+    fun openProfile(userId: String) {
+        if (userId == me) {
+            profileStack = emptyList()
+            screen = HomeScreen.PROFILE
+        } else {
+            profileStack = profileStack + userId
+        }
+    }
+
+    // Keeps the scroll position and open post of a screen while a profile is on top of it
+    val stateHolder = rememberSaveableStateHolder()
+
+    val top = profileStack.lastOrNull()
+    if (top != null) {
+        val back = { profileStack = profileStack.dropLast(1) }
+        BackHandler { back() }
+        val userId = top.substringAfter(":")
+        val profile = social.profile(userId)
+        if (top.contains(":")) {
+            val showFollowers = top.startsWith("followers:")
+            UserFollowList(
+                title = if (showFollowers) appText("Followers", "Takipçiler") else appText("Following", "Takip edilenler"),
+                owner = profile,
+                users = if (showFollowers) social.followersOf(userId) else social.followingOf(userId),
+                myId = me,
+                isFollowing = { social.isFollowing(it) },
+                onBack = back,
+                onToggleFollow = { social.toggleFollow(it) },
+                onOpenProfile = { openProfile(it) }
+            )
+        } else {
+            val state = feedViewModel.uiState
+            stateHolder.SaveableStateProvider("profile-${profileStack.size}-$userId") {
+                UserProfileScreen(
+                    profile = profile,
+                    isFollowing = social.isFollowing(userId),
+                    followsYou = social.followsMe(userId),
+                    followerCount = social.followersOf(userId).size,
+                    followingCount = social.followingOf(userId).size,
+                    posts = state.posts.filter { it.author.id == userId },
+                    comments = state.commentsByPostId.values.flatten().filter { it.author.id == userId },
+                    onBack = back,
+                    onToggleFollow = { social.toggleFollow(userId) },
+                    onFollowersClick = { profileStack = profileStack + "followers:$userId" },
+                    onFollowingClick = { profileStack = profileStack + "following:$userId" },
+                    onOpenPost = { profileStack = emptyList(); openPost(it) },
+                    onLike = { feedViewModel.toggleLike(it) },
+                    onSave = { feedViewModel.toggleSave(it) }
+                )
+            }
+        }
+        return
+    }
+
+    stateHolder.SaveableStateProvider("screen-$screen-$feedVisit") {
     when (screen) {
         HomeScreen.FEED -> FeedScreen(
             viewModel = feedViewModel,
@@ -76,7 +181,10 @@ fun YedditHome(onLogout: () -> Unit) {
             onEvents = { screen = HomeScreen.EVENTS },
             onProfile = { screen = HomeScreen.PROFILE },
             onSettings = { screen = HomeScreen.PROFILE },
-            onBookmarks = { screen = HomeScreen.SAVED }
+            onBookmarks = { screen = HomeScreen.SAVED },
+            onNotifications = { screen = HomeScreen.NOTIFICATIONS },
+            hasUnread = hasUnread,
+            onOpenProfile = { openProfile(it) }
         )
 
         HomeScreen.EVENTS -> CampusTheme {
@@ -94,9 +202,10 @@ fun YedditHome(onLogout: () -> Unit) {
                 Box(Modifier.fillMaxSize().background(CampusColors.Background)) {
                     Column(Modifier.fillMaxSize().statusBarsPadding()) {
                         YedditHeader(
-                            title = "Etkinlikler",
+                            title = appText("Events", "Etkinlikler"),
                             onSettingsClick = { screen = HomeScreen.PROFILE },
-                            onBookmarkClick = { screen = HomeScreen.SAVED }
+                            onBookmarkClick = { screen = HomeScreen.SAVED },
+                            onNotificationsClick = { screen = HomeScreen.NOTIFICATIONS }
                         )
                         EventsScreen(
                             onEventClick = { openEventId = it.id },
@@ -136,9 +245,36 @@ fun YedditHome(onLogout: () -> Unit) {
                     feedViewModel = feedViewModel,
                     onBack = { openFeed("feed") },
                     onEventClick = { openEventId = it.id },
+                    onOpenPost = { openPost(it) },
+                    onOpenProfile = { openProfile(it) },
+                    onSettings = { screen = HomeScreen.PROFILE },
+                    onNotifications = { screen = HomeScreen.NOTIFICATIONS },
                     modifier = Modifier.statusBarsPadding()
                 )
             }
+        }
+
+        HomeScreen.NOTIFICATIONS -> CampusTheme {
+            BackHandler { openFeed("feed") }
+            NotificationsScreen(
+                notifications = notifications,
+                isRead = { NotificationCenter.isRead(me, it) },
+                onOpen = { n ->
+                    NotificationCenter.markRead(me, n.id)
+                    val event = n.event
+                    val postId = n.postId
+                    when {
+                        event != null -> { openEventId = event.id; screen = HomeScreen.EVENTS }
+                        postId != null -> openPost(postId)
+                        n.actorId.isNotEmpty() -> openProfile(n.actorId)
+                    }
+                },
+                onMarkAllRead = { notifications.forEach { NotificationCenter.markRead(me, it.id) } },
+                onBack = { openFeed("feed") },
+                onSettings = { screen = HomeScreen.PROFILE },
+                onBookmarks = { screen = HomeScreen.SAVED },
+                modifier = Modifier.statusBarsPadding()
+            )
         }
 
         HomeScreen.PROFILE -> {
@@ -147,13 +283,18 @@ fun YedditHome(onLogout: () -> Unit) {
                 onLogout = onLogout,
                 onChangeAccount = onLogout,
                 modifier = Modifier.fillMaxSize().statusBarsPadding(),
+                // Followers / following of the logged-in account from the social repository
+                followers = social.followersOf(me).mapIndexed { i, u -> u.toFollowUser(i, social.isFollowing(u.id)) },
+                following = social.followingOf(me).mapIndexed { i, u -> u.toFollowUser(i, true) },
+                onToggleFollow = { social.toggleFollow(it.userId) },
+                onUnfollow = { social.toggleFollow(it.userId) },
+                onOpenProfile = { openProfile(it) },
                 // Posts / Comments tabs show what the logged-in user shared in the feed
                 profileTabContent = { tab ->
-                    val me = feedViewModel.currentUser.id
                     val state = feedViewModel.uiState
                     if (tab == 0) {
                         val myPosts = state.posts.filter { it.author.id == me }
-                        if (myPosts.isEmpty()) item { ProfileEmpty(com.example.yeddit.auth.appText("No posts yet", "Henüz gönderin yok")) }
+                        if (myPosts.isEmpty()) item { ProfileEmpty(appText("No posts yet", "Henüz gönderin yok")) }
                         items(myPosts, key = { it.id }) { post ->
                             ForumTheme {
                                 PostCard(
@@ -167,7 +308,7 @@ fun YedditHome(onLogout: () -> Unit) {
                         }
                     } else {
                         val myComments = state.commentsByPostId.values.flatten().filter { it.author.id == me }
-                        if (myComments.isEmpty()) item { ProfileEmpty(com.example.yeddit.auth.appText("No comments yet", "Henüz yorumun yok")) }
+                        if (myComments.isEmpty()) item { ProfileEmpty(appText("No comments yet", "Henüz yorumun yok")) }
                         items(myComments, key = { it.id }) { comment ->
                             CommentItem(
                                 comment = comment,
@@ -194,6 +335,7 @@ fun YedditHome(onLogout: () -> Unit) {
                 }
             )
         }
+    }
     }
 }
 

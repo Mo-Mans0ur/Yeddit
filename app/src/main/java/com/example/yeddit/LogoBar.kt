@@ -1,5 +1,6 @@
 package com.example.yeddit
 
+import com.example.yeddit.auth.appText
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -41,7 +42,7 @@ fun LogoBar(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back"
+                        contentDescription = appText("Back", "Geri")
                     )
                 }
             }

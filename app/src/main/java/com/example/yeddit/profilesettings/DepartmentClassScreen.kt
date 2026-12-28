@@ -1,5 +1,6 @@
 package com.example.yeddit.profilesettings
 
+import com.example.yeddit.auth.appText
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
@@ -21,17 +22,17 @@ fun DepartmentClassScreen(
     var department by remember { mutableStateOf(initialDepartment) }
 
     EditScaffold(onBackClick, modifier) {
-        EditScreenTitle("Department / Class Info")
+        EditScreenTitle(appText("Department / Class Info", "Bölüm / Sınıf Bilgisi"))
 
-        EditRoundedField(classInfo, { classInfo = it }, "Class Info")
+        EditRoundedField(classInfo, { classInfo = it }, appText("Class Info", "Sınıf"))
         Spacer(Modifier.height(12.dp))
-        EditRoundedField(department, { department = it }, "Department")
+        EditRoundedField(department, { department = it }, appText("Department", "Bölüm"))
         EditErrorText(errorMessage)
 
         Spacer(Modifier.height(24.dp))
         Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             EditPrimaryButton(
-                text = "CONFIRM",
+                text = appText("CONFIRM", "ONAYLA"),
                 onClick = { onConfirmClick(classInfo, department) },
                 modifier = Modifier.width(160.dp)
             )

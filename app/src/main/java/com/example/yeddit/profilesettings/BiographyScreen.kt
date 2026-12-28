@@ -1,5 +1,6 @@
 package com.example.yeddit.profilesettings
 
+import com.example.yeddit.auth.appText
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -24,7 +25,7 @@ fun BiographyScreen(
     var bio by remember { mutableStateOf(initialBio) }
 
     EditScaffold(onBackClick, modifier.imePadding()) {
-        EditScreenTitle("Biography")
+        EditScreenTitle(appText("Biography", "Biyografi"))
 
         Column(
             modifier = Modifier
@@ -32,12 +33,12 @@ fun BiographyScreen(
                 .verticalScroll(rememberScrollState())
         ) {
             EditSectionHeading(
-                title = "Describe yourself in a few sentences",
-                description = "Share your interests and the things that make you who you are with people who visit your profile."
+                title = appText("Describe yourself in a few sentences", "Kendini birkaç cümleyle anlat"),
+                description = appText("Share your interests and the things that make you who you are with people who visit your profile.", "İlgi alanlarını ve seni sen yapan şeyleri profilini ziyaret edenlerle paylaş.")
             )
             Spacer(Modifier.height(24.dp))
             Text(
-                text = "Your biography",
+                text = appText("Your biography", "Biyografin"),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(horizontal = 20.dp)
@@ -46,7 +47,7 @@ fun BiographyScreen(
             EditRoundedField(
                 value = bio,
                 onValueChange = { if (it.length <= maxLength) bio = it },
-                placeholder = "Tell us a bit about yourself...",
+                placeholder = appText("Tell us a bit about yourself...", "Biraz kendinden bahset..."),
                 singleLine = false,
                 modifier = Modifier.height(160.dp)
             )
@@ -63,7 +64,7 @@ fun BiographyScreen(
         }
 
         Text(
-            text = "Your biography is visible to everyone on your profile.",
+            text = appText("Your biography is visible to everyone on your profile.", "Biyografin profilinde herkese görünür."),
             style = MaterialTheme.typography.labelSmall,
             color = EditMutedText,
             textAlign = TextAlign.Center,
@@ -72,7 +73,7 @@ fun BiographyScreen(
                 .padding(horizontal = 20.dp)
         )
         EditPrimaryButton(
-            text = "Save",
+            text = appText("Save", "Kaydet"),
             onClick = { onSaveClick(bio) },
             modifier = Modifier
                 .fillMaxWidth()

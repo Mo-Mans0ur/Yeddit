@@ -1,5 +1,6 @@
 package com.example.yeddit.profilesettings
 
+import com.example.yeddit.auth.appText
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -38,7 +39,7 @@ fun PrivacySettingsScreen(
         LogoBar(onBackClick = onBackClick)
 
         Text(
-            text = "Privacy Settings",
+            text = appText("Privacy Settings", "Gizlilik Ayarları"),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             color = AppAccent,
@@ -47,7 +48,7 @@ fun PrivacySettingsScreen(
 
         PrivacyOption(
             icon = Icons.Outlined.Person,
-            title = "Public Account",
+            title = appText("Public Account", "Herkese Açık Hesap"),
             selected = !isPrivate,
             onClick = {
                 isPrivate = false
@@ -57,7 +58,7 @@ fun PrivacySettingsScreen(
         Spacer(Modifier.height(24.dp))
         PrivacyOption(
             icon = Icons.Outlined.Lock,
-            title = "Private Account",
+            title = appText("Private Account", "Gizli Hesap"),
             selected = isPrivate,
             onClick = {
                 isPrivate = true

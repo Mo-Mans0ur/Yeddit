@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.yeddit.data.model.Category
+import com.example.yeddit.data.model.text
 
 @Composable
 fun CategoryFilter(
@@ -26,7 +27,7 @@ fun CategoryFilter(
             FilterChip(
                 selected = selectedCategory == category,
                 onClick = { onCategorySelected(category) },
-                label = { Text(category.displayName) }
+                label = { Text(category.text()) }
             )
         }
     }

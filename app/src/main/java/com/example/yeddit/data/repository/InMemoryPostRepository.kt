@@ -16,7 +16,7 @@ class InMemoryPostRepository(
         Post("n1", User("u5", "Mert Demir"), "",
             "Yemekhanede bugün mantı var, sıra şimdiden kapıya dayandı 😅",
             Category.GENERAL, "18 dk.", likeCount = 64,
-            tags = listOf("yemekhane"), authorSubtitle = "Makine Müh."),
+            tags = listOf("yemekhane"), authorSubtitle = "Bilgisayar Müh."),
         Post("p1", User("u1", "Ahmet Faruk Aydın"), "",
             "Kütüphanede sessiz çalışmak için en sevdiğiniz kat hangisi? 📚",
             Category.COURSES, "24 dk.", likeCount = 32,
@@ -33,7 +33,7 @@ class InMemoryPostRepository(
         Post("n3", User("u4", "Elif Yılmaz"), "",
             "Lineer cebir finali için özet notlarımı paylaşabilirim, isteyen yorum yazsın 📒",
             Category.COURSES, "50 dk.", likeCount = 73,
-            tags = listOf("Math221", "final"), authorSubtitle = "Matematik"),
+            tags = listOf("Math221", "final"), authorSubtitle = "Bilgisayar Müh."),
         Post("t3", User("team-mo", "Mo Mansour"), "",
             "Who else is joining the ACM431 app competition? We're shipping Yeddit 🚀",
             Category.QUESTIONS, "1 sa.", likeCount = 35,
@@ -52,7 +52,7 @@ class InMemoryPostRepository(
         Post("n5", User("u2", "Ece Şahin"), "",
             "Kütüphane 2. katta beyaz kılıflı bir kulaklık unuttum, bulan oldu mu? 🎧",
             Category.QUESTIONS, "2 sa.", likeCount = 12,
-            tags = listOf("kayıp"), authorSubtitle = "Psikoloji"),
+            tags = listOf("kayıp"), authorSubtitle = "Mimarlık"),
         Post("t4", User("team-ishtr", "ishtr"), "",
             "Profil düzenleme ekranları hazır. Adınızı, bölümünüzü ve biyografinizi değiştirmeyi deneyin ✨",
             Category.GENERAL, "2 sa.", likeCount = 19,
@@ -60,7 +60,7 @@ class InMemoryPostRepository(
         Post("p3", User("u3", "Zeynep Kaya"), "",
             "Vize haftası için çalışma grubu kuruyoruz, istatistik dersi alan var mı?",
             Category.COURSES, "2 sa.", likeCount = 18,
-            tags = listOf("VizeHaftası"), authorSubtitle = "İletişim Fak."),
+            tags = listOf("VizeHaftası"), authorSubtitle = "Psikoloji"),
         Post("n6", User("c6", "Bilgi Güvenliği Kulübü"), "",
             "CTF gecesi için takım kayıtları açıldı! Başlangıç seviyesine özel ipuçları da olacak 🏴",
             Category.EVENTS, "3 sa.", likeCount = 51,
@@ -79,12 +79,12 @@ class InMemoryPostRepository(
         Post("n8", User("u5", "Mert Demir"), "",
             "Voleybol turnuvası için takımımıza 2 kişi arıyoruz, seviye önemli değil 🏐",
             Category.QUESTIONS, "5 sa.", likeCount = 22,
-            tags = listOf("spor"), authorSubtitle = "Makine Müh.",
+            tags = listOf("spor"), authorSubtitle = "Bilgisayar Müh.",
             demoImageRes = R.drawable.campus_event_volleyball),
         Post("n9", User("u3", "Zeynep Kaya"), "",
             "Yılbaşı pazarında el yapımı mum satacağım, standıma bekleriz 🕯️",
             Category.GENERAL, "6 sa.", likeCount = 48,
-            tags = listOf("yılbaşı"), authorSubtitle = "İletişim Fak.",
+            tags = listOf("yılbaşı"), authorSubtitle = "Psikoloji",
             demoImageRes = R.drawable.campus_event_xmas),
         Post("n10", User("u1", "Ahmet Faruk Aydın"), "",
             "Satranç turnuvasına kim geliyor? Hazırlık için akşamları kütüphanede oynuyoruz ♟️",
@@ -94,7 +94,7 @@ class InMemoryPostRepository(
         Post("n11", User("u4", "Elif Yılmaz"), "",
             "Yurt dışında yüksek lisans düşünen var mı? Kariyer Merkezi'nin seminerine birlikte gidelim ✈️",
             Category.QUESTIONS, "Dün", likeCount = 29,
-            tags = listOf("kariyer"), authorSubtitle = "Matematik",
+            tags = listOf("kariyer"), authorSubtitle = "Bilgisayar Müh.",
             demoImageRes = R.drawable.campus_event_masters),
     )
 
@@ -112,6 +112,7 @@ class InMemoryPostRepository(
             )
         }
     }
+    override fun getLikers(postId: String): Set<String> = likedBy[postId].orEmpty().toSet()
     override fun addPost(post: Post) { posts.add(0, post.copy(likedByMe = false, savedByMe = false)) }
     override fun toggleSave(postId: String) { savedBy.toggle(postId, currentUserId()) }
     override fun toggleLike(postId: String) { likedBy.toggle(postId, currentUserId()) }

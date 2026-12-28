@@ -46,8 +46,10 @@ class InMemoryCommentRepository(
         return comments.filter { it.postId == postId }
             .map { it.copy(savedByMe = me in savedBy[it.id].orEmpty()) }
     }
-    override fun addComment(postId: String, author: User, content: String) {
-        if (content.isNotBlank()) comments.add(Comment(UUID.randomUUID().toString(), postId, author, content.trim(), "Şimdi"))
+    override fun addComment(postId: String, author: User, content: String, imageUri: String?) {
+        if (content.isNotBlank() || imageUri != null) comments.add(
+            Comment(UUID.randomUUID().toString(), postId, author, content.trim(), "Şimdi", imageUri = imageUri)
+        )
     }
     override fun toggleSave(commentId: String) { savedBy.toggle(commentId, currentUserId()) }
 }

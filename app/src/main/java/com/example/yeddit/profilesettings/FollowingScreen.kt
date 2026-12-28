@@ -1,5 +1,6 @@
 package com.example.yeddit.profilesettings
 
+import com.example.yeddit.auth.appText
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -11,18 +12,25 @@ fun FollowingScreen(
     following: List<FollowUser> = emptyList(),
     onBackClick: () -> Unit = {},
     onUnfollowClick: (FollowUser) -> Unit = {},
+    onUserClick: (FollowUser) -> Unit = {},
+    ownerName: String = "",
+    ownerId: String? = null,
     modifier: Modifier = Modifier
 ) {
+    val followingLabel = appText("Following", "Takip ediliyor")
     FollowListScreen(
-        title = "Following",
-        headerText = if (following.size == 1) "Following 1 person" else "Following ${following.size} people",
+        title = appText("Following", "Takip edilenler"),
+        headerText = appText(if (following.size == 1) "Following 1 person" else "Following ${following.size} people", "${following.size} kişi takip ediliyor"),
         username = username,
-        searchPlaceholder = "Search following",
-        emptyText = "You are not following anyone yet",
+        searchPlaceholder = appText("Search following", "Takip edilenlerde ara"),
+        emptyText = appText("You are not following anyone yet", "Henüz kimseyi takip etmiyorsun"),
         users = following,
-        buttonLabel = { "Following" },
+        buttonLabel = { followingLabel },
         onBackClick = onBackClick,
         onButtonClick = onUnfollowClick,
+        onUserClick = onUserClick,
+        ownerName = ownerName,
+        ownerId = ownerId,
         modifier = modifier
     )
 }

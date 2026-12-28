@@ -1,4 +1,7 @@
 package com.example.yeddit.ui.feed.components
+import com.example.yeddit.data.model.text
+import com.example.yeddit.auth.sampleText
+import com.example.yeddit.auth.appText
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -15,22 +18,24 @@ import com.example.yeddit.data.model.Post
 fun PostCard(post: Post, onLikeClick: () -> Unit, onCommentsClick: () -> Unit,
     modifier: Modifier = Modifier, onPostClick: () -> Unit = onCommentsClick,
     expanded: Boolean = false, onTagClick: (String) -> Unit = {}, showTags: Boolean = true,
-    onSaveClick: () -> Unit = {}) {
+    onSaveClick: () -> Unit = {}, onAuthorClick: (() -> Unit)? = null) {
     var menu by remember { mutableStateOf(false) }
     Card(modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = ForumWhite), elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)) {
         Column(Modifier.then(if (!expanded) Modifier.clickable(onClick = onPostClick) else Modifier).padding(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                ForumAvatar(post.author.displayName)
+                // Avatar and name open the author's profile
+                val authorClick = if (onAuthorClick != null) Modifier.clickable(onClick = onAuthorClick) else Modifier
+                ForumAvatar(post.author.displayName, authorClick, post.author.id)
                 Spacer(Modifier.width(10.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(post.author.displayName, color = ForumInk, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
-                    Text(listOf(post.authorSubtitle.ifBlank { post.category.displayName }, post.createdAt).joinToString(" · "), color = ForumMuted, style = MaterialTheme.typography.bodySmall)
+                Column(Modifier.weight(1f).then(authorClick)) {
+                    Text(sampleText(post.author.displayName), color = ForumInk, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+                    Text(listOf(sampleText(post.authorSubtitle).ifBlank { post.category.text() }, sampleText(post.createdAt)).joinToString(" · "), color = ForumMuted, style = MaterialTheme.typography.bodySmall)
                 }
                 if (!expanded) {
                     Box {
-                        IconButton(onClick = { menu = true }, modifier = Modifier.size(40.dp)) { ForumIcon(R.drawable.yeddit_ic_more, "Gönderi seçenekleri") }
+                        IconButton(onClick = { menu = true }, modifier = Modifier.size(40.dp)) { ForumIcon(R.drawable.yeddit_ic_more, appText("Post options", "Gönderi seçenekleri")) }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                            DropdownMenuItem(text = { Text("Gönderiyi aç") }, onClick = { menu = false; onPostClick() })
+                            DropdownMenuItem(text = { Text(appText("Open post", "Gönderiyi aç")) }, onClick = { menu = false; onPostClick() })
                         }
                     }
                 }
@@ -39,7 +44,7 @@ fun PostCard(post: Post, onLikeClick: () -> Unit, onCommentsClick: () -> Unit,
             if (post.content.isNotBlank()) Text(post.content, color = ForumInk, style = if (expanded) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium)
             ForumPhoto(post)
             if (expanded && showTags && post.tags.isNotEmpty()) {
-                Text("Etiketler", style = MaterialTheme.typography.labelMedium, color = ForumMuted)
+                Text(appText("Tags", "Etiketler"), style = MaterialTheme.typography.labelMedium, color = ForumMuted)
                 androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(post.tags.size) { index -> AssistChip(onClick = { onTagClick(post.tags[index]) }, label = { Text("#${post.tags[index]}", color = ForumWine) }) }
                 }
@@ -49,14 +54,14 @@ fun PostCard(post: Post, onLikeClick: () -> Unit, onCommentsClick: () -> Unit,
                 LikeButton(post.likeCount, post.likedByMe, onLikeClick)
                 Spacer(Modifier.weight(1f))
                 TextButton(onClick = onCommentsClick, contentPadding = PaddingValues(horizontal = 2.dp)) {
-                    ForumIcon(R.drawable.yeddit_ic_comment, "Yorumlar")
+                    ForumIcon(R.drawable.yeddit_ic_comment, appText("Comments", "Yorumlar"))
                     Spacer(Modifier.width(5.dp)); Text(post.commentCount.toString(), color = ForumInk)
                 }
                 Spacer(Modifier.weight(1f))
                 IconButton(onClick = onSaveClick) {
                     ForumIcon(
                         if (post.savedByMe) R.drawable.campus_ic_bookmark_filled else R.drawable.yeddit_ic_bookmark,
-                        if (post.savedByMe) "Kaydedilenlerden çıkar" else "Kaydet"
+                        if (post.savedByMe) appText("Remove from saved", "Kaydedilenlerden çıkar") else appText("Save", "Kaydet")
                     )
                 }
             }

@@ -1,5 +1,10 @@
 package com.example.yeddit.campus.saved
 
+import com.example.yeddit.ui.feed.components.ForumAvatar
+import com.example.yeddit.campus.data.localized
+import com.example.yeddit.auth.sampleText
+import com.example.yeddit.auth.appLocale
+import com.example.yeddit.auth.appText
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -37,7 +42,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.yeddit.R
 import com.example.yeddit.campus.data.CampusEvent
-import com.example.yeddit.campus.data.TR
 import com.example.yeddit.campus.data.hhmm
 import com.example.yeddit.campus.events.EventsViewModel
 import com.example.yeddit.campus.events.JoinButton
@@ -55,8 +59,14 @@ import com.example.yeddit.campus.ui.IconLine
 import com.example.yeddit.campus.ui.YedditHeader
 import java.time.format.DateTimeFormatter
 
-enum class SavedFilter(val label: String) {
-    ALL("Tümü"), POSTS("Gönderiler"), COMMENTS("Yorumlar"), EVENTS("Etkinlikler")
+enum class SavedFilter { ALL, POSTS, COMMENTS, EVENTS }
+
+@Composable
+private fun SavedFilter.text() = when (this) {
+    SavedFilter.ALL -> appText("All", "Tümü")
+    SavedFilter.POSTS -> appText("Posts", "Gönderiler")
+    SavedFilter.COMMENTS -> appText("Comments", "Yorumlar")
+    SavedFilter.EVENTS -> appText("Events", "Etkinlikler")
 }
 
 // "Kaydedilenler" page, separate from the events tab. Shows everything the
@@ -68,6 +78,10 @@ fun SavedScreen(
     feedViewModel: FeedViewModel,
     onBack: () -> Unit,
     onEventClick: (CampusEvent) -> Unit,
+    onOpenPost: (String) -> Unit = {},
+    onOpenProfile: (String) -> Unit = {},
+    onSettings: () -> Unit = {},
+    onNotifications: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val eventsState by eventsViewModel.uiState.collectAsState()
@@ -83,7 +97,8 @@ fun SavedScreen(
     val total = savedEvents.size + savedPosts.size + savedComments.size
 
     Column(modifier.fillMaxSize().background(CampusColors.Background)) {
-        YedditHeader(title = "Kaydedilenler", savedOnly = true, onBack = onBack, onBookmarkClick = onBack)
+        YedditHeader(title = appText("Saved", "Kaydedilenler"), savedOnly = true, onBack = onBack, onBookmarkClick = onBack,
+            onSettingsClick = onSettings, onNotificationsClick = onNotifications)
 
         LazyColumn(
             Modifier.fillMaxSize(),
@@ -92,8 +107,8 @@ fun SavedScreen(
         ) {
             item(key = "title") {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Kaydettiklerin", style = CampusText.SectionTitle, modifier = Modifier.weight(1f))
-                    Text("$total kayıt", style = CampusText.Price)
+                    Text(appText("Your saved items", "Kaydettiklerin"), style = CampusText.SectionTitle, modifier = Modifier.weight(1f))
+                    Text(appText("$total saved", "$total kayıt"), style = CampusText.Price)
                 }
             }
             item(key = "filters") {
@@ -121,10 +136,11 @@ fun SavedScreen(
             }
 
             if (showEvents && savedEvents.isNotEmpty()) {
-                if (filter == SavedFilter.ALL) item(key = "h-events") { SectionLabel("Etkinlikler") }
-                items(savedEvents, key = { "e-" + it.id }) { event ->
+                if (filter == SavedFilter.ALL) item(key = "h-events") { SectionLabel(appText("Events", "Etkinlikler")) }
+                items(savedEvents, key = { "e-" + it.id }) { original ->
+                    val event = original.localized()
                     val pending = event.id in eventsState.pendingEventIds
-                    if (event == savedEvents.first()) {
+                    if (event.id == savedEvents.first().id) {
                         SavedEventCard(
                             event = event,
                             isPending = pending,
@@ -143,20 +159,20 @@ fun SavedScreen(
             }
 
             if (showPosts && savedPosts.isNotEmpty()) {
-                if (filter == SavedFilter.ALL) item(key = "h-posts") { SectionLabel("Gönderiler") }
+                if (filter == SavedFilter.ALL) item(key = "h-posts") { SectionLabel(appText("Posts", "Gönderiler")) }
                 items(savedPosts, key = { "p-" + it.id }) { post ->
                     PostCard(
                         post = post,
                         onLikeClick = { feedViewModel.toggleLike(post.id) },
-                        onCommentsClick = {},
-                        onPostClick = {},
+                        onCommentsClick = { onOpenPost(post.id) },
+                        onAuthorClick = { onOpenProfile(post.author.id) },
                         onSaveClick = { feedViewModel.toggleSave(post.id) }
                     )
                 }
             }
 
             if (showComments && savedComments.isNotEmpty()) {
-                if (filter == SavedFilter.ALL) item(key = "h-comments") { SectionLabel("Yorumlar") }
+                if (filter == SavedFilter.ALL) item(key = "h-comments") { SectionLabel(appText("Comments", "Yorumlar")) }
                 items(savedComments, key = { (_, c) -> "c-" + c.id }) { (post, comment) ->
                     SavedCommentCard(
                         post = post,
@@ -187,7 +203,7 @@ private fun FilterChips(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    f.label,
+                    f.text(),
                     style = CampusText.Chip.copy(
                         color = if (isSelected) Color.White else CampusColors.Maroon,
                         fontSize = CampusText.Chip.fontSize * 1.1f
@@ -208,7 +224,7 @@ private fun FilterChips(
 @Composable
 private fun SectionLabel(text: String) {
     Text(
-        text.uppercase(TR),
+        text.uppercase(appLocale()),
         style = CampusText.AnnouncementLabel.copy(color = CampusColors.TextMuted),
         modifier = Modifier.padding(top = 8.dp)
     )
@@ -228,23 +244,22 @@ private fun EmptySaved(filter: SavedFilter) {
         )
         Text(
             when (filter) {
-                SavedFilter.POSTS -> "Henüz kaydettiğin gönderi yok"
-                SavedFilter.COMMENTS -> "Henüz kaydettiğin yorum yok"
-                SavedFilter.EVENTS -> "Henüz kaydettiğin etkinlik yok"
-                SavedFilter.ALL -> "Henüz bir şey kaydetmedin"
+                SavedFilter.POSTS -> appText("No saved posts yet", "Henüz kaydettiğin gönderi yok")
+                SavedFilter.COMMENTS -> appText("No saved comments yet", "Henüz kaydettiğin yorum yok")
+                SavedFilter.EVENTS -> appText("No saved events yet", "Henüz kaydettiğin etkinlik yok")
+                SavedFilter.ALL -> appText("Nothing saved yet", "Henüz bir şey kaydetmedin")
             },
             style = CampusText.CompactTitle,
             modifier = Modifier.padding(top = 12.dp)
         )
         Text(
-            "Gönderi, yorum ve etkinliklerdeki yer imi ikonuna bas, burada görünsün.",
+            appText("Tap the bookmark icon on posts, comments and events to see them here.", "Gönderi, yorum ve etkinliklerdeki yer imi ikonuna bas, burada görünsün."),
             style = CampusText.Meta,
             modifier = Modifier.padding(top = 6.dp, start = 24.dp, end = 24.dp)
         )
     }
 }
 
-private val DayMonth = DateTimeFormatter.ofPattern("d MMMM", TR)
 
 // Big saved event card from the Figma frame: short photo, club, title,
 // time + place on one line, description, attendees and "+ Katıl"
@@ -300,8 +315,8 @@ private fun SavedEventCard(
             )
             Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "${event.attendeeCount} katılımcı · " +
-                        if (event.isFree) "Ücretsiz" else "${event.priceTl} ₺",
+                    appText("${event.attendeeCount} attending · ", "${event.attendeeCount} katılımcı · ") +
+                        if (event.isFree) appText("Free", "Ücretsiz") else "${event.priceTl} ₺",
                     style = CampusText.Price,
                     modifier = Modifier.weight(1f)
                 )
@@ -335,7 +350,7 @@ private fun SavedEventRow(event: CampusEvent, onClick: () -> Unit, onUnsave: () 
                 modifier = Modifier.padding(top = 2.dp)
             )
             Text(
-                "${event.date.format(DayMonth)} · ${event.startTime.hhmm()}",
+                "${event.date.format(DateTimeFormatter.ofPattern("d MMMM", appLocale()))} · ${event.startTime.hhmm()}",
                 style = CampusText.Meta.copy(color = CampusColors.Maroon),
                 modifier = Modifier.padding(top = 4.dp)
             )
@@ -349,7 +364,7 @@ private fun SavedEventRow(event: CampusEvent, onClick: () -> Unit, onUnsave: () 
         }
         Icon(
             painterResource(R.drawable.campus_ic_bookmark_filled),
-            contentDescription = "Kaydedilenlerden çıkar",
+            contentDescription = appText("Remove from saved", "Kaydedilenlerden çıkar"),
             tint = CampusColors.Maroon,
             modifier = Modifier
                 .clip(CircleShape)
@@ -371,14 +386,14 @@ private fun SavedCommentCard(post: Post, comment: Comment, onUnsave: () -> Unit)
             .padding(16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Initials(comment.author.displayName, 36.dp)
+            ForumAvatar(comment.author.displayName, Modifier.size(36.dp), comment.author.id)
             Column(Modifier.weight(1f).padding(start = 10.dp)) {
                 Text(comment.author.displayName, style = CampusText.CommentAuthor)
-                Text(comment.createdAt, style = CampusText.PostMeta)
+                Text(sampleText(comment.createdAt), style = CampusText.PostMeta)
             }
             Icon(
                 painterResource(R.drawable.campus_ic_bookmark_filled),
-                contentDescription = "Kaydedilenlerden çıkar",
+                contentDescription = appText("Remove from saved", "Kaydedilenlerden çıkar"),
                 tint = CampusColors.Maroon,
                 modifier = Modifier
                     .clip(CircleShape)
@@ -407,10 +422,10 @@ private fun SavedCommentCard(post: Post, comment: Comment, onUnsave: () -> Unit)
                     modifier = Modifier.size(40.dp).clip(RoundedCornerShape(8.dp))
                 )
             } else {
-                Initials(post.author.displayName, 28.dp)
+                ForumAvatar(post.author.displayName, Modifier.size(28.dp), post.author.id)
             }
             Column(Modifier.padding(start = 10.dp)) {
-                Text("${post.author.displayName} gönderisine yorum", style = CampusText.CommentAuthor)
+                Text(appText("Comment on ${post.author.displayName}'s post", "${post.author.displayName} gönderisine yorum"), style = CampusText.CommentAuthor)
                 Text(
                     post.content,
                     style = CampusText.PostMeta,
@@ -419,19 +434,5 @@ private fun SavedCommentCard(post: Post, comment: Comment, onUnsave: () -> Unit)
                 )
             }
         }
-    }
-}
-
-// Small maroon circle with the person's initials
-@Composable
-private fun Initials(name: String, size: androidx.compose.ui.unit.Dp) {
-    Box(
-        Modifier.size(size).clip(CircleShape).background(CampusColors.Maroon),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            name.split(" ").filter { it.isNotBlank() }.take(2).joinToString("") { it.take(1) }.uppercase(TR),
-            style = CampusText.CommentAuthor.copy(color = Color.White)
-        )
     }
 }

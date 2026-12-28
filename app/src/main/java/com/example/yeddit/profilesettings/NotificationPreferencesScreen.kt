@@ -1,5 +1,6 @@
 package com.example.yeddit.profilesettings
 
+import com.example.yeddit.auth.appText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -44,7 +45,7 @@ fun NotificationPreferencesScreen(
         LogoBar(onBackClick = onBackClick)
 
         Text(
-            text = "Notification Preferences",
+            text = appText("Notification Preferences", "Bildirim Tercihleri"),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             color = AppAccent,
@@ -57,11 +58,11 @@ fun NotificationPreferencesScreen(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            NotificationRow(Icons.Outlined.Notifications, "General Notifications", general) { general = it }
-            NotificationRow(Icons.Outlined.FavoriteBorder, "Post Interactions", postInteractions) { postInteractions = it }
-            NotificationRow(Icons.Outlined.DateRange, "Events", events) { events = it }
-            NotificationRow(Icons.Outlined.Face, "Community Updates", community) { community = it }
-            NotificationRow(Icons.Outlined.Send, "Yeddit Announcements", announcements) { announcements = it }
+            NotificationRow(Icons.Outlined.Notifications, appText("General Notifications", "Genel Bildirimler"), general) { general = it }
+            NotificationRow(Icons.Outlined.FavoriteBorder, appText("Post Interactions", "Gönderi Etkileşimleri"), postInteractions) { postInteractions = it }
+            NotificationRow(Icons.Outlined.DateRange, appText("Events", "Etkinlikler"), events) { events = it }
+            NotificationRow(Icons.Outlined.Face, appText("Community Updates", "Topluluk Güncellemeleri"), community) { community = it }
+            NotificationRow(Icons.Outlined.Send, appText("Yeddit Announcements", "Yeddit Duyuruları"), announcements) { announcements = it }
         }
     }
 }

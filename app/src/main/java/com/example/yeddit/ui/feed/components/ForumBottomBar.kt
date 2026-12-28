@@ -1,5 +1,6 @@
 package com.example.yeddit.ui.feed.components
 
+import com.example.yeddit.auth.appText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -20,11 +21,11 @@ fun ForumBottomBar(
     modifier: Modifier = Modifier
 ) {
     val tabs = listOf(
-        Triple("feed", "Akış", R.drawable.yeddit_ic_home),
-        Triple("search", "Ara", R.drawable.yeddit_ic_search),
-        Triple("create", "Gönderi oluştur", R.drawable.yeddit_ic_plus),
-        Triple("events", "Etkinlikler", R.drawable.yeddit_ic_calendar),
-        Triple("profile", "Profil", R.drawable.yeddit_ic_person)
+        Triple("feed", appText("Feed", "Akış"), R.drawable.yeddit_ic_home),
+        Triple("search", appText("Search", "Ara"), R.drawable.yeddit_ic_search),
+        Triple("create", appText("Create post", "Gönderi oluştur"), R.drawable.yeddit_ic_plus),
+        Triple("events", appText("Events", "Etkinlikler"), R.drawable.yeddit_ic_calendar),
+        Triple("profile", appText("Profile", "Profil"), R.drawable.yeddit_ic_person)
     )
 
     Box(

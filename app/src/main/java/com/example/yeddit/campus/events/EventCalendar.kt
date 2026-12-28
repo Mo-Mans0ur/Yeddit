@@ -1,5 +1,9 @@
 package com.example.yeddit.campus.events
 
+import com.example.yeddit.auth.AuthLanguage
+import com.example.yeddit.auth.currentAppLanguage
+import com.example.yeddit.auth.appLocale
+import com.example.yeddit.auth.appText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -35,6 +39,7 @@ import java.time.YearMonth
 import java.time.format.TextStyle
 
 private val WeekdayLabels = listOf("Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz")
+private val WeekdayLabelsEn = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
 // Monthly calendar shown above the event list.
 // Days with events get a dot; the selected day is a filled maroon circle.
@@ -57,22 +62,22 @@ fun EventCalendar(
     ) {
         // Month header with arrows
         Row(verticalAlignment = Alignment.CenterVertically) {
-            MonthArrow(R.drawable.campus_ic_chevron_left, "Önceki ay") {
+            MonthArrow(R.drawable.campus_ic_chevron_left, appText("Previous month", "Önceki ay")) {
                 onMonthChange(month.minusMonths(1))
             }
             Text(
-                monthTitle(month),
+                monthTitle(month, appLocale()),
                 style = CampusText.CalendarMonth,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.weight(1f)
             )
-            MonthArrow(R.drawable.campus_ic_chevron_right, "Sonraki ay") {
+            MonthArrow(R.drawable.campus_ic_chevron_right, appText("Next month", "Sonraki ay")) {
                 onMonthChange(month.plusMonths(1))
             }
         }
 
         Row(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 4.dp)) {
-            WeekdayLabels.forEach { label ->
+            (if (currentAppLanguage() == AuthLanguage.EN) WeekdayLabelsEn else WeekdayLabels).forEach { label ->
                 Text(
                     label,
                     style = CampusText.CalendarWeekday,
@@ -167,9 +172,9 @@ private fun MonthArrow(icon: Int, description: String, onClick: () -> Unit) {
     }
 }
 
-fun monthTitle(month: YearMonth): String {
-    val name = month.month.getDisplayName(TextStyle.FULL, TR)
-        .replaceFirstChar { it.titlecase(TR) }
+fun monthTitle(month: YearMonth, locale: java.util.Locale = TR): String {
+    val name = month.month.getDisplayName(TextStyle.FULL_STANDALONE, locale)
+        .replaceFirstChar { it.titlecase(locale) }
     return "$name ${month.year}"
 }
 

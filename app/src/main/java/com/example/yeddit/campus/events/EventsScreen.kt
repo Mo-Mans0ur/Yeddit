@@ -1,5 +1,9 @@
 package com.example.yeddit.campus.events
 
+import com.example.yeddit.campus.data.text
+import com.example.yeddit.campus.data.localized
+import com.example.yeddit.auth.appLocale
+import com.example.yeddit.auth.appText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -87,7 +91,7 @@ fun EventsContent(
     when {
         state.isLoading && state.events.isEmpty() -> LoadingBox(modifier)
         state.errorMessage != null && state.events.isEmpty() ->
-            ErrorBox(state.errorMessage, onRetry, modifier)
+            ErrorBox(appText("Events could not be loaded", "Etkinlikler yüklenemedi"), onRetry, modifier)
         else -> {
             val events = state.visibleEvents
             LazyColumn(
@@ -113,16 +117,17 @@ fun EventsContent(
                     item {
                         Text(
                             when {
-                                state.selectedDate != null -> "Bu tarihte etkinlik yok."
-                                state.onlySaved -> "Henüz kaydettiğin etkinlik yok."
-                                else -> "Yaklaşan etkinlik yok."
+                                state.selectedDate != null -> appText("No events on this date.", "Bu tarihte etkinlik yok.")
+                                state.onlySaved -> appText("You have no saved events yet.", "Henüz kaydettiğin etkinlik yok.")
+                                else -> appText("No upcoming events.", "Yaklaşan etkinlik yok.")
                             },
                             style = CampusText.Meta,
                             modifier = Modifier.fillMaxWidth().padding(24.dp)
                         )
                     }
                 }
-                itemsIndexed(events, key = { _, event -> event.id }) { index, event ->
+                itemsIndexed(events, key = { _, event -> event.id }) { index, original ->
+                    val event = original.localized()
                     val pending = event.id in state.pendingEventIds
                     if (index == 0) {
                         FeaturedEventCard(
@@ -152,16 +157,16 @@ private fun ListTitle(state: EventsUiState, onClearDate: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
             when {
-                date != null -> "${formatLongDate(date)} etkinlikleri"
-                state.onlySaved -> "Kaydettiğin etkinlikler"
-                else -> "Yaklaşan etkinlikler"
+                date != null -> appText("Events on ${formatLongDate(date, appLocale())}", "${formatLongDate(date, appLocale())} etkinlikleri")
+                state.onlySaved -> appText("Your saved events", "Kaydettiğin etkinlikler")
+                else -> appText("Upcoming events", "Yaklaşan etkinlikler")
             },
             style = CampusText.SectionTitle,
             modifier = Modifier.weight(1f)
         )
         if (date != null) {
             Text(
-                "Tümünü gör",
+                appText("See all", "Tümünü gör"),
                 style = CampusText.Club,
                 modifier = Modifier
                     .clip(RoundedCornerShape(50))
@@ -192,7 +197,7 @@ fun FeaturedEventCard(
     ) {
         CardPhoto(event, 180, isPending, onSaveClick)
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 16.dp)) {
-            CategoryChip(event.category.label)
+            CategoryChip(event.category.text())
             Text(
                 event.title,
                 style = CampusText.CardTitle,
@@ -225,9 +230,9 @@ fun FeaturedEventCard(
             ) {
                 AttendeeDots()
                 Column(Modifier.weight(1f).padding(start = 9.dp)) {
-                    Text("${event.attendeeCount} katılımcı", style = CampusText.Attendees)
+                    Text(appText("${event.attendeeCount} attending", "${event.attendeeCount} katılımcı"), style = CampusText.Attendees)
                     Text(
-                        if (event.isFree) "Ücretsiz" else "${event.priceTl} ₺",
+                        if (event.isFree) appText("Free", "Ücretsiz") else "${event.priceTl} ₺",
                         style = CampusText.Price
                     )
                 }
@@ -309,9 +314,9 @@ fun JoinButton(
     modifier: Modifier = Modifier
 ) {
     val label = when {
-        event.isJoined -> "Katılıyorsun"
-        event.isFull -> "Dolu"
-        else -> "Katıl"
+        event.isJoined -> appText("Joined", "Katılıyorsun")
+        event.isFull -> appText("Full", "Dolu")
+        else -> appText("Join", "Katıl")
     }
     MaroonPillButton(
         text = label,

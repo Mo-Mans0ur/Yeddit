@@ -1,5 +1,6 @@
 package com.example.yeddit.ui.comments
 
+import com.example.yeddit.auth.appText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,7 +26,7 @@ fun CommentInput(onSend: (String) -> Unit, modifier: Modifier = Modifier) {
         OutlinedTextField(
             value = text,
             onValueChange = { text = it },
-            label = { Text("Yorum yaz") },
+            label = { Text(appText("Write a comment", "Yorum yaz")) },
             modifier = Modifier.weight(1f),
             maxLines = 3
         )
@@ -36,7 +37,7 @@ fun CommentInput(onSend: (String) -> Unit, modifier: Modifier = Modifier) {
                 text = ""
             }
         ) {
-            Text("Gönder")
+            Text(appText("Send", "Gönder"))
         }
     }
 }

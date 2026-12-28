@@ -1,5 +1,9 @@
 package com.example.yeddit.campus.events
 
+import com.example.yeddit.campus.data.text
+import com.example.yeddit.campus.data.localized
+import com.example.yeddit.auth.appLocale
+import com.example.yeddit.auth.appText
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -54,12 +58,12 @@ fun EventDetailScreen(
     val event = state.events.firstOrNull { it.id == eventId }
     if (event == null) {
         Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text("Etkinlik bulunamadı", style = CampusText.Meta)
+            Text(appText("Event not found", "Etkinlik bulunamadı"), style = CampusText.Meta)
         }
         return
     }
     EventDetailContent(
-        event = event,
+        event = event.localized(),
         isPending = eventId in state.pendingEventIds,
         onBack = onBack,
         onJoinClick = { viewModel.toggleJoin(eventId) },
@@ -100,7 +104,7 @@ fun EventDetailContent(
                 ) {
                     Icon(
                         painterResource(R.drawable.campus_ic_arrow_left),
-                        contentDescription = "Geri",
+                        contentDescription = appText("Back", "Geri"),
                         tint = CampusColors.Maroon,
                         modifier = Modifier.size(20.dp)
                     )
@@ -115,7 +119,7 @@ fun EventDetailContent(
             }
 
             Column(Modifier.padding(16.dp)) {
-                CategoryChip(event.category.label)
+                CategoryChip(event.category.text())
                 Text(
                     event.title,
                     style = CampusText.CardTitle.copy(
@@ -136,21 +140,21 @@ fun EventDetailContent(
                 ) {
                     DetailRow(
                         R.drawable.campus_ic_clock,
-                        formatLongDate(event.date),
+                        formatLongDate(event.date, appLocale()),
                         "${event.startTime.hhmm()}–${event.endTime.hhmm()}"
                     )
-                    DetailRow(R.drawable.campus_ic_map_pin, event.location, "Kampüs içi")
-                    DetailRow(organizerIcon(event.category), event.organizer, "Düzenleyen")
+                    DetailRow(R.drawable.campus_ic_map_pin, event.location, appText("On campus", "Kampüs içi"))
+                    DetailRow(organizerIcon(event.category), event.organizer, appText("Organizer", "Düzenleyen"))
                     DetailRow(
                         R.drawable.campus_ic_users,
-                        if (event.isFree) "Ücretsiz" else "${event.priceTl} ₺",
-                        event.capacity?.let { "${event.attendeeCount}/$it kişi" }
-                            ?: "${event.attendeeCount} katılımcı"
+                        if (event.isFree) appText("Free", "Ücretsiz") else "${event.priceTl} ₺",
+                        event.capacity?.let { appText("${event.attendeeCount}/$it people", "${event.attendeeCount}/$it kişi") }
+                            ?: appText("${event.attendeeCount} attending", "${event.attendeeCount} katılımcı")
                     )
                 }
 
                 Text(
-                    "Etkinlik hakkında",
+                    appText("About the event", "Etkinlik hakkında"),
                     style = CampusText.SectionTitle,
                     modifier = Modifier.padding(top = 20.dp, bottom = 6.dp)
                 )
@@ -170,10 +174,10 @@ fun EventDetailContent(
         ) {
             AttendeeDots()
             Column(Modifier.weight(1f).padding(start = 9.dp)) {
-                Text("${event.attendeeCount} katılımcı", style = CampusText.Attendees)
+                Text(appText("${event.attendeeCount} attending", "${event.attendeeCount} katılımcı"), style = CampusText.Attendees)
                 Text(
-                    if (event.isJoined) "Katılımın onaylandı"
-                    else if (event.isFree) "Ücretsiz" else "${event.priceTl} ₺",
+                    if (event.isJoined) appText("You are attending", "Katılımın onaylandı")
+                    else if (event.isFree) appText("Free", "Ücretsiz") else "${event.priceTl} ₺",
                     style = CampusText.Price.copy(
                         color = if (event.isJoined) CampusColors.Open else CampusColors.TextMuted
                     )

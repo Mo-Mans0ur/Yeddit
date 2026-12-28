@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -28,6 +29,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.style.TextAlign
 import com.example.yeddit.AppAccent
+import com.example.yeddit.ui.feed.components.ForumBg
+import com.example.yeddit.ui.photos.ProfilePhotos
+import com.example.yeddit.ui.photos.UriImage
 
 @Composable
 fun ProfileScreen(
@@ -59,8 +63,16 @@ fun ProfileScreen(
         return
     }
 
-    LazyColumn(modifier = modifier.fillMaxSize()) {
-        item { ProfileHeader() }
+    val userId = "session-${profile.userId}"
+    LazyColumn(modifier = modifier.fillMaxSize().background(ForumBg)) {
+        item {
+            Text(
+                com.example.yeddit.auth.appText("My Profile", "Profilim"),
+                style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)
+            )
+        }
+        item { ProfileHeader(ProfilePhotos.avatar(userId), ProfilePhotos.cover(userId)) }
         item {
             ProfileActions(
                 onEditProfileClick = onEditProfileClick,
@@ -83,7 +95,7 @@ fun ProfileScreen(
             MaterialTheme(
                 colorScheme = MaterialTheme.colorScheme.copy(primary = AppAccent)
             ) {
-                TabRow(selectedTabIndex = selectedTab) {
+                TabRow(selectedTabIndex = selectedTab, containerColor = ForumBg) {
                     tabs.forEachIndexed { index, title ->
                         Tab(
                             selected = selectedTab == index,
@@ -127,7 +139,7 @@ private fun ProfileInfo(profile: ProfileData) {
             fontWeight = FontWeight.Bold
         )
         Text(
-            text = "u/${profile.username}",
+            text = "@${profile.username}",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -188,7 +200,7 @@ private fun FollowStats(
             .clip(shape)
             .border(1.dp, AppAccent, shape)
     ) {
-        FollowStatItem(followerCount, "Followers", onFollowersClick)
+        FollowStatItem(followerCount, com.example.yeddit.auth.appText("Followers", "Takipçi"), onFollowersClick)
         // thin divider between the two halves
         Box(
             modifier = Modifier
@@ -196,7 +208,7 @@ private fun FollowStats(
                 .width(1.dp)
                 .background(AppAccent)
         )
-        FollowStatItem(followingCount, "Following", onFollowingClick)
+        FollowStatItem(followingCount, com.example.yeddit.auth.appText("Following", "Takip edilen"), onFollowingClick)
     }
 }
 
@@ -230,17 +242,17 @@ private fun FollowStatItem(
 }
 
 @Composable
-private fun ProfileHeader() {
+private fun ProfileHeader(avatarUri: String?, coverUri: String?) {
     val avatarSize = 88.dp
 
     Box(modifier = Modifier.fillMaxWidth()) {
-        // Banner (placeholder color for now)
+        // Cover photo from the gallery, plain color until one is picked
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(150.dp)
+                .height(130.dp)
                 .background(AppAccent)
-        )
+        ) { if (coverUri != null) UriImage(coverUri, null, Modifier.fillMaxSize()) }
 
         // Profile picture: bottom-left of the banner, overlapping its lower edge
         Box(
@@ -250,14 +262,16 @@ private fun ProfileHeader() {
                 .offset(y = avatarSize / 2)
                 .size(avatarSize)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.secondaryContainer),
+                .background(Color(0xFFE8D5D8))
+                .border(3.dp, ForumBg, CircleShape),
             contentAlignment = Alignment.Center
         ) {
-            Icon(
+            if (avatarUri != null) UriImage(avatarUri, com.example.yeddit.auth.appText("Profile picture", "Profil fotoğrafı"), Modifier.fillMaxSize().padding(3.dp).clip(CircleShape))
+            else Icon(
                 imageVector = Icons.Default.Person,
                 contentDescription = com.example.yeddit.auth.appText("Profile picture", "Profil fotoğrafı"),
                 modifier = Modifier.size(48.dp),
-                tint = MaterialTheme.colorScheme.onSecondaryContainer
+                tint = AppAccent
             )
         }
     }

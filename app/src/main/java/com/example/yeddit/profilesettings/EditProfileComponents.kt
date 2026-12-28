@@ -1,5 +1,6 @@
 package com.example.yeddit.profilesettings
 
+import com.example.yeddit.auth.appText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -80,7 +81,7 @@ internal fun EditRoundedField(
 internal fun EditErrorText(message: String?) {
     if (message != null) {
         Text(
-            text = message,
+            text = localizedError(message),
             color = MaterialTheme.colorScheme.error,
             style = MaterialTheme.typography.bodySmall,
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
@@ -161,3 +162,23 @@ internal fun EditProfileRow(
         }
     }
 }
+
+// Validation messages are created in English outside of Compose; this shows them in the app language
+@Composable
+internal fun localizedError(message: String): String = appText(
+    message,
+    when {
+        message == "Name cannot be empty" -> "İsim boş olamaz"
+        message.startsWith("Name must be at least") -> "İsim en az 2 karakter olmalı"
+        message.startsWith("Name must be at most") -> "İsim çok uzun"
+        message.startsWith("Biography must be at most") -> "Biyografi çok uzun"
+        message == "Class info cannot be empty" -> "Sınıf bilgisi boş olamaz"
+        message == "Department cannot be empty" -> "Bölüm boş olamaz"
+        message == "Enter your current password" -> "Mevcut şifreni gir"
+        message.startsWith("New password must be at least") -> "Yeni şifre en az 6 karakter olmalı"
+        message.startsWith("New password must be different") -> "Yeni şifre eskisinden farklı olmalı"
+        message == "Passwords do not match" -> "Şifreler eşleşmiyor"
+        message.startsWith("Unable to save") -> "Değişiklikler kaydedilemedi. Tekrar dene."
+        else -> message
+    }
+)

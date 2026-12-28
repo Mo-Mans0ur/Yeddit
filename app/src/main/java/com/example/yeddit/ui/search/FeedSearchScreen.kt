@@ -1,5 +1,20 @@
 package com.example.yeddit.ui.search
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.items
+import com.example.yeddit.auth.appLocale
+import com.example.yeddit.campus.data.CampusEvent
+import com.example.yeddit.campus.data.hhmm
+import com.example.yeddit.campus.data.localized
+import com.example.yeddit.campus.ui.EventCover
+import com.example.yeddit.data.foldForSearch
+import com.example.yeddit.data.matchesSearch
+import com.example.yeddit.data.repository.UserProfile
+import java.time.format.DateTimeFormatter
+import com.example.yeddit.data.model.text
+import com.example.yeddit.auth.sampleText
+import com.example.yeddit.auth.appText
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -22,151 +37,125 @@ import androidx.compose.ui.unit.sp
 import com.example.yeddit.R
 import com.example.yeddit.data.model.Category
 import com.example.yeddit.data.model.Post
+import com.example.yeddit.data.repository.DemoRepositories
 import com.example.yeddit.ui.feed.FeedUiState
 import com.example.yeddit.ui.feed.components.*
 
-private data class SearchPerson(
-    val name: String,
-    val department: String,
-    val club: String,
-    val followsYou: Boolean = false
-)
-private data class SearchClub(val name: String, val description: String, val field: String)
-private val people = listOf(
-    SearchPerson("Zeynep Kaya", "Psikoloji", "Sinema Kulübü"),
-    SearchPerson("Ece Şahin", "Mimarlık", "Fotoğraf Kulübü"),
-    SearchPerson("Ahmet Faruk Aydın", "İletişim Fak.", ""),
-    SearchPerson("Mert Demir", "", "Yazılım Kulübü", followsYou = true)
-)
-private val clubs = listOf(
-    SearchClub("Fotoğraf Kulübü", "Kampüsü birlikte keşfet", "Sanat ve yaratıcılık"),
-    SearchClub("Yazılım Kulübü", "Birlikte üret, birlikte öğren", "Teknoloji ve yazılım"),
-    SearchClub("Sinema Kulübü", "Her film, yeni bir bakış açısı", "Sinema ve kültür"),
-    SearchClub("Müzik Kulübü", "Kampüsün ritmine katıl", "Müzik ve sahne"),
-    SearchClub("Girişimcilik Kulübü", "Fikrini birlikte büyüt", "İnovasyon ve girişimcilik")
-)
-
 @Composable
 fun FeedSearchScreen(state: FeedUiState, onQuery: (String) -> Unit,
-    onCategory: (Category) -> Unit, onOpenPost: (String) -> Unit, onEvents: () -> Unit) {
+    onCategory: (Category) -> Unit, onOpenPost: (String) -> Unit, onEvents: () -> Unit,
+    onOpenProfile: (String) -> Unit = {}, events: List<CampusEvent> = emptyList(), onOpenEvent: (String) -> Unit = {}) {
     var tab by rememberSaveable { mutableStateOf("Tümü") }
     var categoryMenu by remember { mutableStateOf(false) }
 
-    // Temporary local demo state. Replace with shared repositories after merge.
-    var followedPeople by rememberSaveable {
-        mutableStateOf(arrayListOf("Zeynep Kaya", "Ece Şahin"))
-    }
-    var joinedClubs by rememberSaveable {
-        mutableStateOf(arrayListOf<String>())
-    }
-
-    fun toggleFollow(name: String) {
-        followedPeople = if (name in followedPeople) {
-            ArrayList(followedPeople - name)
-        } else {
-            ArrayList(followedPeople + name)
-        }
-    }
-
-    fun toggleClub(name: String) {
-        joinedClubs = if (name in joinedClubs) {
-            ArrayList(joinedClubs - name)
-        } else {
-            ArrayList(joinedClubs + name)
-        }
-    }
-
+    // Follows and club memberships come from the shared social repository,
+    // so they match the profile pages and follower counts
+    val social = DemoRepositories.social
+    social.version.intValue // re-read after follow / unfollow
     val query = state.search.trim().removePrefix("#")
     val isBlank = query.isBlank()
-    val matchesPeople = people.filter { isBlank || "${it.name} ${it.department} ${it.club}".contains(query, true) }
-    val matchesClubs = clubs.filter { isBlank || "${it.name} ${it.description} ${it.field}".contains(query, true) }
+    val matchesPeople = social.searchPeople(query)
+    val matchesClubs = social.searchClubs(query)
+    // Events are found by their Turkish and English texts
+    val matchesEvents = events.filter { event ->
+        val text = event.localized()
+        matchesSearch(query, event.title, event.organizer, event.location, text.title, text.organizer, text.location)
+    }
     val matchesPosts = if (isBlank) state.visiblePosts.sortedBy { when (it.id) { "demo-walk" -> 0; "demo-mert" -> 1; "demo-music" -> 2; else -> 3 } } else state.visiblePosts
-    val tabs = listOf("Tümü", "Kişiler", "Kulüpler", "Gönderiler")
+    val tabs = listOf("Tümü", "Kişiler", "Kulüpler", "Etkinlikler", "Gönderiler")
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(9.dp), contentPadding = PaddingValues(top = 9.dp, bottom = 18.dp)) {
         item {
-            Text("Ara", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = ForumInk)
+            Text(appText("Search", "Ara"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = ForumInk)
             Spacer(Modifier.height(8.dp))
             TextField(value = state.search, onValueChange = onQuery, singleLine = true,
-                placeholder = { Text("Kişi, kulüp veya gönderi ara", fontSize = 13.sp) },
+                placeholder = { Text(appText("Search people, clubs, events or posts", "Kişi, kulüp, etkinlik veya gönderi ara"), fontSize = 13.sp) },
                 leadingIcon = { ForumIcon(R.drawable.yeddit_ic_search, null) },
-                trailingIcon = { if (state.search.isNotEmpty()) IconButton(onClick = { onQuery("") }) { ForumIcon(R.drawable.yeddit_ic_close, "Aramayı temizle") } },
+                trailingIcon = { if (state.search.isNotEmpty()) IconButton(onClick = { onQuery("") }) { ForumIcon(R.drawable.yeddit_ic_close, appText("Clear search", "Aramayı temizle")) } },
                 modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(15.dp),
                 colors = TextFieldDefaults.colors(focusedContainerColor = ForumWhite, unfocusedContainerColor = ForumWhite, focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent))
             Spacer(Modifier.height(10.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                tabs.forEach { value -> SearchPill(value, tab == value) { tab = value; onCategory(Category.ALL) } }
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                tabs.forEach { value -> SearchPill(tabText(value), tab == value) { tab = value; onCategory(Category.ALL) } }
             }
         }
         if (tab == "Tümü" && isBlank) {
-            item { SearchHeading("Son aramalar") }
+            item { SearchHeading(appText("Recent searches", "Son aramalar")) }
             item { SearchCard(Modifier.clickable { onQuery("Kütüphane"); tab = "Gönderiler" }) { Row(verticalAlignment = Alignment.CenterVertically) { ForumIcon(R.drawable.yeddit_ic_search, null); Spacer(Modifier.width(8.dp)); Text("Kütüphane", style = MaterialTheme.typography.bodyMedium) } } }
-            item { SearchHeading("Kampüste popüler") }
+            item { SearchHeading(appText("Popular on campus", "Kampüste popüler")) }
             item { Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf("#vizehaftası", "#kampüs", "#fotoğraf").forEach { tag -> SearchPill(tag, false) { onQuery(tag); tab = "Gönderiler" } } } }
-            item { SearchHeading("Keşfedilecek kulüpler") }
+            item { SearchHeading(appText("Clubs to discover", "Keşfedilecek kulüpler")) }
             item {
-                val club = clubs.first()
-                ClubRow(
-                    club = club,
-                    isJoined = club.name in joinedClubs,
-                    onToggle = { toggleClub(club.name) }
-                )
+                val club = social.profile("c1")
+                ProfileRow(club, social.isFollowing(club.id), false, { onOpenProfile(club.id) }) { social.toggleFollow(club.id) }
             }
-            item { SearchHeading("Senin için bir etkinlik") }
+            item { SearchHeading(appText("An event for you", "Senin için bir etkinlik")) }
             item {
                 SearchCard(Modifier.clickable(onClick = onEvents)){
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Image(painterResource(R.drawable.yeddit_demo_walk), "Kampüs yürüyüşü", Modifier.size(width = 90.dp, height = 106.dp).clip(RoundedCornerShape(10.dp)), contentScale = ContentScale.Crop)
+                        Image(painterResource(R.drawable.yeddit_demo_walk), appText("Campus walk", "Kampüs yürüyüşü"), Modifier.size(width = 90.dp, height = 106.dp).clip(RoundedCornerShape(10.dp)), contentScale = ContentScale.Crop)
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
-                            Text("FOTOĞRAF KULÜBÜ", color = ForumWine, fontSize = 10.sp)
-                            Text("Kampüste fotoğraf yürüyüşü", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
-                            Text("6 Kasım · 17:30–19:00", color = ForumMuted, fontSize = 12.sp)
-                            Text("Güzel Sanatlar önü", color = ForumMuted, fontSize = 12.sp)
-                            Text("Ücretsiz  →", color = ForumWine, fontSize = 12.sp)
+                            Text(appText("PHOTOGRAPHY CLUB", "FOTOĞRAF KULÜBÜ"), color = ForumWine, fontSize = 10.sp)
+                            Text(appText("Campus photo walk", "Kampüste fotoğraf yürüyüşü"), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
+                            Text(appText("This week", "Bu hafta") + " · 17.30–19.00", color = ForumMuted, fontSize = 12.sp)
+                            Text(appText("In front of Fine Arts", "Güzel Sanatlar önü"), color = ForumMuted, fontSize = 12.sp)
+                            Text(appText("Free  →", "Ücretsiz  →"), color = ForumWine, fontSize = 12.sp)
                         }
                     }
                 }
             }
         } else {
-            if (tab == "Kişiler" || tab == "Tümü") {
-                item { SearchHeading("Kampüsten kişiler", "Tanıyor olabileceğin veya etkileşim kurmak isteyebileceğin insanlar.") }
-                if (matchesPeople.isEmpty()) item { EmptyResult() }
-                else items(if (tab == "Tümü") matchesPeople.take(2).size else matchesPeople.size) { index ->
-                    val person = matchesPeople[index]
-                    PersonRow(
-                        person = person,
-                        isFollowing = person.name in followedPeople,
-                        onToggle = { toggleFollow(person.name) }
-                    )
+            // In "Tümü" only the sections that found something are shown
+            val all = tab == "Tümü"
+            if (all && matchesPeople.isEmpty() && matchesClubs.isEmpty() && matchesEvents.isEmpty() && matchesPosts.isEmpty()) {
+                item { EmptyResult() }
+            }
+            fun peopleSection() {
+                if (tab == "Kişiler" || (all && matchesPeople.isNotEmpty())) {
+                    item { SearchHeading(appText("People on campus", "Kampüsten kişiler"), appText("People you may know or want to connect with.", "Tanıyor olabileceğin veya etkileşim kurmak isteyebileceğin insanlar.")) }
+                    if (matchesPeople.isEmpty()) item { EmptyResult() }
+                    items(if (all) matchesPeople.take(5) else matchesPeople, key = { "person-${it.id}" }) { person ->
+                        ProfileRow(person, social.isFollowing(person.id), social.followsMe(person.id), { onOpenProfile(person.id) }) { social.toggleFollow(person.id) }
+                    }
                 }
             }
-            if (tab == "Kulüpler" || tab == "Tümü") {
-                item { SearchHeading("Keşfedilecek kulüpler", "İlgi alanına katıl, kampüsle bağ kur.") }
-                if (matchesClubs.isEmpty()) item { EmptyResult() }
-                else items(if (tab == "Tümü") matchesClubs.take(2).size else matchesClubs.size) { index ->
-                    val club = matchesClubs[index]
-                    ClubRow(
-                        club = club,
-                        isJoined = club.name in joinedClubs,
-                        onToggle = { toggleClub(club.name) }
-                    )
+            fun clubSection() {
+                if (tab == "Kulüpler" || (all && matchesClubs.isNotEmpty())) {
+                    item { SearchHeading(appText("Clubs to discover", "Keşfedilecek kulüpler"), appText("Join what interests you and connect with the campus.", "İlgi alanına katıl, kampüsle bağ kur.")) }
+                    if (matchesClubs.isEmpty()) item { EmptyResult() }
+                    items(if (all) matchesClubs.take(3) else matchesClubs, key = { "club-${it.id}" }) { club ->
+                        ProfileRow(club, social.isFollowing(club.id), false, { onOpenProfile(club.id) }) { social.toggleFollow(club.id) }
+                    }
                 }
             }
-            if (tab == "Gönderiler" || tab == "Tümü") {
+            // Searching a club by its name shows the club first
+            if (!isBlank && matchesClubs.any { foldForSearch(it.name).startsWith(foldForSearch(query)) }) {
+                clubSection(); peopleSection()
+            } else {
+                peopleSection(); clubSection()
+            }
+            if (tab == "Etkinlikler" || (all && matchesEvents.isNotEmpty())) {
+                item { SearchHeading(appText("Campus events", "Kampüs etkinlikleri")) }
+                if (matchesEvents.isEmpty()) item { EmptyResult() }
+                items(if (all) matchesEvents.take(3) else matchesEvents, key = { "event-${it.id}" }) { event ->
+                    EventRow(event.localized()) { onOpenEvent(event.id) }
+                }
+            }
+            if (tab == "Gönderiler" || (all && matchesPosts.isNotEmpty())) {
                 item {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) { SearchHeading("Kampüsten gönderiler", "Kampüsün gündemini ve paylaşımlarını keşfet.") }
+                        Column(Modifier.weight(1f)) { SearchHeading(appText("Posts from campus", "Kampüsten gönderiler"), appText("Discover what the campus is talking about.", "Kampüsün gündemini ve paylaşımlarını keşfet.")) }
                         Box {
-                            TextButton(onClick = { categoryMenu = true }) { Text(if (state.selectedCategory == Category.ALL) "Kategori" else state.selectedCategory.displayName, fontSize = 11.sp) }
+                            TextButton(onClick = { categoryMenu = true }) { Text(if (state.selectedCategory == Category.ALL) appText("Category", "Kategori") else state.selectedCategory.text(), fontSize = 11.sp) }
                             DropdownMenu(expanded = categoryMenu, onDismissRequest = { categoryMenu = false }) {
-                                Category.entries.forEach { category -> DropdownMenuItem(text = { Text(category.displayName) }, onClick = { onCategory(category); categoryMenu = false }) }
+                                Category.entries.forEach { category -> DropdownMenuItem(text = { Text(category.text()) }, onClick = { onCategory(category); categoryMenu = false }) }
                             }
                         }
                     }
                 }
                 if (matchesPosts.isEmpty()) item { EmptyResult() }
                 else items(matchesPosts.size, key = { "search-${matchesPosts[it].id}" }) { index ->
-                    SearchPostRow(matchesPosts[index], onOpenPost, onQuery = { onQuery(it); tab = "Gönderiler" })
+                    SearchPostRow(matchesPosts[index], onOpenPost, onQuery = { onQuery(it); tab = "Gönderiler" }, onOpenProfile = onOpenProfile)
                 }
             }
         }
@@ -189,42 +178,41 @@ fun FeedSearchScreen(state: FeedUiState, onQuery: (String) -> Unit,
         Column(Modifier.padding(12.dp)) { content() }
     }
 }
-@Composable private fun PersonRow(
-    person: SearchPerson,
-    isFollowing: Boolean,
-    onToggle: () -> Unit
-) {
-    SearchCard {
+// One row for a person or a club; the whole row opens the profile
+@Composable private fun ProfileRow(profile: UserProfile, isFollowing: Boolean, followsYou: Boolean, onOpen: () -> Unit, onToggle: () -> Unit) {
+    SearchCard(Modifier.clickable(onClick = onOpen)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            ForumAvatar(person.name); Spacer(Modifier.width(9.dp))
+            ForumAvatar(profile.name, userId = profile.id); Spacer(Modifier.width(9.dp))
             Column(Modifier.weight(1f)) {
-                Text(person.name, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
-                if (person.department.isNotBlank()) Text(person.department, color = ForumMuted, fontSize = 11.sp)
-                if (person.club.isNotBlank()) Text(person.club, color = ForumWine, fontSize = 11.sp)
+                Text(sampleText(profile.name), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
+                val second = if (profile.isClub) profile.bio else profile.department
+                if (second.isNotBlank()) Text(sampleText(second), color = ForumMuted, fontSize = 11.sp)
+                if (profile.tagline.isNotBlank()) Text(sampleText(profile.tagline), color = ForumWine, fontSize = 11.sp)
             }
-            val label = when {
-                isFollowing -> "Takip ediliyor"
-                person.followsYou -> "Sen de takip et"
-                else -> "Takip et"
-            }
-            SearchAction(label, onToggle)
+            SearchAction(
+                when {
+                    isFollowing && profile.isClub -> appText("Joined", "Katıldın")
+                    isFollowing -> appText("Following", "Takip ediliyor")
+                    profile.isClub -> appText("Join", "Katıl")
+                    followsYou -> appText("Follow back", "Sen de takip et")
+                    else -> appText("Follow", "Takip et")
+                },
+                onToggle
+            )
         }
     }
 }
-@Composable private fun ClubRow(
-    club: SearchClub,
-    isJoined: Boolean,
-    onToggle: () -> Unit
-) {
-    SearchCard {
+@Composable private fun EventRow(event: CampusEvent, onOpen: () -> Unit) {
+    val date = event.date.format(DateTimeFormatter.ofPattern("d MMMM", appLocale()))
+    SearchCard(Modifier.clickable(onClick = onOpen)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            ForumAvatar(club.name); Spacer(Modifier.width(9.dp))
+            Box(Modifier.size(56.dp).clip(RoundedCornerShape(10.dp))) { EventCover(event.coverImage, event.coverColors, Modifier.fillMaxSize()) }
+            Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text(club.name, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
-                Text(club.description, color = ForumMuted, fontSize = 11.sp)
-                Text(club.field, color = ForumWine, fontSize = 11.sp)
+                Text(event.title, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
+                Text("$date · ${event.startTime.hhmm()}", color = ForumWine, fontSize = 11.sp)
+                Text(event.location, color = ForumMuted, fontSize = 11.sp)
             }
-            SearchAction(if (isJoined) "Katıldın" else "Katıl", onToggle)
         }
     }
 }
@@ -237,13 +225,13 @@ fun FeedSearchScreen(state: FeedUiState, onQuery: (String) -> Unit,
         Text(label, modifier = Modifier.padding(horizontal = 11.dp, vertical = 8.dp), color = Color.White, fontSize = 11.sp, maxLines = 1)
     }
 }
-@Composable private fun SearchPostRow(post: Post, onOpenPost: (String) -> Unit, onQuery: (String) -> Unit) {
+@Composable private fun SearchPostRow(post: Post, onOpenPost: (String) -> Unit, onQuery: (String) -> Unit, onOpenProfile: (String) -> Unit) {
     SearchCard(Modifier.clickable { onOpenPost(post.id) }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            ForumAvatar(post.author.displayName, Modifier.size(34.dp)); Spacer(Modifier.width(8.dp))
+            ForumAvatar(post.author.displayName, Modifier.size(34.dp).clickable { onOpenProfile(post.author.id) }, post.author.id); Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
-                Text(post.author.displayName, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
-                Text("${post.createdAt} · ${post.authorSubtitle.ifBlank { post.category.displayName }}", color = ForumMuted, fontSize = 11.sp)
+                Text(sampleText(post.author.displayName), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
+                Text(sampleText(post.createdAt) + " · " + sampleText(post.authorSubtitle).ifBlank { post.category.text() }, color = ForumMuted, fontSize = 11.sp)
             }
         }
         if (post.content.isNotBlank()) Text(post.content, modifier = Modifier.padding(vertical = 7.dp), style = MaterialTheme.typography.bodyMedium, maxLines = 4, overflow = TextOverflow.Ellipsis)
@@ -253,4 +241,12 @@ fun FeedSearchScreen(state: FeedUiState, onQuery: (String) -> Unit,
         }
     }
 }
-@Composable private fun EmptyResult() { Text("Sonuç bulunamadı.", color = ForumMuted, modifier = Modifier.padding(8.dp), style = MaterialTheme.typography.bodyMedium) }
+// Tab names are kept in Turkish in the state, this is only what is shown
+@Composable private fun tabText(tab: String): String = when (tab) {
+    "Kişiler" -> appText("People", tab)
+    "Kulüpler" -> appText("Clubs", tab)
+    "Etkinlikler" -> appText("Events", tab)
+    "Gönderiler" -> appText("Posts", tab)
+    else -> appText("All", tab)
+}
+@Composable private fun EmptyResult() { Text(appText("No results found.", "Sonuç bulunamadı."), color = ForumMuted, modifier = Modifier.padding(8.dp), style = MaterialTheme.typography.bodyMedium) }

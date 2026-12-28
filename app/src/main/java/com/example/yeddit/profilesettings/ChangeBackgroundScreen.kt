@@ -1,5 +1,14 @@
 package com.example.yeddit.profilesettings
 
+import com.example.yeddit.ui.photos.UriImage
+import com.example.yeddit.ui.photos.GallerySheet
+import com.example.yeddit.ui.photos.GalleryKind
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.clickable
+import com.example.yeddit.auth.appText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -26,12 +35,20 @@ import com.example.yeddit.AppAccent
 @Composable
 fun ChangeBackgroundScreen(
     onBackClick: () -> Unit = {},
-    onChoosePhotoClick: () -> Unit = {},
-    onSaveClick: () -> Unit = {},
+    currentUri: String? = null,
+    onSaveClick: (String?) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    var selected by rememberSaveable { mutableStateOf(currentUri) }
+    var showGallery by rememberSaveable { mutableStateOf(false) }
+    val onChoosePhotoClick = { showGallery = true }
+    if (showGallery) GallerySheet(GalleryKind.COVER, onDismiss = { showGallery = false }) { picked ->
+        selected = picked
+        showGallery = false
+    }
+
     EditScaffold(onBackClick, modifier) {
-        EditScreenTitle("Change Background")
+        EditScreenTitle(appText("Change Background", "Arka Planı Değiştir"))
 
         Column(
             modifier = Modifier
@@ -39,12 +56,12 @@ fun ChangeBackgroundScreen(
                 .verticalScroll(rememberScrollState())
         ) {
             EditSectionHeading(
-                title = "Give your profile a new look",
-                description = "Choose a photo to appear at the top of your profile and make it your own."
+                title = appText("Give your profile a new look", "Profiline yeni bir görünüm ver"),
+                description = appText("Choose a photo to appear at the top of your profile and make it your own.", "Profilinin üstünde görünecek bir fotoğraf seç ve onu kendine özel yap.")
             )
             Spacer(Modifier.height(24.dp))
             Text(
-                text = "Background photo",
+                text = appText("Background photo", "Arka plan fotoğrafı"),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(horizontal = 20.dp)
@@ -58,6 +75,7 @@ fun ChangeBackgroundScreen(
                     .height(200.dp)
                     .clip(RoundedCornerShape(14.dp))
                     .background(Color.White)
+                    .clickable(onClick = onChoosePhotoClick)
                     .drawBehind {
                         drawRoundRect(
                             color = AppAccent,
@@ -70,7 +88,9 @@ fun ChangeBackgroundScreen(
                     },
                 contentAlignment = Alignment.Center
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                val preview = selected
+                if (preview != null) UriImage(preview, appText("Background photo", "Arka plan fotoğrafı"), Modifier.fillMaxSize())
+                else Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(
                         imageVector = Icons.Outlined.AddCircle,
                         contentDescription = null,
@@ -79,13 +99,13 @@ fun ChangeBackgroundScreen(
                     )
                     Spacer(Modifier.height(12.dp))
                     Text(
-                        text = "No photo selected yet",
+                        text = appText("No photo selected yet", "Henüz fotoğraf seçilmedi"),
                         fontWeight = FontWeight.SemiBold,
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "JPG or PNG · Landscape photos work better",
+                        text = appText("JPG or PNG · Landscape photos work better", "JPG veya PNG · Yatay fotoğraflar daha iyi görünür"),
                         style = MaterialTheme.typography.labelSmall,
                         color = EditMutedText
                     )
@@ -106,11 +126,15 @@ fun ChangeBackgroundScreen(
                     .padding(horizontal = 20.dp)
                     .height(48.dp)
             ) {
-                Text("Choose Photo", fontWeight = FontWeight.Bold)
+                Text(appText("Choose Photo", "Fotoğraf Seç"), fontWeight = FontWeight.Bold)
             }
+            if (selected != null) TextButton(
+                onClick = { selected = null },
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+            ) { Text(appText("Remove photo", "Fotoğrafı kaldır"), color = EditMutedText) }
             Spacer(Modifier.height(8.dp))
             Text(
-                text = "After selecting a photo, you can check it in the preview.",
+                text = appText("After selecting a photo, you can check it in the preview.", "Fotoğrafı seçtikten sonra önizlemede kontrol edebilirsin."),
                 style = MaterialTheme.typography.labelSmall,
                 color = EditMutedText,
                 textAlign = TextAlign.Center,
@@ -121,7 +145,7 @@ fun ChangeBackgroundScreen(
         }
 
         Text(
-            text = "Your background is visible to everyone who visits your profile.",
+            text = appText("Your background is visible to everyone who visits your profile.", "Arka planın profilini ziyaret eden herkese görünür."),
             style = MaterialTheme.typography.labelSmall,
             color = EditMutedText,
             textAlign = TextAlign.Center,
@@ -130,8 +154,8 @@ fun ChangeBackgroundScreen(
                 .padding(horizontal = 20.dp)
         )
         EditPrimaryButton(
-            text = "Save",
-            onClick = onSaveClick,
+            text = appText("Save", "Kaydet"),
+            onClick = { onSaveClick(selected) },
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()

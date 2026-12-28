@@ -9,4 +9,5 @@ object DemoRepositories {
             ?: User("me", "Sen")
     val posts: PostRepository = InMemoryPostRepository { currentUser.id }
     val comments: CommentRepository = InMemoryCommentRepository { currentUser.id }
+    val social = SocialRepository({ currentUser.id }, { currentUser.displayName })
 }

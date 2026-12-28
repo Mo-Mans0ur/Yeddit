@@ -1,7 +1,8 @@
 package com.example.yeddit.ui.feed.components
 
-import android.graphics.BitmapFactory
-import android.net.Uri
+import com.example.yeddit.ui.photos.UriImage
+import com.example.yeddit.ui.photos.ProfilePhotos
+import com.example.yeddit.auth.appText
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -13,17 +14,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.yeddit.R
 import com.example.yeddit.data.model.Post
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 // Figma background (#E6DCDB), same as the campus screens
 internal val ForumBg = Color(0xFFE6DCDB)
@@ -44,7 +41,9 @@ internal fun ForumIcon(id: Int, description: String?, modifier: Modifier = Modif
     Icon(painterResource(id), contentDescription = description, modifier = modifier.size(21.dp), tint = tint)
 }
 @Composable
-internal fun ForumAvatar(name: String, modifier: Modifier = Modifier) {
+internal fun ForumAvatar(name: String, modifier: Modifier = Modifier, userId: String? = null) {
+    // A photo the user picked in Edit Profile comes first
+    val pickedPhoto = userId?.let { ProfilePhotos.avatar(it) }
     val photo = when (name) {
         "Ahmet Faruk Aydın" -> R.drawable.yeddit_avatar_ahmet
         "Elif Yılmaz" -> R.drawable.yeddit_avatar_elif
@@ -59,11 +58,13 @@ internal fun ForumAvatar(name: String, modifier: Modifier = Modifier) {
         "Sinema Kulübü" -> R.drawable.yeddit_ic_film
         "Müzik Kulübü" -> R.drawable.yeddit_ic_music
         "Girişimcilik Kulübü" -> R.drawable.yeddit_ic_bulb
+        "Bilgi Güvenliği Kulübü" -> R.drawable.yeddit_ic_code
         else -> null
     }
     val initials = name.split(" ").filter { it.isNotBlank() }.take(2).joinToString("") { it.take(1) }.uppercase()
     Box(modifier.size(40.dp).clip(CircleShape).background(ForumWine), contentAlignment = Alignment.Center) {
-        if (photo != null) Image(painterResource(photo), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        if (pickedPhoto != null) UriImage(pickedPhoto, null, Modifier.fillMaxSize())
+        else if (photo != null) Image(painterResource(photo), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         else if (clubIcon != null) ForumIcon(clubIcon, null, tint = Color.White)
         else Text(initials, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
     }
@@ -71,33 +72,18 @@ internal fun ForumAvatar(name: String, modifier: Modifier = Modifier) {
 @Composable
 internal fun ForumPhoto(post: Post, modifier: Modifier = Modifier) {
     if (post.demoImageRes != null) {
-        Image(painterResource(post.demoImageRes), "Gönderi fotoğrafı", modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(12.dp)), contentScale = ContentScale.Crop)
+        Image(painterResource(post.demoImageRes), appText("Post photo", "Gönderi fotoğrafı"), modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(12.dp)), contentScale = ContentScale.Crop)
     } else if (post.demoPhoto) {
-        Image(painterResource(if (post.id == "demo-walk") R.drawable.yeddit_demo_walk else R.drawable.yeddit_demo_campus), "Kampüs fotoğrafı", modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(10.dp)), contentScale = ContentScale.Crop)
+        Image(painterResource(if (post.id == "demo-walk") R.drawable.yeddit_demo_walk else R.drawable.yeddit_demo_campus), appText("Campus photo", "Kampüs fotoğrafı"), modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(10.dp)), contentScale = ContentScale.Crop)
     } else if (post.imageUri != null) {
-        val context = LocalContext.current
-        val bitmap by produceState<android.graphics.Bitmap?>(null, post.imageUri) {
-            value = withContext(Dispatchers.IO) {
-                runCatching {
-                    val uri = Uri.parse(post.imageUri)
-                    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                    context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-                    var sample = 1
-                    while (maxOf(bounds.outWidth, bounds.outHeight) / sample > 1500) sample *= 2
-                    context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample }) }
-                }.getOrNull()
-            }
-        }
-        val image = bitmap
-        if (image != null) Image(image.asImageBitmap(), "Gönderi görseli", modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(10.dp)), contentScale = ContentScale.Crop)
-        else Box(modifier.fillMaxWidth().height(100.dp), contentAlignment = Alignment.Center) { Text("Görsel yükleniyor veya erişilemiyor", color = ForumMuted) }
+        UriImage(post.imageUri, appText("Post photo", "Gönderi fotoğrafı"), modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(12.dp)))
     }
 }
 
 @Composable
 internal fun ForumBackButton(onClick: () -> Unit) {
     IconButton(onClick = onClick) {
-        Image(painterResource(R.drawable.yeddit_new_back), "Geri dön", Modifier.size(30.dp))
+        Image(painterResource(R.drawable.yeddit_new_back), appText("Go back", "Geri dön"), Modifier.size(30.dp))
     }
 }
 @Composable

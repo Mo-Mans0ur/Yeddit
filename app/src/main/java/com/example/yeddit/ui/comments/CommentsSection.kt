@@ -1,5 +1,6 @@
 package com.example.yeddit.ui.comments
 
+import com.example.yeddit.auth.appText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -23,11 +24,11 @@ fun CommentsSection(
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier.fillMaxWidth().padding(16.dp)) {
-        Text("Yorumlar (${comments.size})", style = MaterialTheme.typography.titleLarge)
+        Text(appText("Comments (${comments.size})", "Yorumlar (${comments.size})"), style = MaterialTheme.typography.titleLarge)
         Spacer(modifier = Modifier.height(12.dp))
 
         if (comments.isEmpty()) {
-            Text("İlk yorumu sen yaz!", style = MaterialTheme.typography.bodyMedium)
+            Text(appText("Write the first comment!", "İlk yorumu sen yaz!"), style = MaterialTheme.typography.bodyMedium)
         } else {
             LazyColumn(
                 modifier = Modifier.heightIn(max = 360.dp),

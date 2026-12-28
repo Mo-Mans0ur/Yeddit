@@ -7,6 +7,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
+import com.example.yeddit.data.repository.DemoRepositories
+import com.example.yeddit.data.repository.UserProfile
+import com.example.yeddit.ui.photos.ProfilePhotos
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 
@@ -39,10 +42,19 @@ fun ProfileSettingsNavHost(
     following: List<FollowUser> = emptyList(),
     onToggleFollow: (FollowUser) -> Unit = {},
     onUnfollow: (FollowUser) -> Unit = {},
+    onOpenProfile: (String) -> Unit = {},
 ) {
     val navController = rememberNavController()
     val state by viewModel.uiState.collectAsState()
     val profile = state.profile
+
+    // Photos are stored per account, with the same id as in posts and comments
+    val photoOwner = "session-${profile?.userId}"
+
+    // Other accounts see the current name and biography
+    LaunchedEffect(profile) {
+        if (profile != null) DemoRepositories.social.updateAccount(profile.toUserProfile())
+    }
 
     // After a successful save, go back one screen
     LaunchedEffect(state.saveCompleted) {
@@ -85,7 +97,10 @@ fun ProfileSettingsNavHost(
                 username = profile?.username ?: "",
                 followers = followers,
                 onBackClick = back,
-                onToggleFollowClick = onToggleFollow
+                onToggleFollowClick = onToggleFollow,
+                onUserClick = { onOpenProfile(it.userId) },
+                ownerName = profile?.fullName ?: "",
+                ownerId = photoOwner
             )
         }
 
@@ -94,7 +109,10 @@ fun ProfileSettingsNavHost(
                 username = profile?.username ?: "",
                 following = following,
                 onBackClick = back,
-                onUnfollowClick = onUnfollow
+                onUnfollowClick = onUnfollow,
+                onUserClick = { onOpenProfile(it.userId) },
+                ownerName = profile?.fullName ?: "",
+                ownerId = photoOwner
             )
         }
 
@@ -135,6 +153,8 @@ fun ProfileSettingsNavHost(
         composable(Routes.EDIT_PROFILE) {
             EditProfileScreen(
                 onBackClick = back,
+                photoUri = ProfilePhotos.avatar(photoOwner),
+                onPhotoChanged = { ProfilePhotos.setAvatar(photoOwner, it) },
                 onChangeNameClick = { open(Routes.CHANGE_NAME) },
                 onDepartmentClick = { open(Routes.DEPARTMENT) },
                 onBiographyClick = { open(Routes.BIOGRAPHY) },
@@ -171,7 +191,20 @@ fun ProfileSettingsNavHost(
         }
 
         composable(Routes.BACKGROUND) {
-            ChangeBackgroundScreen(onBackClick = back)
+            ChangeBackgroundScreen(
+                onBackClick = back,
+                currentUri = ProfilePhotos.cover(photoOwner),
+                onSaveClick = { ProfilePhotos.setCover(photoOwner, it); back() }
+            )
         }
     }
 }
+
+// The account as other users see it. Department and biography come from Edit Profile.
+fun ProfileData.toUserProfile() = UserProfile(
+    id = "session-$userId",
+    name = fullName,
+    username = username,
+    department = listOf(department, classInfo).filter { it.isNotBlank() }.joinToString(" · "),
+    bio = bio
+)

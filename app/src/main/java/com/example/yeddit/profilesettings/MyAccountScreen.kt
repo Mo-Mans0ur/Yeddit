@@ -1,5 +1,6 @@
 package com.example.yeddit.profilesettings
 
+import com.example.yeddit.auth.appText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,7 +37,7 @@ fun MyAccountScreen(
         LogoBar(onBackClick = onBackClick)
 
         Text(
-            text = "My Account",
+            text = appText("My Account", "Hesabım"),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             color = AppAccent,
@@ -45,13 +46,13 @@ fun MyAccountScreen(
 
         AccountRow(
             icon = Icons.Outlined.Lock,
-            title = "Change Password",
+            title = appText("Change Password", "Şifre Değiştir"),
             onClick = onChangePasswordClick
         )
         Spacer(Modifier.height(24.dp))
         AccountRow(
             icon = Icons.Outlined.Info,
-            title = "Privacy Setting",
+            title = appText("Privacy Setting", "Gizlilik Ayarı"),
             onClick = onPrivacySettingClick
         )
     }

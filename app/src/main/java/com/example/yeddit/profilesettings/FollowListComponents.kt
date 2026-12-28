@@ -1,5 +1,8 @@
 package com.example.yeddit.profilesettings
 
+import com.example.yeddit.ui.feed.components.ForumAvatar
+import com.example.yeddit.auth.sampleText
+import com.example.yeddit.auth.appText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -28,7 +31,8 @@ data class FollowUser(
     val name: String,
     val department: String,
     val username: String,
-    val isFollowing: Boolean = false
+    val isFollowing: Boolean = false,
+    val userId: String = ""
 )
 
 // Sample data for previews and manual testing only
@@ -53,6 +57,9 @@ internal fun FollowListScreen(
     buttonLabel: (FollowUser) -> String,
     onBackClick: () -> Unit,
     onButtonClick: (FollowUser) -> Unit,
+    onUserClick: (FollowUser) -> Unit = {},
+    ownerName: String = "",
+    ownerId: String? = null,
     modifier: Modifier = Modifier
 ) {
     var query by rememberSaveable { mutableStateOf("") }
@@ -75,7 +82,7 @@ internal fun FollowListScreen(
         // Header and search stay above the list, so typing never loses focus
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                FollowAvatar()
+                FollowAvatar(ownerName, ownerId)
                 Spacer(Modifier.width(12.dp))
                 Column {
                     Text(
@@ -125,7 +132,7 @@ internal fun FollowListScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = if (users.isEmpty()) emptyText else "No results",
+                            text = if (users.isEmpty()) emptyText else appText("No results", "Sonuç yok"),
                             style = MaterialTheme.typography.bodyMedium,
                             color = EditMutedText
                         )
@@ -136,7 +143,8 @@ internal fun FollowListScreen(
                 FollowUserRow(
                     user = user,
                     buttonText = buttonLabel(user),
-                    onButtonClick = { onButtonClick(user) }
+                    onButtonClick = { onButtonClick(user) },
+                    onUserClick = { onUserClick(user) }
                 )
             }
         }
@@ -160,7 +168,7 @@ private fun FollowTopBar(title: String, onBackClick: () -> Unit) {
                     contentColor = Color.White
                 )
             ) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = appText("Back", "Geri"))
             }
             Spacer(Modifier.width(12.dp))
             Text(
@@ -174,7 +182,11 @@ private fun FollowTopBar(title: String, onBackClick: () -> Unit) {
 }
 
 @Composable
-private fun FollowAvatar() {
+private fun FollowAvatar(name: String, userId: String?) {
+    if (name.isNotBlank()) {
+        ForumAvatar(name, Modifier.size(48.dp), userId)
+        return
+    }
     Box(
         modifier = Modifier
             .size(48.dp)
@@ -195,9 +207,11 @@ private fun FollowAvatar() {
 private fun FollowUserRow(
     user: FollowUser,
     buttonText: String,
-    onButtonClick: () -> Unit
+    onButtonClick: () -> Unit,
+    onUserClick: () -> Unit
 ) {
     Card(
+        onClick = onUserClick,
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         modifier = Modifier.fillMaxWidth()
@@ -208,16 +222,16 @@ private fun FollowUserRow(
                 .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            FollowAvatar()
+            FollowAvatar(user.name, user.userId)
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = user.name,
+                    text = sampleText(user.name),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = user.department,
+                    text = sampleText(user.department),
                     style = MaterialTheme.typography.labelMedium,
                     color = EditMutedText
                 )

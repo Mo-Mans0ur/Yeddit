@@ -1,4 +1,5 @@
 package com.example.yeddit.ui.feed
+import com.example.yeddit.data.matchesSearch
 import com.example.yeddit.data.model.*
 data class FeedUiState(
     val posts: List<Post> = emptyList(),
@@ -8,6 +9,6 @@ data class FeedUiState(
 ) {
     val visiblePosts: List<Post> get() = posts.filter { post ->
         (selectedCategory == Category.ALL || post.category == selectedCategory) &&
-            (search.isBlank() || listOf(post.title, post.content, post.author.displayName, post.category.displayName, post.tags.joinToString(" ")).any { it.contains(search.trim().removePrefix("#"), ignoreCase = true) })
+            matchesSearch(search, post.title, post.content, post.author.displayName, post.category.displayName, post.tags.joinToString(" "))
     }
 }

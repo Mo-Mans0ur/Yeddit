@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -261,7 +262,7 @@ private fun ProfileHeader(avatarUri: String?, coverUri: String?) {
                 .offset(y = avatarSize / 2)
                 .size(avatarSize)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.secondaryContainer)
+                .background(Color(0xFFE8D5D8))
                 .border(3.dp, ForumBg, CircleShape),
             contentAlignment = Alignment.Center
         ) {
@@ -270,7 +271,7 @@ private fun ProfileHeader(avatarUri: String?, coverUri: String?) {
                 imageVector = Icons.Default.Person,
                 contentDescription = com.example.yeddit.auth.appText("Profile picture", "Profil fotoğrafı"),
                 modifier = Modifier.size(48.dp),
-                tint = MaterialTheme.colorScheme.onSecondaryContainer
+                tint = AppAccent
             )
         }
     }

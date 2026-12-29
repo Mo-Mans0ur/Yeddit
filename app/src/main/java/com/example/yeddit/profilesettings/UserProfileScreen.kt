@@ -197,19 +197,19 @@ private fun Header(profile: UserProfile) {
 @Composable
 private fun Stats(isClub: Boolean, followers: Int, following: Int, onFollowers: () -> Unit, onFollowing: () -> Unit, modifier: Modifier) {
     val shape = RoundedCornerShape(8.dp)
-    Row(modifier.height(IntrinsicSize.Min).clip(shape).background(Color.White).border(1.dp, AppAccent, shape)) {
-        StatItem(followers, if (isClub) appText("Members", "Üye") else appText("Followers", "Takipçi"), onFollowers)
+    Row(modifier.width(IntrinsicSize.Max).height(IntrinsicSize.Min).clip(shape).background(Color.White).border(1.dp, AppAccent, shape)) {
+        StatItem(followers, if (isClub) appText("Members", "Üye") else appText("Followers", "Takipçi"), onFollowers, Modifier.weight(1f))
         if (!isClub) {
             Box(Modifier.fillMaxHeight().width(1.dp).background(AppAccent))
-            StatItem(following, appText("Following", "Takip edilen"), onFollowing)
+            StatItem(following, appText("Following", "Takip edilen"), onFollowing, Modifier.weight(1f))
         }
     }
 }
 
 @Composable
-private fun StatItem(count: Int, label: String, onClick: () -> Unit) {
+private fun StatItem(count: Int, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Column(
-        Modifier.clickable(onClick = onClick).padding(horizontal = 24.dp, vertical = 6.dp),
+        modifier.clickable(onClick = onClick).padding(horizontal = 24.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(count.toString(), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = AppAccent, textAlign = TextAlign.Center)

@@ -58,6 +58,7 @@ fun UserProfileScreen(
     replyCountOf: (String) -> Int,
     onLike: (String) -> Unit,
     onSave: (String) -> Unit,
+    onReport: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var selectedTab by rememberSaveable(profile.id) { mutableIntStateOf(0) }
@@ -151,6 +152,7 @@ fun UserProfileScreen(
                         onLikeClick = { onLike(post.id) },
                         onCommentsClick = { onOpenPost(post.id) },
                         onSaveClick = { onSave(post.id) },
+                        onReport = { onReport(post.id) },
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                     )
                 }

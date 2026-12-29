@@ -167,7 +167,9 @@ fun SavedScreen(
                         onLikeClick = { feedViewModel.toggleLike(post.id) },
                         onCommentsClick = { onOpenPost(post.id) },
                         onAuthorClick = { onOpenProfile(post.author.id) },
-                        onSaveClick = { feedViewModel.toggleSave(post.id) }
+                        onSaveClick = { feedViewModel.toggleSave(post.id) },
+                        onDelete = if (feedViewModel.isMine(post.author)) ({ feedViewModel.deletePost(post.id) }) else null,
+                        onReport = if (feedViewModel.isMine(post.author)) null else ({ feedViewModel.reportPost(post.id) })
                     )
                 }
             }

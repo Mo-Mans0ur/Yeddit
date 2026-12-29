@@ -111,6 +111,7 @@ class InMemoryPostRepository(
 
     private val likedBy = mutableMapOf<String, MutableSet<String>>()  // postId -> user ids
     private val savedBy = mutableMapOf<String, MutableSet<String>>()
+    private val reportedBy = mutableMapOf<String, MutableSet<String>>()
 
     override fun getPosts(): List<Post> {
         val me = currentUserId()
@@ -119,7 +120,8 @@ class InMemoryPostRepository(
             post.copy(
                 likeCount = post.likeCount + likes.size,
                 likedByMe = me in likes,
-                savedByMe = me in savedBy[post.id].orEmpty()
+                savedByMe = me in savedBy[post.id].orEmpty(),
+                reportedByMe = me in reportedBy[post.id].orEmpty()
             )
         }
     }
@@ -127,6 +129,11 @@ class InMemoryPostRepository(
     override fun addPost(post: Post) { posts.add(0, post.copy(likedByMe = false, savedByMe = false)) }
     // Only the author can delete a post
     override fun deletePost(postId: String) { posts.removeAll { it.id == postId && it.author.id == currentUserId() } }
+    // One report per user, and never for the user's own post
+    override fun reportPost(postId: String) {
+        val me = currentUserId()
+        if (posts.any { it.id == postId && it.author.id != me }) reportedBy.getOrPut(postId) { mutableSetOf() }.add(me)
+    }
     override fun toggleSave(postId: String) { savedBy.toggle(postId, currentUserId()) }
     override fun toggleLike(postId: String) { likedBy.toggle(postId, currentUserId()) }
 }

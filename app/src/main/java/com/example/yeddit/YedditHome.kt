@@ -178,7 +178,8 @@ fun YedditHome(onLogout: () -> Unit) {
                     onLikeComment = { feedViewModel.toggleCommentLike(it) },
                     replyCountOf = { id -> state.commentsByPostId.values.flatten().count { it.parentId == id } },
                     onLike = { feedViewModel.toggleLike(it) },
-                    onSave = { feedViewModel.toggleSave(it) }
+                    onSave = { feedViewModel.toggleSave(it) },
+                    onReport = { feedViewModel.reportPost(it) }
                 )
             }
         }

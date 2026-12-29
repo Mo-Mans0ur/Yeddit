@@ -2,6 +2,7 @@ package com.example.yeddit.ui.feed.components
 import com.example.yeddit.data.model.text
 import com.example.yeddit.auth.sampleText
 import com.example.yeddit.auth.appText
+import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -9,6 +10,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.yeddit.R
@@ -18,7 +20,25 @@ import com.example.yeddit.data.model.Post
 fun PostCard(post: Post, onLikeClick: () -> Unit, onCommentsClick: () -> Unit,
     modifier: Modifier = Modifier, onPostClick: () -> Unit = onCommentsClick,
     expanded: Boolean = false, onTagClick: (String) -> Unit = {}, showTags: Boolean = true,
-    onSaveClick: () -> Unit = {}, onAuthorClick: (() -> Unit)? = null, onDelete: (() -> Unit)? = null) {
+    onSaveClick: () -> Unit = {}, onAuthorClick: (() -> Unit)? = null, onDelete: (() -> Unit)? = null,
+    onReport: (() -> Unit)? = null) {
+    val context = LocalContext.current
+    val reportThanks = appText("Thanks, your report was received.", "Teşekkürler, şikayetin alındı.")
+    var confirmReport by remember { mutableStateOf(false) }
+    if (confirmReport && onReport != null) AlertDialog(
+        onDismissRequest = { confirmReport = false },
+        containerColor = ForumWhite,
+        title = { Text(appText("Report post?", "Gönderi şikayet edilsin mi?")) },
+        text = { Text(appText("Report this post if you think it breaks the community rules.", "Topluluk kurallarına uymadığını düşünüyorsan bu gönderiyi şikayet edebilirsin.")) },
+        confirmButton = {
+            TextButton(onClick = {
+                confirmReport = false
+                onReport()
+                Toast.makeText(context, reportThanks, Toast.LENGTH_SHORT).show()
+            }) { Text(appText("Report", "Şikayet et")) }
+        },
+        dismissButton = { TextButton(onClick = { confirmReport = false }) { Text(appText("Cancel", "Vazgeç")) } }
+    )
     var confirmDelete by remember { mutableStateOf(false) }
     if (confirmDelete && onDelete != null) AlertDialog(
         onDismissRequest = { confirmDelete = false },
@@ -40,11 +60,22 @@ fun PostCard(post: Post, onLikeClick: () -> Unit, onCommentsClick: () -> Unit,
                     Text(sampleText(post.author.displayName), color = ForumInk, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
                     Text(listOf(sampleText(post.authorSubtitle).ifBlank { post.category.text() }, sampleText(post.createdAt)).joinToString(" · "), color = ForumMuted, style = MaterialTheme.typography.bodySmall)
                 }
-                if (!expanded || onDelete != null) {
+                if (onDelete != null || onReport != null) {
                     Box {
                         IconButton(onClick = { menu = true }, modifier = Modifier.size(40.dp)) { ForumIcon(R.drawable.yeddit_ic_more, appText("Post options", "Gönderi seçenekleri")) }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = ForumWhite) {
-                            if (!expanded) DropdownMenuItem(text = { Text(appText("Open post", "Gönderiyi aç")) }, onClick = { menu = false; onPostClick() })
+                            // Other people's posts can be reported once
+                            if (onReport != null) DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        if (post.reportedByMe) appText("Reported", "Şikayet edildi") else appText("Report", "Şikayet et"),
+                                        color = if (post.reportedByMe) ForumMuted else ForumWine,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                },
+                                enabled = !post.reportedByMe,
+                                onClick = { menu = false; confirmReport = true }
+                            )
                             // Only for the user's own posts
                             if (onDelete != null) DropdownMenuItem(text = { Text(appText("Delete", "Sil"), color = MaterialTheme.colorScheme.error) }, onClick = { menu = false; confirmDelete = true })
                         }

@@ -87,4 +87,16 @@ class SocialTest {
         repository.deletePost("mine")
         assertFalse(repository.getPosts().any { it.id == "mine" })
     }
+
+    @Test
+    fun report_isPerUser_andNotForOwnPosts() {
+        var user = "a"
+        val repository = InMemoryPostRepository { user }
+        repository.addPost(Post("p", User("a", "A"), "", "hello", Category.GENERAL, "now"))
+        repository.reportPost("p")
+        assertFalse(repository.getPosts().first { it.id == "p" }.reportedByMe)
+        user = "b"
+        repository.reportPost("p")
+        assertTrue(repository.getPosts().first { it.id == "p" }.reportedByMe)
+    }
 }

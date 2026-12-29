@@ -9,4 +9,5 @@ interface PostRepository {
     fun addPost(post: Post)
     fun deletePost(postId: String)
     fun toggleSave(postId: String)
+    fun reportPost(postId: String)
 }

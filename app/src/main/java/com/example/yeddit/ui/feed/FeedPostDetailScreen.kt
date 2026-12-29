@@ -23,7 +23,7 @@ import com.example.yeddit.ui.feed.components.*
 fun FeedPostDetailScreen(post: Post, comments: List<Comment>, onBack: () -> Unit, onLike: () -> Unit,
     onSend: (String) -> Unit, onTag: (String) -> Unit, onReply: (() -> Unit)? = null,
     onSave: () -> Unit = {}, onSaveComment: ((String) -> Unit)? = null,
-    onOpenProfile: (String) -> Unit = {}, onDelete: (() -> Unit)? = null,
+    onOpenProfile: (String) -> Unit = {}, onDelete: (() -> Unit)? = null, onReport: (() -> Unit)? = null,
     onLikeComment: (String) -> Unit = {}, onReplyComment: ((String) -> Unit)? = null,
     canDelete: (Comment) -> Boolean = { false }, onDeleteComment: (String) -> Unit = {},
     highlightCommentId: String? = null, startAtComments: Boolean = false, backLabel: String? = null) {
@@ -55,7 +55,7 @@ fun FeedPostDetailScreen(post: Post, comments: List<Comment>, onBack: () -> Unit
     }) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp), state = listState, verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 12.dp)) {
             item { PostCard(post, onLike, { scope.launch { listState.animateScrollToItem(1) } }, onPostClick = {}, expanded = true, onTagClick = onTag, onSaveClick = onSave,
-                onAuthorClick = { onOpenProfile(post.author.id) }, onDelete = onDelete) }
+                onAuthorClick = { onOpenProfile(post.author.id) }, onDelete = onDelete, onReport = onReport) }
             item { Text(com.example.yeddit.auth.appText("Comments (${comments.size})", "Yorumlar (${comments.size})"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(4.dp)) }
             if (comments.isEmpty()) item { Text(com.example.yeddit.auth.appText("No comments yet.", "Henüz yorum yok."), color = ForumMuted) }
             items(ordered, key = { it.id }) { c ->

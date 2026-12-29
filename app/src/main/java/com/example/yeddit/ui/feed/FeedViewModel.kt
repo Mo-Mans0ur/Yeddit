@@ -21,6 +21,7 @@ class FeedViewModel : ViewModel() {
     fun getLikers(postId: String): Set<String> = postRepository.getLikers(postId)
     fun toggleCommentLike(commentId: String) { commentRepository.toggleLike(commentId); refreshData() }
     fun deleteComment(commentId: String) { commentRepository.deleteComment(commentId); refreshData() }
+    fun reportPost(postId: String) { postRepository.reportPost(postId); refreshData() }
     fun deletePost(postId: String) { postRepository.deletePost(postId); refreshData() }
     fun isMine(author: User) = author.id == currentUser.id
     fun addComment(postId: String, content: String, imageUri: String? = null, parentId: String? = null) {

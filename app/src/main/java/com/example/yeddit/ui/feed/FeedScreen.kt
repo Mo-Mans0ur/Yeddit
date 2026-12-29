@@ -82,6 +82,7 @@ fun FeedScreen(viewModel: FeedViewModel = viewModel(), showBottomBar: Boolean = 
                 },
                 onSave = { viewModel.toggleSave(selectedPost.id) },
                 onOpenProfile = onOpenProfile,
+                onReport = if (viewModel.isMine(selectedPost.author)) null else ({ viewModel.reportPost(selectedPost.id) }),
                 onDelete = if (viewModel.isMine(selectedPost.author)) ({ closeDetail(); viewModel.deletePost(selectedPost.id) }) else null,
                 onLikeComment = { viewModel.toggleCommentLike(it) },
                 onReplyComment = { replyCommentId = it; replyId = selectedPost.id },
@@ -141,6 +142,7 @@ fun FeedScreen(viewModel: FeedViewModel = viewModel(), showBottomBar: Boolean = 
                                 PostCard(post, { viewModel.toggleLike(post.id) }, { showComments = true; detailId = post.id },
                                     onPostClick = { showComments = false; detailId = post.id }, onSaveClick = { viewModel.toggleSave(post.id) },
                                     onAuthorClick = { onOpenProfile(post.author.id) },
+                                    onReport = if (viewModel.isMine(post.author)) null else ({ viewModel.reportPost(post.id) }),
                                     onDelete = if (viewModel.isMine(post.author)) ({ viewModel.deletePost(post.id) }) else null)
                             }
                         }

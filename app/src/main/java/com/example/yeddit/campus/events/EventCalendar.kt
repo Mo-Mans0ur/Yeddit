@@ -24,7 +24,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -42,7 +41,7 @@ private val WeekdayLabels = listOf("Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "P
 private val WeekdayLabelsEn = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
 // Monthly calendar shown above the event list.
-// Days with events get a dot; the selected day is a filled maroon circle.
+// Days with events are pink with a dot; the day shown below the calendar has a maroon ring.
 @Composable
 fun EventCalendar(
     month: YearMonth,
@@ -97,7 +96,6 @@ fun EventCalendar(
                                 hasEvent = day in eventDays,
                                 isSelected = day == selectedDate,
                                 isToday = day == today,
-                                isPast = day.isBefore(today),
                                 onClick = { onSelectDate(day) }
                             )
                         }
@@ -114,13 +112,11 @@ private fun DayCell(
     hasEvent: Boolean,
     isSelected: Boolean,
     isToday: Boolean,
-    isPast: Boolean,
     onClick: () -> Unit
 ) {
     val textColor = when {
-        isSelected -> Color.White
-        isPast -> CampusColors.TextMuted.copy(alpha = 0.6f)
-        else -> CampusColors.TextPrimary
+        hasEvent || isToday -> CampusColors.Maroon
+        else -> CampusColors.CalendarDay
     }
     Column(
         Modifier
@@ -128,12 +124,11 @@ private fun DayCell(
             .clip(CircleShape)
             .then(
                 when {
-                    isSelected -> Modifier.background(CampusColors.Maroon)
                     hasEvent -> Modifier.background(CampusColors.ChipBackground)
                     else -> Modifier
                 }
             )
-            .then(if (isToday && !isSelected) Modifier.border(1.5.dp, CampusColors.Maroon, CircleShape) else Modifier)
+            .then(if (isSelected) Modifier.border(1.5.dp, CampusColors.Maroon, CircleShape) else Modifier)
             .clickable(onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
@@ -145,7 +140,7 @@ private fun DayCell(
                     .padding(top = 2.dp)
                     .size(5.dp)
                     .clip(CircleShape)
-                    .background(if (isSelected) Color.White else CampusColors.Maroon)
+                    .background(CampusColors.Maroon)
             )
         } else {
             Spacer(Modifier.height(7.dp))

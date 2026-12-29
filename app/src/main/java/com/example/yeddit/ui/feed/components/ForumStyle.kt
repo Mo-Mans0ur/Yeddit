@@ -19,6 +19,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.yeddit.BackButtonArrow
+import com.example.yeddit.BackButtonRed
 import com.example.yeddit.R
 import com.example.yeddit.data.model.Post
 
@@ -26,9 +28,9 @@ import com.example.yeddit.data.model.Post
 internal val ForumBg = Color(0xFFF7F3F2)
 internal val ForumWine = Color(0xFF721E2B)
 internal val ForumRose = Color(0xFFC69B9B)
-internal val ForumInk = Color(0xFF141414)
-internal val ForumMuted = Color(0xFF625F5C)
-internal val ForumLine = Color(0xFFDFD9D5)
+internal val ForumInk = Color(0xFF161513)
+internal val ForumMuted = Color(0xFF665D58)
+internal val ForumLine = Color(0xFFE0D2C8)
 internal val ForumWhite = Color.White
 
 @Composable
@@ -84,8 +86,8 @@ internal fun ForumPhoto(post: Post, modifier: Modifier = Modifier) {
 @Composable
 internal fun ForumBackButton(onClick: () -> Unit) {
     IconButton(onClick = onClick) {
-        Box(Modifier.size(30.dp).clip(CircleShape).background(ForumWine), contentAlignment = Alignment.Center) {
-            ForumIcon(R.drawable.yeddit_ic_back, appText("Go back", "Geri dön"), tint = Color.White)
+        Box(Modifier.size(30.dp).clip(CircleShape).background(BackButtonRed), contentAlignment = Alignment.Center) {
+            ForumIcon(R.drawable.yeddit_ic_back, appText("Go back", "Geri dön"), tint = BackButtonArrow)
         }
     }
 }

@@ -112,7 +112,7 @@ fun UserProfileScreen(
                             appText("Follows you", "Seni takip ediyor"),
                             style = MaterialTheme.typography.labelSmall,
                             color = AppAccent,
-                            modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(Color(0xFFF9E4E9)).padding(horizontal = 6.dp, vertical = 2.dp)
+                            modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(Color(0xFFF8E3E8)).padding(horizontal = 6.dp, vertical = 2.dp)
                         )
                     }
                 }

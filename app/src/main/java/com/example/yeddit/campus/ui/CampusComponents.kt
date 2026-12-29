@@ -39,6 +39,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.example.yeddit.BackButtonArrow
+import com.example.yeddit.BackButtonRed
 import com.example.yeddit.R
 import com.example.yeddit.campus.data.TR
 import java.time.LocalDate
@@ -71,14 +73,14 @@ fun YedditHeader(
                         .padding(end = 12.dp)
                         .size(32.dp)
                         .clip(CircleShape)
-                        .background(CampusColors.Maroon)
+                        .background(BackButtonRed)
                         .clickable(onClick = onBack),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         painterResource(R.drawable.campus_ic_chevron_left),
                         contentDescription = appText("Back", "Geri"),
-                        tint = Color.White,
+                        tint = BackButtonArrow,
                         modifier = Modifier.size(20.dp)
                     )
                 }

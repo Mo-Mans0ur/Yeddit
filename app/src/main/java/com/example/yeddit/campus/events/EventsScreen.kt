@@ -107,11 +107,21 @@ fun EventsContent(
                 ),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
+                item(key = "page-title") {
+                    Column {
+                        Text(appText("Event calendar", "Etkinlik takvimi"), style = CampusText.PageTitle)
+                        Text(
+                            appText("What's happening on campus this week?", "Kampüste bu hafta neler var?"),
+                            style = CampusText.Meta,
+                            modifier = Modifier.padding(top = 4.dp)
+                        )
+                    }
+                }
                 item(key = "calendar") {
                     EventCalendar(
                         month = state.visibleMonth,
                         eventDays = state.eventDays,
-                        selectedDate = state.selectedDate,
+                        selectedDate = state.day,
                         onSelectDate = onSelectDate,
                         onMonthChange = onMonthChange
                     )

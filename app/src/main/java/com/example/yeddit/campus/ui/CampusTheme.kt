@@ -19,13 +19,14 @@ object CampusColors {
     val Maroon = Color(0xFF721E2B)          // Katıl button, + button, badge, accents
     val Background = Color(0xFFF7F3F2)      // screen + header background
     val Surface = Color(0xFFFFFFFF)         // cards
-    val ChipBackground = Color(0xFFF9E4E9)  // "Öğrenci etkinliği" chip
+    val ChipBackground = Color(0xFFF8E3E8)  // "Öğrenci etkinliği" chip
     val NumberBadge = Color(0xFFF5EFEF)     // "01" on the event of the day
     val NoticeBackground = Color(0xFFF4E5E8) // event box and icon circle in notifications
-    val TextPrimary = Color(0xFF241F20)     // titles
-    val TextSecondary = Color(0xFF696866)   // time / location rows
-    val TextBody = Color(0xFF6E6D6B)        // description
-    val TextMuted = Color(0xFF756B6D)       // "Ücretsiz"
+    val TextPrimary = Color(0xFF2F282A)     // titles
+    val TextSecondary = Color(0xFF76676A)   // time / location rows
+    val TextBody = Color(0xFF76676A)        // description
+    val CalendarDay = Color(0xFF6B6265)     // days and weekday names
+    val TextMuted = Color(0xFF76676A)       // "Ücretsiz"
     val IconGrey = Color(0xFF595554)        // pin / camera icons
     val HeaderDivider = Color(0xFFFFFCFB)
     val HeaderSeparator = Color(0x80FFFFFF)
@@ -120,7 +121,7 @@ object CampusText {
     )
     val Attendees = TextStyle(
         fontFamily = Manrope, fontWeight = FontWeight.SemiBold,
-        fontSize = 13.sp, lineHeight = 16.sp, color = Color(0xFF1F1F1F)
+        fontSize = 13.sp, lineHeight = 16.sp, color = CampusColors.TextPrimary
     )
     val Price = TextStyle(
         fontFamily = Manrope, fontWeight = FontWeight.Normal,
@@ -179,7 +180,7 @@ object CampusText {
     )
     val CalendarWeekday = TextStyle(
         fontFamily = Manrope, fontWeight = FontWeight.SemiBold,
-        fontSize = 12.sp, lineHeight = 16.sp, color = CampusColors.TextMuted
+        fontSize = 12.sp, lineHeight = 16.sp, color = CampusColors.CalendarDay
     )
     val CalendarDay = TextStyle(
         fontFamily = Manrope, fontWeight = FontWeight.SemiBold,

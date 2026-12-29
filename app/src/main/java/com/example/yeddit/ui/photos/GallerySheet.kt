@@ -120,7 +120,7 @@ fun GallerySheet(kind: GalleryKind, onDismiss: () -> Unit, onPicked: (String) ->
                 val ratio = if (kind == GalleryKind.COVER) 1.6f else 1f
                 item {
                     Column(
-                        Modifier.aspectRatio(ratio).clip(RoundedCornerShape(12.dp)).background(Color(0xFFF9E4E9))
+                        Modifier.aspectRatio(ratio).clip(RoundedCornerShape(12.dp)).background(Color(0xFFF8E3E8))
                             .clickable {
                                 phonePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                             }

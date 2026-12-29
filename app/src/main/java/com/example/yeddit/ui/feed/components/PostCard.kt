@@ -60,7 +60,7 @@ fun PostCard(post: Post, onLikeClick: () -> Unit, onCommentsClick: () -> Unit,
                     items(post.tags.size) { index -> AssistChip(onClick = { onTagClick(post.tags[index]) }, label = { Text("#${post.tags[index]}", color = ForumWine) }) }
                 }
             }
-            HorizontalDivider(color = ForumBg)
+            HorizontalDivider(color = ForumLine)
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 LikeButton(post.likeCount, post.likedByMe, onLikeClick)
                 Spacer(Modifier.weight(1f))

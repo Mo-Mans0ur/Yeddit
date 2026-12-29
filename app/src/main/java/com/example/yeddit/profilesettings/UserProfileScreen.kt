@@ -1,6 +1,5 @@
 package com.example.yeddit.profilesettings
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -93,10 +92,10 @@ fun UserProfileScreen(
                 Surface(
                     onClick = onToggleFollow,
                     shape = RoundedCornerShape(50),
-                    color = if (isFollowing) Color.White else AppAccent,
-                    border = if (isFollowing) BorderStroke(1.dp, AppAccent) else null
+                    color = AppAccent,
+                    border = null
                 ) {
-                    Text(label, color = if (isFollowing) AppAccent else Color.White,
+                    Text(label, color = Color.White,
                         style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
                 }
@@ -113,13 +112,13 @@ fun UserProfileScreen(
                             appText("Follows you", "Seni takip ediyor"),
                             style = MaterialTheme.typography.labelSmall,
                             color = AppAccent,
-                            modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(Color(0xFFF9E4E9)).padding(horizontal = 6.dp, vertical = 2.dp)
+                            modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(Color(0xFFF8E3E8)).padding(horizontal = 6.dp, vertical = 2.dp)
                         )
                     }
                 }
                 if (profile.department.isNotBlank()) {
                     Spacer(Modifier.height(8.dp))
-                    Text(sampleText(profile.department), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    DepartmentLine(sampleText(profile.department), showIcon = !profile.isClub)
                 }
                 if (profile.bio.isNotBlank()) {
                     Spacer(Modifier.height(12.dp))
@@ -196,11 +195,11 @@ private fun Header(profile: UserProfile) {
 @Composable
 private fun Stats(isClub: Boolean, followers: Int, following: Int, onFollowers: () -> Unit, onFollowing: () -> Unit, modifier: Modifier) {
     val shape = RoundedCornerShape(8.dp)
-    Row(modifier.height(IntrinsicSize.Min).clip(shape).border(1.dp, AppAccent, shape)) {
+    Row(modifier.height(IntrinsicSize.Min).clip(shape).background(Color.White).border(1.dp, AppAccent, shape)) {
         StatItem(followers, if (isClub) appText("Members", "Üye") else appText("Followers", "Takipçi"), onFollowers)
         if (!isClub) {
             Box(Modifier.fillMaxHeight().width(1.dp).background(AppAccent))
-            StatItem(following, appText("Following", "Takip"), onFollowing)
+            StatItem(following, appText("Following", "Takip edilen"), onFollowing)
         }
     }
 }

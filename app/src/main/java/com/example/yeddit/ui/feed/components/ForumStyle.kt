@@ -19,15 +19,18 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.yeddit.BackButtonArrow
+import com.example.yeddit.BackButtonRed
 import com.example.yeddit.R
 import com.example.yeddit.data.model.Post
 
-// Figma background (#E6DCDB), same as the campus screens
-internal val ForumBg = Color(0xFFE6DCDB)
-internal val ForumWine = Color(0xFF711D2B)
+// Figma background (#F7F3F2), same as the campus screens
+internal val ForumBg = Color(0xFFF7F3F2)
+internal val ForumWine = Color(0xFF721E2B)
 internal val ForumRose = Color(0xFFC69B9B)
-internal val ForumInk = Color(0xFF292526)
-internal val ForumMuted = Color(0xFF817878)
+internal val ForumInk = Color(0xFF161513)
+internal val ForumMuted = Color(0xFF665D58)
+internal val ForumLine = Color(0xFFE0D2C8)
 internal val ForumWhite = Color.White
 
 @Composable
@@ -83,7 +86,9 @@ internal fun ForumPhoto(post: Post, modifier: Modifier = Modifier) {
 @Composable
 internal fun ForumBackButton(onClick: () -> Unit) {
     IconButton(onClick = onClick) {
-        Image(painterResource(R.drawable.yeddit_new_back), appText("Go back", "Geri dön"), Modifier.size(30.dp))
+        Box(Modifier.size(30.dp).clip(CircleShape).background(BackButtonRed), contentAlignment = Alignment.Center) {
+            ForumIcon(R.drawable.yeddit_ic_back, appText("Go back", "Geri dön"), tint = BackButtonArrow)
+        }
     }
 }
 @Composable

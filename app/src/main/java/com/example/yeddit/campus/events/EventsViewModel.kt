@@ -64,10 +64,6 @@ class EventsViewModel(
         }
     }
 
-    fun clearDate() {
-        _uiState.update { it.copy(selectedDate = null) }
-    }
-
     fun showMonth(month: YearMonth) {
         _uiState.update { it.copy(visibleMonth = month) }
     }

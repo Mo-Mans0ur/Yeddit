@@ -121,7 +121,7 @@ private fun NotificationCard(n: AppNotification, unread: Boolean, onClick: () ->
             .clickable(onClick = onClick).padding(14.dp)
     ) {
         if (n.kind == NotificationKind.EVENT_REMINDER) {
-            Box(Modifier.size(40.dp).clip(CircleShape).background(CampusColors.ChipBackground), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(40.dp).clip(CircleShape).background(CampusColors.NoticeBackground), contentAlignment = Alignment.Center) {
                 Icon(painterResource(R.drawable.campus_ic_bookmark), null, tint = CampusColors.Maroon, modifier = Modifier.size(20.dp))
             }
         } else ForumAvatar(n.actorName, userId = n.actorId.ifEmpty { null })
@@ -169,7 +169,7 @@ private fun EventMiniCard(event: CampusEvent) {
     val date = event.date.format(DateTimeFormatter.ofPattern("d MMMM", appLocale()))
     Row(
         Modifier.padding(top = 10.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp))
-            .background(CampusColors.ChipBackground).padding(8.dp),
+            .background(CampusColors.NoticeBackground).padding(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.size(56.dp).clip(RoundedCornerShape(8.dp))) {

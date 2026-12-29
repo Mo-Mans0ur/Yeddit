@@ -2,8 +2,6 @@ package com.example.yeddit
 
 import com.example.yeddit.auth.appText
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -11,7 +9,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -36,12 +34,12 @@ fun LogoBar(
                         .padding(start = 16.dp)
                         .size(36.dp),
                     colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = AppAccent,
-                        contentColor = Color.White
+                        containerColor = BackButtonRed,
+                        contentColor = BackButtonArrow
                     )
                 ) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        painter = painterResource(R.drawable.campus_ic_chevron_left),
                         contentDescription = appText("Back", "Geri")
                     )
                 }

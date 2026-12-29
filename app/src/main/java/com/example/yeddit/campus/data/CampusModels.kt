@@ -37,7 +37,7 @@ data class CampusEvent(
     val isSaved: Boolean = false,
     // Cover photo (drawable res id). Events without a photo use the gradient.
     @DrawableRes val coverImage: Int? = null,
-    val coverColors: Pair<Long, Long> = 0xFF6B1F2B to 0xFFB5838D
+    val coverColors: Pair<Long, Long> = 0xFF721E2B to 0xFFB5838D
 ) {
     val isFree: Boolean get() = priceTl == null || priceTl == 0
     val isFull: Boolean get() = capacity != null && attendeeCount >= capacity && !isJoined

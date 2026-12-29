@@ -216,7 +216,7 @@ fun YedditHome(onLogout: () -> Unit) {
                 Box(Modifier.fillMaxSize().background(CampusColors.Background)) {
                     Column(Modifier.fillMaxSize().statusBarsPadding()) {
                         YedditHeader(
-                            title = appText("Events", "Etkinlikler"),
+                            title = "", // no title in Figma
                             onSettingsClick = { screen = HomeScreen.PROFILE },
                             onBookmarkClick = { screen = HomeScreen.SAVED },
                             onNotificationsClick = { screen = HomeScreen.NOTIFICATIONS }
@@ -229,6 +229,7 @@ fun YedditHome(onLogout: () -> Unit) {
                     }
                     ForumBottomBar(
                         selected = "events",
+                        userId = me,
                         onSelect = { route ->
                             when (route) {
                                 "events" -> Unit
@@ -342,6 +343,7 @@ fun YedditHome(onLogout: () -> Unit) {
                 bottomBar = {
                     ForumBottomBar(
                         selected = "profile",
+                        userId = me,
                         onSelect = { route ->
                             when (route) {
                                 "profile" -> Unit

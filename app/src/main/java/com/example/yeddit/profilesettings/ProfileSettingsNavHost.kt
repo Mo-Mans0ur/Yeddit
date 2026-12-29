@@ -42,6 +42,8 @@ fun ProfileSettingsNavHost(
     onToggleFollow: (FollowUser) -> Unit = {},
     onUnfollow: (FollowUser) -> Unit = {},
     onOpenProfile: (String) -> Unit = {},
+    startInSettings: Boolean = false,
+    onExit: () -> Unit = {},
 ) {
     val navController = rememberNavController()
     val state by viewModel.uiState.collectAsState()
@@ -63,7 +65,13 @@ fun ProfileSettingsNavHost(
         }
     }
 
-    val back: () -> Unit = { navController.popBackStack() }
+    val back: () -> Unit = {
+        if (startInSettings && navController.currentDestination?.route == Routes.SETTINGS) {
+            onExit()
+        } else {
+            navController.popBackStack()
+        }
+    }
     // Clears an old error message before opening a screen
     val open: (String) -> Unit = { route ->
         viewModel.clearError()
@@ -72,7 +80,7 @@ fun ProfileSettingsNavHost(
 
     NavHost(
         navController = navController,
-        startDestination = Routes.PROFILE,
+        startDestination = if (startInSettings) Routes.SETTINGS else Routes.PROFILE,
         modifier = modifier
     ) {
         composable(Routes.PROFILE) {
@@ -128,8 +136,7 @@ fun ProfileSettingsNavHost(
             MyAccountScreen(
                 onBackClick = back,
                 onChangePasswordClick = { open(Routes.CHANGE_PASSWORD) },
-                onPrivacySettingClick = { open(Routes.PRIVACY) }
-            )
+                onPrivacySettingClick = { open(Routes.PRIVACY) })
         }
 
         composable(Routes.CHANGE_PASSWORD) {
@@ -156,8 +163,7 @@ fun ProfileSettingsNavHost(
                 onChangeNameClick = { open(Routes.CHANGE_NAME) },
                 onDepartmentClick = { open(Routes.DEPARTMENT) },
                 onBiographyClick = { open(Routes.BIOGRAPHY) },
-                onBackgroundClick = { open(Routes.BACKGROUND) }
-            )
+                onBackgroundClick = { open(Routes.BACKGROUND) })
         }
 
         composable(Routes.CHANGE_NAME) {
@@ -192,13 +198,12 @@ fun ProfileSettingsNavHost(
             ChangeBackgroundScreen(
                 onBackClick = back,
                 currentUri = ProfilePhotos.cover(photoOwner),
-                onSaveClick = { ProfilePhotos.setCover(photoOwner, it); back() }
-            )
+                onSaveClick = { ProfilePhotos.setCover(photoOwner, it); back() })
         }
     }
 }
 
-// The account as other users see it. Department and biography come from Edit Profile.
+
 fun ProfileData.toUserProfile() = UserProfile(
     id = "session-$userId",
     name = fullName,

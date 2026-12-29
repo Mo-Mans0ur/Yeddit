@@ -56,7 +56,7 @@ import com.example.yeddit.ui.feed.components.ForumTheme
 import com.example.yeddit.ui.feed.components.PostCard
 import com.example.yeddit.ui.comments.CommentItem
 
-private enum class HomeScreen { FEED, EVENTS, PROFILE, SAVED, NOTIFICATIONS }
+private enum class HomeScreen { FEED, EVENTS, PROFILE, SAVED, NOTIFICATIONS, SETTINGS }
 
 // App shell shown after login. Connects the team's modules:
 //  - Ana sayfa, arama, gönderi paylaş, yanıt ver -> community feed (Fatih)
@@ -65,6 +65,12 @@ private enum class HomeScreen { FEED, EVENTS, PROFILE, SAVED, NOTIFICATIONS }
 @Composable
 fun YedditHome(onLogout: () -> Unit) {
     var screen by rememberSaveable { mutableStateOf(HomeScreen.FEED) }
+    var settingsReturnScreen by rememberSaveable { mutableStateOf(HomeScreen.FEED) }
+
+    fun openSettings() {
+        settingsReturnScreen = screen
+        screen = HomeScreen.SETTINGS
+    }
     // Which page of the feed to open ("feed", "search", "create") when coming
     // back from another module through the bottom bar
     var feedPage by rememberSaveable { mutableStateOf("feed") }
@@ -187,176 +193,183 @@ fun YedditHome(onLogout: () -> Unit) {
     }
 
     stateHolder.SaveableStateProvider("screen-$screen-$feedVisit") {
-    when (screen) {
-        HomeScreen.FEED -> FeedScreen(
-            viewModel = feedViewModel,
-            startPage = feedPage,
-            onEvents = { screen = HomeScreen.EVENTS },
-            onProfile = { screen = HomeScreen.PROFILE },
-            onSettings = { screen = HomeScreen.PROFILE },
-            onBookmarks = { screen = HomeScreen.SAVED },
-            onNotifications = { screen = HomeScreen.NOTIFICATIONS },
-            hasUnread = hasUnread,
-            events = eventsState.events,
-            onOpenEvent = { openEventId = it; screen = HomeScreen.EVENTS },
-            onOpenProfile = { openProfile(it) }
-        )
+        when (screen) {
+            HomeScreen.FEED -> FeedScreen(
+                viewModel = feedViewModel,
+                startPage = feedPage,
+                onEvents = { screen = HomeScreen.EVENTS },
+                onProfile = { screen = HomeScreen.PROFILE },
+                onSettings = { openSettings() },
+                onBookmarks = { screen = HomeScreen.SAVED },
+                onNotifications = { screen = HomeScreen.NOTIFICATIONS },
+                hasUnread = hasUnread,
+                events = eventsState.events,
+                onOpenEvent = { openEventId = it; screen = HomeScreen.EVENTS },
+                onOpenProfile = { openProfile(it) }
+            )
 
-        HomeScreen.EVENTS -> CampusTheme {
-            BackHandler(enabled = openEventId == null) { openFeed("feed") }
-            val eventId = openEventId
-            if (eventId != null) {
-                BackHandler { openEventId = null }
-                EventDetailScreen(
-                    eventId = eventId,
-                    viewModel = eventsViewModel,
-                    onBack = { openEventId = null },
-                    modifier = Modifier.statusBarsPadding()
-                )
-            } else {
-                Box(Modifier.fillMaxSize().background(CampusColors.Background)) {
-                    Column(Modifier.fillMaxSize().statusBarsPadding()) {
-                        YedditHeader(
-                            title = "", // no title in Figma
-                            onSettingsClick = { screen = HomeScreen.PROFILE },
-                            onBookmarkClick = { screen = HomeScreen.SAVED },
-                            onNotificationsClick = { screen = HomeScreen.NOTIFICATIONS }
-                        )
-                        EventsScreen(
-                            onEventClick = { openEventId = it.id },
-                            viewModel = eventsViewModel,
-                            bottomPadding = 96.dp
+            HomeScreen.EVENTS -> CampusTheme {
+                BackHandler(enabled = openEventId == null) { openFeed("feed") }
+                val eventId = openEventId
+                if (eventId != null) {
+                    BackHandler { openEventId = null }
+                    EventDetailScreen(
+                        eventId = eventId,
+                        viewModel = eventsViewModel,
+                        onBack = { openEventId = null },
+                        modifier = Modifier.statusBarsPadding()
+                    )
+                } else {
+                    Box(Modifier.fillMaxSize().background(CampusColors.Background)) {
+                        Column(Modifier.fillMaxSize().statusBarsPadding()) {
+                            YedditHeader(
+                                title = "", // no title in Figma
+                                onSettingsClick = { openSettings() },
+                                onBookmarkClick = { screen = HomeScreen.SAVED },
+                                onNotificationsClick = { screen = HomeScreen.NOTIFICATIONS }
+                            )
+                            EventsScreen(
+                                onEventClick = { openEventId = it.id },
+                                viewModel = eventsViewModel,
+                                bottomPadding = 96.dp
+                            )
+                        }
+                        ForumBottomBar(
+                            selected = "events",
+                            userId = me,
+                            onSelect = { route ->
+                                when (route) {
+                                    "events" -> Unit
+                                    "profile" -> screen = HomeScreen.PROFILE
+                                    else -> openFeed(route)
+                                }
+                            },
+                            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
                         )
                     }
-                    ForumBottomBar(
-                        selected = "events",
-                        userId = me,
-                        onSelect = { route ->
-                            when (route) {
-                                "events" -> Unit
-                                "profile" -> screen = HomeScreen.PROFILE
-                                else -> openFeed(route)
-                            }
-                        },
-                        modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
+                }
+            }
+
+            HomeScreen.SAVED -> CampusTheme {
+                BackHandler(enabled = openEventId == null) { openFeed("feed") }
+                val eventId = openEventId
+                if (eventId != null) {
+                    BackHandler { openEventId = null }
+                    EventDetailScreen(
+                        eventId = eventId,
+                        viewModel = eventsViewModel,
+                        onBack = { openEventId = null },
+                        modifier = Modifier.statusBarsPadding()
+                    )
+                } else {
+                    SavedScreen(
+                        eventsViewModel = eventsViewModel,
+                        feedViewModel = feedViewModel,
+                        onBack = { openFeed("feed") },
+                        onEventClick = { openEventId = it.id },
+                        onOpenPost = { openPost(it) },
+                        onOpenComment = { openComment(it) },
+                        onOpenProfile = { openProfile(it) },
+                        onSettings = { openSettings() },
+                        onNotifications = { screen = HomeScreen.NOTIFICATIONS },
+                        modifier = Modifier.statusBarsPadding()
                     )
                 }
             }
-        }
 
-        HomeScreen.SAVED -> CampusTheme {
-            BackHandler(enabled = openEventId == null) { openFeed("feed") }
-            val eventId = openEventId
-            if (eventId != null) {
-                BackHandler { openEventId = null }
-                EventDetailScreen(
-                    eventId = eventId,
-                    viewModel = eventsViewModel,
-                    onBack = { openEventId = null },
-                    modifier = Modifier.statusBarsPadding()
-                )
-            } else {
-                SavedScreen(
-                    eventsViewModel = eventsViewModel,
-                    feedViewModel = feedViewModel,
+            HomeScreen.NOTIFICATIONS -> CampusTheme {
+                BackHandler { openFeed("feed") }
+                NotificationsScreen(
+                    notifications = notifications,
+                    isRead = { NotificationCenter.isRead(me, it) },
+                    onOpen = { n ->
+                        NotificationCenter.markRead(me, n.id)
+                        val event = n.event
+                        val postId = n.postId
+                        when {
+                            event != null -> { openEventId = event.id; screen = HomeScreen.EVENTS }
+                            postId != null -> openPost(postId, n.commentId.orEmpty())
+                            n.actorId.isNotEmpty() -> openProfile(n.actorId)
+                        }
+                    },
+                    onMarkAllRead = { notifications.forEach { NotificationCenter.markRead(me, it.id) } },
                     onBack = { openFeed("feed") },
-                    onEventClick = { openEventId = it.id },
-                    onOpenPost = { openPost(it) },
-                    onOpenComment = { openComment(it) },
-                    onOpenProfile = { openProfile(it) },
-                    onSettings = { screen = HomeScreen.PROFILE },
-                    onNotifications = { screen = HomeScreen.NOTIFICATIONS },
+                    onSettings = { openSettings() },
+                    onBookmarks = { screen = HomeScreen.SAVED },
                     modifier = Modifier.statusBarsPadding()
                 )
             }
-        }
 
-        HomeScreen.NOTIFICATIONS -> CampusTheme {
-            BackHandler { openFeed("feed") }
-            NotificationsScreen(
-                notifications = notifications,
-                isRead = { NotificationCenter.isRead(me, it) },
-                onOpen = { n ->
-                    NotificationCenter.markRead(me, n.id)
-                    val event = n.event
-                    val postId = n.postId
-                    when {
-                        event != null -> { openEventId = event.id; screen = HomeScreen.EVENTS }
-                        postId != null -> openPost(postId, n.commentId.orEmpty())
-                        n.actorId.isNotEmpty() -> openProfile(n.actorId)
-                    }
-                },
-                onMarkAllRead = { notifications.forEach { NotificationCenter.markRead(me, it.id) } },
-                onBack = { openFeed("feed") },
-                onSettings = { screen = HomeScreen.PROFILE },
-                onBookmarks = { screen = HomeScreen.SAVED },
-                modifier = Modifier.statusBarsPadding()
-            )
-        }
-
-        HomeScreen.PROFILE -> {
-            BackHandler { openFeed("feed") }
-            ProfileSettingsNavHost(
-                onLogout = onLogout,
-                modifier = Modifier.fillMaxSize().statusBarsPadding(),
-                // Followers / following of the logged-in account from the social repository
-                followers = social.followersOf(me).mapIndexed { i, u -> u.toFollowUser(i, social.isFollowing(u.id)) },
-                following = social.followingOf(me).mapIndexed { i, u -> u.toFollowUser(i, true) },
-                onToggleFollow = { social.toggleFollow(it.userId) },
-                onUnfollow = { social.toggleFollow(it.userId) },
-                onOpenProfile = { openProfile(it) },
-                // Posts / Comments tabs show what the logged-in user shared in the feed
-                profileTabContent = { tab ->
-                    val state = feedViewModel.uiState
-                    if (tab == 0) {
-                        val myPosts = state.posts.filter { it.author.id == me }
-                        if (myPosts.isEmpty()) item { ProfileEmpty(appText("No posts yet", "Henüz gönderin yok")) }
-                        items(myPosts, key = { it.id }) { post ->
-                            ForumTheme {
-                                PostCard(
-                                    post = post,
-                                    onLikeClick = { feedViewModel.toggleLike(post.id) },
-                                    onCommentsClick = { openPost(post.id) },
-                                    onSaveClick = { feedViewModel.toggleSave(post.id) },
-                                    onDelete = { feedViewModel.deletePost(post.id) },
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+            HomeScreen.PROFILE, HomeScreen.SETTINGS -> {
+                val startInSettings = screen == HomeScreen.SETTINGS
+                val onExit: () -> Unit = {
+                    if (startInSettings) screen = settingsReturnScreen
+                    else openFeed("feed")
+                }
+                BackHandler(onBack = onExit)
+                ProfileSettingsNavHost(
+                    onLogout = onLogout,
+                    startInSettings = startInSettings,
+                    onExit = onExit,
+                    modifier = Modifier.fillMaxSize().statusBarsPadding(),
+                    // Followers / following of the logged-in account from the social repository
+                    followers = social.followersOf(me).mapIndexed { i, u -> u.toFollowUser(i, social.isFollowing(u.id)) },
+                    following = social.followingOf(me).mapIndexed { i, u -> u.toFollowUser(i, true) },
+                    onToggleFollow = { social.toggleFollow(it.userId) },
+                    onUnfollow = { social.toggleFollow(it.userId) },
+                    onOpenProfile = { openProfile(it) },
+                    // Posts / Comments tabs show what the logged-in user shared in the feed
+                    profileTabContent = { tab ->
+                        val state = feedViewModel.uiState
+                        if (tab == 0) {
+                            val myPosts = state.posts.filter { it.author.id == me }
+                            if (myPosts.isEmpty()) item { ProfileEmpty(appText("No posts yet", "Henüz gönderin yok")) }
+                            items(myPosts, key = { it.id }) { post ->
+                                ForumTheme {
+                                    PostCard(
+                                        post = post,
+                                        onLikeClick = { feedViewModel.toggleLike(post.id) },
+                                        onCommentsClick = { openPost(post.id) },
+                                        onSaveClick = { feedViewModel.toggleSave(post.id) },
+                                        onDelete = { feedViewModel.deletePost(post.id) },
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                    )
+                                }
+                            }
+                        } else {
+                            val myComments = state.commentsByPostId.values.flatten().filter { it.author.id == me }
+                            if (myComments.isEmpty()) item { ProfileEmpty(appText("No comments yet", "Henüz yorumun yok")) }
+                            items(myComments, key = { it.id }) { comment ->
+                                CommentItem(
+                                    comment = comment,
+                                    modifier = Modifier
+                                        .padding(horizontal = 12.dp, vertical = 4.dp)
+                                        .clickable { openComment(comment) },
+                                    onLike = { feedViewModel.toggleCommentLike(comment.id) },
+                                    onDelete = { feedViewModel.deleteComment(comment.id) },
+                                    replyCount = state.commentsByPostId.values.flatten().count { it.parentId == comment.id }
                                 )
                             }
                         }
-                    } else {
-                        val myComments = state.commentsByPostId.values.flatten().filter { it.author.id == me }
-                        if (myComments.isEmpty()) item { ProfileEmpty(appText("No comments yet", "Henüz yorumun yok")) }
-                        items(myComments, key = { it.id }) { comment ->
-                            CommentItem(
-                                comment = comment,
-                                modifier = Modifier
-                                    .padding(horizontal = 12.dp, vertical = 4.dp)
-                                    .clickable { openComment(comment) },
-                                onLike = { feedViewModel.toggleCommentLike(comment.id) },
-                                onDelete = { feedViewModel.deleteComment(comment.id) },
-                                replyCount = state.commentsByPostId.values.flatten().count { it.parentId == comment.id }
-                            )
-                        }
+                        item { Spacer(Modifier.height(96.dp)) } // room for the bottom bar
+                    },
+                    bottomBar = {
+                        ForumBottomBar(
+                            selected = "profile",
+                            userId = me,
+                            onSelect = { route ->
+                                when (route) {
+                                    "profile" -> Unit
+                                    "events" -> screen = HomeScreen.EVENTS
+                                    else -> openFeed(route)
+                                }
+                            },
+                            modifier = Modifier.navigationBarsPadding()
+                        )
                     }
-                    item { Spacer(Modifier.height(96.dp)) } // room for the bottom bar
-                },
-                bottomBar = {
-                    ForumBottomBar(
-                        selected = "profile",
-                        userId = me,
-                        onSelect = { route ->
-                            when (route) {
-                                "profile" -> Unit
-                                "events" -> screen = HomeScreen.EVENTS
-                                else -> openFeed(route)
-                            }
-                        },
-                        modifier = Modifier.navigationBarsPadding()
-                    )
-                }
-            )
+                )
+            }
         }
-    }
     }
 }
 

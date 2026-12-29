@@ -242,12 +242,12 @@ private fun DayEventCard(
                         style = CampusText.Chip,
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
-                            .background(CampusColors.ChipBackground)
+                            .background(CampusColors.NumberBadge)
                             .padding(horizontal = 8.dp, vertical = 5.dp)
                     )
                     Text(
                         "${event.startTime.hhmm()}–${event.endTime.hhmm()}",
-                        style = CampusText.Attendees,
+                        style = CampusText.Attendees.copy(color = CampusColors.Maroon),
                         modifier = Modifier.padding(start = 10.dp)
                     )
                 }
@@ -429,7 +429,7 @@ fun organizerIcon(category: EventCategory): Int = when (category) {
     else -> R.drawable.campus_ic_users
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFFF8F3F3, widthDp = 412, heightDp = 917)
+@Preview(showBackground = true, backgroundColor = 0xFFF7F3F2, widthDp = 412, heightDp = 917)
 @Composable
 private fun EventsContentPreview() {
     val walk = CampusEvent(

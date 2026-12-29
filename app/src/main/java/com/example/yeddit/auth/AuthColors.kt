@@ -6,7 +6,7 @@ import androidx.compose.ui.graphics.Color
 object AuthColors {
 
     // Main authentication background
-    val Background = Color(0xFFF8F3F3)
+    val Background = Color(0xFFF7F3F2)
 
     // Primary button background
     val Primary = Color(0xFF7A2340)

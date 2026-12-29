@@ -297,7 +297,7 @@ fun CampusBottomBar(
             .width(257.dp)
             .height(48.dp)
             .clip(RoundedCornerShape(50))
-            .background(Color(0xFF701F2B))
+            .background(Color(0xFF721E2B))
             .padding(horizontal = 22.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween

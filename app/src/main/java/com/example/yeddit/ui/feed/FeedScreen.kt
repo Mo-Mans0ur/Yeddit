@@ -220,10 +220,10 @@ private fun TopBarAction(iconId: Int, description: String, onClick: () -> Unit) 
 
 @Composable
 private fun AnnouncementCard(onClick: () -> Unit) {
-    Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF9F7)), elevation = CardDefaults.cardElevation(defaultElevation = 3.dp), modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+    Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(defaultElevation = 3.dp), modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) { ForumIcon(R.drawable.yeddit_ic_megaphone, null); Spacer(Modifier.width(8.dp)); Text(appText("ANNOUNCEMENT", "DUYURU"), color = ForumWine, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium) }
-            Text(appText("The Photography Club shared a new event", "Fotoğraf Kulübü Yeni Bir Etkinlik Yükledi"), color = ForumWine, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+            Row(verticalAlignment = Alignment.CenterVertically) { ForumIcon(R.drawable.yeddit_ic_megaphone, null); Spacer(Modifier.width(8.dp)); Text(appText("ANNOUNCEMENT", "DUYURU"), color = ForumInk, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium) }
+            Text(appText("The Photography Club shared a new event", "Fotoğraf Kulübü Yeni Bir Etkinlik Yükledi"), color = ForumInk, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
             Text(appText("Come and join us!", "Sen de aramıza katıl!"), color = ForumMuted, style = MaterialTheme.typography.bodySmall)
             Spacer(Modifier.height(10.dp))
         }

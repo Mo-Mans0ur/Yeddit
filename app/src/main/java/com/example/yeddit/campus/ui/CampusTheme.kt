@@ -16,18 +16,20 @@ import com.example.yeddit.R
 // Kept inside the campus package so the shared theme is not changed;
 // can move to ui/theme once the team agrees on one palette.
 object CampusColors {
-    val Maroon = Color(0xFF701F2B)          // Katıl button, + button, badge, accents
-    val Background = Color(0xFFF8F3F3)      // screen + header background
+    val Maroon = Color(0xFF721E2B)          // Katıl button, + button, badge, accents
+    val Background = Color(0xFFF7F3F2)      // screen + header background
     val Surface = Color(0xFFFFFFFF)         // cards
     val ChipBackground = Color(0xFFF9E4E9)  // "Öğrenci etkinliği" chip
-    val TextPrimary = Color(0xFF1B1B1B)     // titles
+    val NumberBadge = Color(0xFFF5EFEF)     // "01" on the event of the day
+    val NoticeBackground = Color(0xFFF4E5E8) // event box and icon circle in notifications
+    val TextPrimary = Color(0xFF241F20)     // titles
     val TextSecondary = Color(0xFF696866)   // time / location rows
     val TextBody = Color(0xFF6E6D6B)        // description
-    val TextMuted = Color(0xFF767573)       // "Ücretsiz"
+    val TextMuted = Color(0xFF756B6D)       // "Ücretsiz"
     val IconGrey = Color(0xFF595554)        // pin / camera icons
     val HeaderDivider = Color(0xFFFFFCFB)
     val HeaderSeparator = Color(0x80FFFFFF)
-    val NavBar = Color(0xFF701F2B)          // translucent pink pill
+    val NavBar = Color(0xFF721E2B)          // translucent pink pill
     val ImageButton = Color(0xB3FFFFFF)     // bookmark circle on photos
     val Divider = Color(0xFFEFE7E6)
     val Open = Color(0xFF2E7D4F)
@@ -185,7 +187,7 @@ object CampusText {
     )
     val PageTitle = TextStyle(
         fontFamily = Manrope, fontWeight = FontWeight.ExtraBold,
-        fontSize = 24.sp, lineHeight = 30.sp, color = CampusColors.Maroon
+        fontSize = 24.sp, lineHeight = 30.sp, color = CampusColors.TextPrimary
     )
     val SectionTitle = TextStyle(
         fontFamily = Manrope, fontWeight = FontWeight.Bold,

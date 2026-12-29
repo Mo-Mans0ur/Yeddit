@@ -73,8 +73,8 @@ fun EventsScreen(
 }
 
 // Stateless version, used by previews and tests.
-// Layout follows the Figma "etkinlik" frame: the first event is shown as the
-// large card (chip, description, attendees, Katıl), the rest as compact cards.
+// Layout follows the Figma "etkinlik" frame: calendar on top, then every event
+// as a large card (chip, description, attendees, Katıl) under "Tüm etkinlikler".
 @Composable
 fun EventsContent(
     state: EventsUiState,
@@ -126,25 +126,16 @@ fun EventsContent(
                         )
                     }
                 }
-                itemsIndexed(events, key = { _, event -> event.id }) { index, original ->
+                itemsIndexed(events, key = { _, event -> event.id }) { _, original ->
                     val event = original.localized()
                     val pending = event.id in state.pendingEventIds
-                    if (index == 0) {
-                        FeaturedEventCard(
-                            event = event,
-                            isPending = pending,
-                            onClick = { onEventClick(event) },
-                            onJoinClick = { onJoinClick(event) },
-                            onSaveClick = { onSaveClick(event) }
-                        )
-                    } else {
-                        CompactEventCard(
-                            event = event,
-                            isPending = pending,
-                            onClick = { onEventClick(event) },
-                            onSaveClick = { onSaveClick(event) }
-                        )
-                    }
+                    FeaturedEventCard(
+                        event = event,
+                        isPending = pending,
+                        onClick = { onEventClick(event) },
+                        onJoinClick = { onJoinClick(event) },
+                        onSaveClick = { onSaveClick(event) }
+                    )
                 }
             }
         }
@@ -155,15 +146,21 @@ fun EventsContent(
 private fun ListTitle(state: EventsUiState, onClearDate: () -> Unit) {
     val date = state.selectedDate
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            when {
-                date != null -> appText("Events on ${formatLongDate(date, appLocale())}", "${formatLongDate(date, appLocale())} etkinlikleri")
-                state.onlySaved -> appText("Your saved events", "Kaydettiğin etkinlikler")
-                else -> appText("Upcoming events", "Yaklaşan etkinlikler")
-            },
-            style = CampusText.SectionTitle,
-            modifier = Modifier.weight(1f)
-        )
+        Column(Modifier.weight(1f)) {
+            Text(
+                when {
+                    date != null -> appText("Events on ${formatLongDate(date, appLocale())}", "${formatLongDate(date, appLocale())} etkinlikleri")
+                    state.onlySaved -> appText("Your saved events", "Kaydettiğin etkinlikler")
+                    else -> appText("All events", "Tüm etkinlikler")
+                },
+                style = CampusText.SectionTitle
+            )
+            if (date == null && !state.onlySaved) Text(
+                appText("Details and other dates", "Ayrıntılar ve diğer tarihler"),
+                style = CampusText.Meta,
+                modifier = Modifier.padding(top = 2.dp)
+            )
+        }
         if (date != null) {
             Text(
                 appText("See all", "Tümünü gör"),
@@ -314,7 +311,7 @@ fun JoinButton(
     modifier: Modifier = Modifier
 ) {
     val label = when {
-        event.isJoined -> appText("Joined", "Katılıyorsun")
+        event.isJoined -> appText("Joined ✓", "Katılıyorsun ✓")
         event.isFull -> appText("Full", "Dolu")
         else -> appText("Join", "Katıl")
     }
@@ -322,7 +319,8 @@ fun JoinButton(
         text = label,
         onClick = onClick,
         enabled = !isPending && (event.isJoined || !event.isFull),
-        outlined = event.isJoined,
+        // Stays maroon after joining, like in Figma
+        outlined = false,
         modifier = modifier
     )
 }
@@ -333,7 +331,7 @@ fun organizerIcon(category: EventCategory): Int = when (category) {
     else -> R.drawable.campus_ic_users
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFFE6DCDB, widthDp = 412, heightDp = 917)
+@Preview(showBackground = true, backgroundColor = 0xFFF8F3F3, widthDp = 412, heightDp = 917)
 @Composable
 private fun EventsContentPreview() {
     val walk = CampusEvent(

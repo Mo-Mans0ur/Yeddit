@@ -198,6 +198,7 @@ private fun FollowStats(
         modifier = modifier
             .height(IntrinsicSize.Min)
             .clip(shape)
+            .background(Color.White)
             .border(1.dp, AppAccent, shape)
     ) {
         FollowStatItem(followerCount, com.example.yeddit.auth.appText("Followers", "Takipçi"), onFollowersClick)
@@ -291,8 +292,8 @@ private fun ProfileActions(
     ) {
         OutlinedButton(
             onClick = onEditProfileClick,
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = AppAccent),
-            border = BorderStroke(1.dp, AppAccent)
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White, contentColor = AppAccent),
+            border = BorderStroke(1.dp, AppAccent.copy(alpha = 0.25f))
         ) {
             Icon(
                 imageVector = Icons.Default.Edit,
@@ -303,18 +304,22 @@ private fun ProfileActions(
             Text(com.example.yeddit.auth.appText("Edit profile", "Profili düzenle"))
         }
         Spacer(Modifier.width(8.dp))
-        OutlinedButton(
-            onClick = onSettingsClick,
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = AppAccent),
-            border = BorderStroke(1.dp, AppAccent)
+        // Only the gear, in a white circle (Figma)
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(Color.White)
+                .border(1.dp, AppAccent.copy(alpha = 0.25f), CircleShape)
+                .clickable(onClick = onSettingsClick),
+            contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = Icons.Default.Settings,
-                contentDescription = null,
-                modifier = Modifier.size(ButtonDefaults.IconSize)
+                contentDescription = com.example.yeddit.auth.appText("Settings", "Ayarlar"),
+                tint = AppAccent,
+                modifier = Modifier.size(22.dp)
             )
-            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-            Text(com.example.yeddit.auth.appText("Settings", "Ayarlar"))
         }
     }
 }

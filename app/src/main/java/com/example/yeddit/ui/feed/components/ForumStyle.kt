@@ -22,8 +22,8 @@ import androidx.compose.ui.unit.sp
 import com.example.yeddit.R
 import com.example.yeddit.data.model.Post
 
-// Figma background (#E6DCDB), same as the campus screens
-internal val ForumBg = Color(0xFFE6DCDB)
+// Figma background (#F8F3F3), same as the campus screens
+internal val ForumBg = Color(0xFFF8F3F3)
 internal val ForumWine = Color(0xFF711D2B)
 internal val ForumRose = Color(0xFFC69B9B)
 internal val ForumInk = Color(0xFF292526)

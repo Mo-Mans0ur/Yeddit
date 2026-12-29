@@ -17,7 +17,7 @@ import com.example.yeddit.R
 // can move to ui/theme once the team agrees on one palette.
 object CampusColors {
     val Maroon = Color(0xFF661A25)          // Katıl button, + button, badge, accents
-    val Background = Color(0xFFE6DCDB)      // screen + header background
+    val Background = Color(0xFFF8F3F3)      // screen + header background
     val Surface = Color(0xFFFFFFFF)         // cards
     val ChipBackground = Color(0xFFF9E4E9)  // "Öğrenci etkinliği" chip
     val TextPrimary = Color(0xFF1B1B1B)     // titles

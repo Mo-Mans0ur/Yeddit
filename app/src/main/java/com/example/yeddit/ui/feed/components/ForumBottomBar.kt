@@ -1,6 +1,7 @@
 package com.example.yeddit.ui.feed.components
 
 import com.example.yeddit.auth.appText
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -11,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.example.yeddit.R
 
@@ -48,22 +50,29 @@ fun ForumBottomBar(
                     Modifier
                         .size(48.dp)
                         .clip(CircleShape)
-                        .background(
-                            if (center) Color(0xFF701F2B)
-                            else if (selected == route)
-                                Color.White.copy(alpha = .30f)
-                            else Color.Transparent
-                        )
+                        .background(if (center) Color(0xFF701F2B) else Color.Transparent)
                         .clickable { onSelect(route) },
                     contentAlignment = Alignment.Center
                 ) {
-                    // Generic person icon; users add their own photo in the profile
-                    ForumIcon(
-                        icon,
-                        label,
-                        tint = if (center) Color.White
-                        else Color(0xFF701F2B)
-                    )
+                    // Like in Figma the selected tab has no white circle:
+                    // home and calendar turn into filled maroon icons
+                    val filled = when {
+                        selected != route -> null
+                        route == "feed" -> R.drawable.campus_ic_home_filled
+                        route == "events" -> R.drawable.campus_ic_calendar_filled
+                        else -> null
+                    }
+                    if (filled != null) {
+                        Image(painterResource(filled), label, Modifier.size(23.dp))
+                    } else {
+                        // Generic person icon; users add their own photo in the profile
+                        ForumIcon(
+                            icon,
+                            label,
+                            tint = if (center) Color.White
+                            else Color(0xFF701F2B)
+                        )
+                    }
                 }
             }
         }

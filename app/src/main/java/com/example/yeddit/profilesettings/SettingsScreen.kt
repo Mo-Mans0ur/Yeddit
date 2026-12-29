@@ -1,7 +1,6 @@
 package com.example.yeddit.profilesettings
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -26,7 +25,6 @@ fun SettingsScreen(
     onBackClick: () -> Unit = {},
     onMyAccountClick: () -> Unit = {},
     onNotificationPreferencesClick: () -> Unit = {},
-    onChangeAccountClick: () -> Unit = {},
     onLogoutClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
@@ -64,16 +62,6 @@ fun SettingsScreen(
 
         // pushes everything below to the bottom of the screen
         Spacer(Modifier.weight(1f))
-
-        Text(
-            text = com.example.yeddit.auth.appText("Change Account", "Hesabı Değiştir"),
-            color = AppAccent,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier
-                .align(Alignment.CenterHorizontally)
-                .clickable(onClick = onChangeAccountClick)
-                .padding(8.dp)
-        )
 
         Button(
             onClick = onLogoutClick,

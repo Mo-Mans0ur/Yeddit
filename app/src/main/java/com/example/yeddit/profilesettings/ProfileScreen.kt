@@ -215,12 +215,14 @@ private fun FollowStats(
 
     Row(
         modifier = modifier
+            // as wide as two of the longer label, so the divider sits in the middle
+            .width(IntrinsicSize.Max)
             .height(IntrinsicSize.Min)
             .clip(shape)
             .background(Color.White)
             .border(1.dp, AppAccent, shape)
     ) {
-        FollowStatItem(followerCount, com.example.yeddit.auth.appText("Followers", "Takipçi"), onFollowersClick)
+        FollowStatItem(followerCount, com.example.yeddit.auth.appText("Followers", "Takipçi"), onFollowersClick, Modifier.weight(1f))
         // thin divider between the two halves
         Box(
             modifier = Modifier
@@ -228,7 +230,7 @@ private fun FollowStats(
                 .width(1.dp)
                 .background(AppAccent)
         )
-        FollowStatItem(followingCount, com.example.yeddit.auth.appText("Following", "Takip edilen"), onFollowingClick)
+        FollowStatItem(followingCount, com.example.yeddit.auth.appText("Following", "Takip edilen"), onFollowingClick, Modifier.weight(1f))
     }
 }
 
@@ -236,10 +238,11 @@ private fun FollowStats(
 private fun FollowStatItem(
     count: Int,
     label: String,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .clickable(onClick = onClick)
             .padding(horizontal = 24.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally

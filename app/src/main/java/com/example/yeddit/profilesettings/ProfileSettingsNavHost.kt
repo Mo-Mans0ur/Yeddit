@@ -32,7 +32,6 @@ private object Routes {
 @Composable
 fun ProfileSettingsNavHost(
     onLogout: () -> Unit = {},
-    onChangeAccount: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: ProfileViewModel = viewModel(),
     // Optional app navigation bar, shown only on the main profile page
@@ -121,7 +120,6 @@ fun ProfileSettingsNavHost(
                 onBackClick = back,
                 onMyAccountClick = { open(Routes.MY_ACCOUNT) },
                 onNotificationPreferencesClick = { open(Routes.NOTIFICATIONS) },
-                onChangeAccountClick = onChangeAccount,
                 onLogoutClick = onLogout
             )
         }

@@ -298,7 +298,6 @@ fun YedditHome(onLogout: () -> Unit) {
             BackHandler { openFeed("feed") }
             ProfileSettingsNavHost(
                 onLogout = onLogout,
-                onChangeAccount = onLogout,
                 modifier = Modifier.fillMaxSize().statusBarsPadding(),
                 // Followers / following of the logged-in account from the social repository
                 followers = social.followersOf(me).mapIndexed { i, u -> u.toFollowUser(i, social.isFollowing(u.id)) },

@@ -15,12 +15,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.example.yeddit.R
+import com.example.yeddit.ui.photos.ProfilePhotos
+import com.example.yeddit.ui.photos.UriImage
 
 @Composable
 fun ForumBottomBar(
     selected: String,
     onSelect: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    userId: String? = null
 ) {
     val tabs = listOf(
         Triple("feed", appText("Feed", "Akış"), R.drawable.yeddit_ic_home),
@@ -36,42 +39,42 @@ fun ForumBottomBar(
     ) {
         Row(
             Modifier
-                .widthIn(max = 290.dp)
+                .width(257.dp)
+                .height(48.dp)
                 .clip(CircleShape)
                 .background(Color(0xFFC09595).copy(alpha = 0.84f))
-                .padding(horizontal = 8.dp, vertical = 3.dp),
+                .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceEvenly
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
             tabs.forEach { (route, label, icon) ->
-                val center = route == "create"
-
                 Box(
                     Modifier
                         .size(48.dp)
                         .clip(CircleShape)
-                        .background(if (center) Color(0xFF701F2B) else Color.Transparent)
                         .clickable { onSelect(route) },
                     contentAlignment = Alignment.Center
                 ) {
-                    // Like in Figma the selected tab has no white circle:
-                    // home and calendar turn into filled maroon icons
-                    val filled = when {
-                        selected != route -> null
-                        route == "feed" -> R.drawable.campus_ic_home_filled
-                        route == "events" -> R.drawable.campus_ic_calendar_filled
-                        else -> null
-                    }
-                    if (filled != null) {
-                        Image(painterResource(filled), label, Modifier.size(23.dp))
-                    } else {
-                        // Generic person icon; users add their own photo in the profile
-                        ForumIcon(
-                            icon,
-                            label,
-                            tint = if (center) Color.White
-                            else Color(0xFF701F2B)
-                        )
+                    val isSelected = selected == route
+                    val photo = if (route == "profile" && userId != null) ProfilePhotos.avatar(userId) else null
+                    when {
+                        route == "create" -> Box(
+                            Modifier.size(36.dp).clip(CircleShape).background(ForumWine),
+                            contentAlignment = Alignment.Center
+                        ) { ForumIcon(icon, label, tint = Color.White) }
+
+                        // The user's own photo, or a person icon until one is chosen
+                        photo != null -> UriImage(photo, label, Modifier.size(24.dp).clip(CircleShape))
+
+                        // The open page has a filled icon, no circle behind it
+                        isSelected && route == "feed" ->
+                            Image(painterResource(R.drawable.campus_ic_home_filled), label, Modifier.size(24.dp))
+                        isSelected && route == "events" ->
+                            Image(painterResource(R.drawable.campus_ic_calendar_filled), label, Modifier.size(24.dp))
+                        isSelected && route == "search" ->
+                            Image(painterResource(R.drawable.yeddit_ic_search_bold), label, Modifier.size(23.dp))
+
+                        else -> ForumIcon(icon, label)
                     }
                 }
             }

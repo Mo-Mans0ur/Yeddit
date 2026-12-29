@@ -113,7 +113,7 @@ fun FeedScreen(viewModel: FeedViewModel = viewModel(), showBottomBar: Boolean = 
                     }
                 )
             }, bottomBar = {
-                if (showBottomBar) ForumBottomBar(page, ::goTo, Modifier.navigationBarsPadding())
+                if (showBottomBar) ForumBottomBar(page, ::goTo, Modifier.navigationBarsPadding(), viewModel.currentUser.id)
             }) { padding ->
                 Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp)) {
                     if (page == "search") {
@@ -169,11 +169,9 @@ private fun ForumTopBar(
             .height(64.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // No logo on any page (team decision); page title instead
+        // No logo and no title here, like in Figma
         if (isSearch) {
             Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { ForumBackButton(onClick = onBack) }
-        } else {
-            Text(com.example.yeddit.auth.appText("Home", "Ana sayfa"), color = ForumWine, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineSmall)
         }
 
         Spacer(Modifier.weight(1f))

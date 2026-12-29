@@ -17,8 +17,16 @@ data class EventsUiState(
     val pendingEventIds: Set<String> = emptySet(),
     val errorMessage: String? = null
 ) {
-    val visibleEvents: List<CampusEvent>
-        get() = filterEvents(events, selectedCategory, query, onlySaved, selectedDate)
+    // Everything in the list, whatever date is picked in the calendar
+    val allEvents: List<CampusEvent>
+        get() = filterEvents(events, selectedCategory, query, onlySaved)
+
+    // The picked date, or the day of the next event
+    val day: LocalDate?
+        get() = selectedDate ?: allEvents.minOfOrNull { it.date }
+
+    val dayEvents: List<CampusEvent>
+        get() = allEvents.filter { it.date == day }
 
     // Days of the visible month that have at least one event (calendar dots)
     val eventDays: Set<LocalDate>

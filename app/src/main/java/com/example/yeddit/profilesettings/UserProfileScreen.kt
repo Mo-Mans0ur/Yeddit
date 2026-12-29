@@ -84,7 +84,7 @@ fun UserProfileScreen(
             ) {
                 val label = when {
                     isFollowing && profile.isClub -> appText("Joined", "Katıldın")
-                    isFollowing -> appText("Following ✓", "Takip ediliyor ✓")
+                    isFollowing -> appText("Following", "Takip ediliyor")
                     profile.isClub -> appText("Join", "Katıl")
                     followsYou -> appText("Follow back", "Sen de onu takip et")
                     else -> appText("Follow", "Takip et")
@@ -118,7 +118,7 @@ fun UserProfileScreen(
                 }
                 if (profile.department.isNotBlank()) {
                     Spacer(Modifier.height(8.dp))
-                    Text(sampleText(profile.department), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    DepartmentLine(sampleText(profile.department), showIcon = !profile.isClub)
                 }
                 if (profile.bio.isNotBlank()) {
                     Spacer(Modifier.height(12.dp))

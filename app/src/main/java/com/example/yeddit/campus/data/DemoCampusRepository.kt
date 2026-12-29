@@ -100,7 +100,7 @@ class DemoCampusRepository(
             attendeeCount = 140,
             priceTl = 50,
             coverImage = R.drawable.campus_event_volleyball,
-            coverColors = 0xFF6B1F2B to 0xFFE07A5F
+            coverColors = 0xFF701F2B to 0xFFE07A5F
         ),
         CampusEvent(
             id = "e6",
@@ -166,7 +166,7 @@ class DemoCampusRepository(
                 location = "Merkez çim alan",
                 attendeeCount = 210,
                 coverImage = R.drawable.campus_event_xmas,
-                coverColors = 0xFF6B1F2B to 0xFFE6B655
+                coverColors = 0xFF701F2B to 0xFFE6B655
             ),
             CampusEvent(
                 id = "e10",

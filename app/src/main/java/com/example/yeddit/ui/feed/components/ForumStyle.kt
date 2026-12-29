@@ -24,7 +24,7 @@ import com.example.yeddit.data.model.Post
 
 // Figma background (#F8F3F3), same as the campus screens
 internal val ForumBg = Color(0xFFF8F3F3)
-internal val ForumWine = Color(0xFF711D2B)
+internal val ForumWine = Color(0xFF701F2B)
 internal val ForumRose = Color(0xFFC69B9B)
 internal val ForumInk = Color(0xFF292526)
 internal val ForumMuted = Color(0xFF817878)
@@ -83,7 +83,9 @@ internal fun ForumPhoto(post: Post, modifier: Modifier = Modifier) {
 @Composable
 internal fun ForumBackButton(onClick: () -> Unit) {
     IconButton(onClick = onClick) {
-        Image(painterResource(R.drawable.yeddit_new_back), appText("Go back", "Geri dön"), Modifier.size(30.dp))
+        Box(Modifier.size(30.dp).clip(CircleShape).background(ForumWine), contentAlignment = Alignment.Center) {
+            ForumIcon(R.drawable.yeddit_ic_back, appText("Go back", "Geri dön"), tint = Color.White)
+        }
     }
 }
 @Composable

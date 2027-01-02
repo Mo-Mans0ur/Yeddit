@@ -126,15 +126,26 @@ fun UserProfileScreen(
                     Spacer(Modifier.height(8.dp))
                     DepartmentLine(sampleText(profile.department), showIcon = !profile.isClub)
                 }
+                // Clubs only show how many members they have, not who they are
+                if (profile.isClub) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        if (followerCount == 1) appText("1 member", "1 üye") else appText("$followerCount members", "$followerCount üye"),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 if (profile.bio.isNotBlank()) {
                     Spacer(Modifier.height(12.dp))
                     Text(sampleText(profile.bio), style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }
-        item {
-            Stats(profile.isClub, followerCount, followingCount, onFollowersClick, onFollowingClick,
-                Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
+        if (!profile.isClub) {
+            item {
+                Stats(followerCount, followingCount, onFollowersClick, onFollowingClick,
+                    Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
+            }
         }
         item { Spacer(Modifier.height(12.dp)) }
         item {
@@ -200,14 +211,12 @@ private fun Header(profile: UserProfile) {
 }
 
 @Composable
-private fun Stats(isClub: Boolean, followers: Int, following: Int, onFollowers: () -> Unit, onFollowing: () -> Unit, modifier: Modifier) {
+private fun Stats(followers: Int, following: Int, onFollowers: () -> Unit, onFollowing: () -> Unit, modifier: Modifier) {
     val shape = RoundedCornerShape(8.dp)
     Row(modifier.width(IntrinsicSize.Max).height(IntrinsicSize.Min).clip(shape).background(AppSurface).border(1.dp, AppAccent, shape)) {
-        StatItem(followers, if (isClub) appText("Members", "Üye") else appText("Followers", "Takipçi"), onFollowers, Modifier.weight(1f))
-        if (!isClub) {
-            Box(Modifier.fillMaxHeight().width(1.dp).background(AppAccent))
-            StatItem(following, appText("Following", "Takip edilen"), onFollowing, Modifier.weight(1f))
-        }
+        StatItem(followers, appText("Followers", "Takipçi"), onFollowers, Modifier.weight(1f))
+        Box(Modifier.fillMaxHeight().width(1.dp).background(AppAccent))
+        StatItem(following, appText("Following", "Takip edilen"), onFollowing, Modifier.weight(1f))
     }
 }
 

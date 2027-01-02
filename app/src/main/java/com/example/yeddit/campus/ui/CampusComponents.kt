@@ -57,6 +57,7 @@ fun YedditHeader(
     modifier: Modifier = Modifier,
     savedOnly: Boolean = false,          // true = bookmark icon drawn filled
     notificationsOnly: Boolean = false,  // true = bell icon drawn filled
+    hasUnread: Boolean = false,          // dot on the bell
     onBack: (() -> Unit)? = null,
     onSettingsClick: () -> Unit = {},
     onBookmarkClick: () -> Unit = {},
@@ -100,14 +101,14 @@ fun YedditHeader(
                 onBookmarkClick
             )
             HeaderSeparator()
-            HeaderIcon(if (notificationsOnly) R.drawable.campus_ic_bell_filled else R.drawable.campus_ic_bell, appText("Notifications", "Bildirimler"), onNotificationsClick)
+            HeaderIcon(if (notificationsOnly) R.drawable.campus_ic_bell_filled else R.drawable.campus_ic_bell, appText("Notifications", "Bildirimler"), onNotificationsClick, showDot = hasUnread)
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(CampusColors.HeaderDivider))
     }
 }
 
 @Composable
-private fun HeaderIcon(@DrawableRes icon: Int, description: String, onClick: () -> Unit) {
+private fun HeaderIcon(@DrawableRes icon: Int, description: String, onClick: () -> Unit, showDot: Boolean = false) {
     Box(
         Modifier
             .size(width = 52.dp, height = 48.dp)
@@ -120,6 +121,10 @@ private fun HeaderIcon(@DrawableRes icon: Int, description: String, onClick: () 
             contentDescription = description,
             tint = CampusColors.Maroon,
             modifier = Modifier.size(27.dp)
+        )
+        if (showDot) Box(
+            Modifier.align(Alignment.TopEnd).padding(top = 9.dp, end = 11.dp).size(9.dp)
+                .clip(CircleShape).background(CampusColors.Maroon)
         )
     }
 }

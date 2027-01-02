@@ -1,5 +1,9 @@
 package com.example.yeddit.profilesettings
 
+import androidx.compose.ui.res.painterResource
+import com.example.yeddit.R
+import com.example.yeddit.BackButtonArrow
+import com.example.yeddit.BackButtonRed
 import com.example.yeddit.ui.feed.components.ForumAvatar
 import com.example.yeddit.auth.sampleText
 import com.example.yeddit.auth.appText
@@ -10,7 +14,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.*
@@ -164,11 +167,11 @@ private fun FollowTopBar(title: String, onBackClick: () -> Unit) {
                 onClick = onBackClick,
                 modifier = Modifier.size(36.dp),
                 colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = AppAccent,
-                    contentColor = Color.White
+                    containerColor = BackButtonRed,
+                    contentColor = BackButtonArrow
                 )
             ) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = appText("Back", "Geri"))
+                Icon(painterResource(R.drawable.campus_ic_chevron_left), contentDescription = appText("Back", "Geri"))
             }
             Spacer(Modifier.width(12.dp))
             Text(

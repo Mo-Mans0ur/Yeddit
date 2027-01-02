@@ -52,7 +52,7 @@ fun MyAccountScreen(
         Spacer(Modifier.height(24.dp))
         AccountRow(
             icon = Icons.Outlined.Info,
-            title = appText("Privacy Setting", "Gizlilik Ayarı"),
+            title = appText("Account Privacy", "Hesap Gizliliği"),
             onClick = onPrivacySettingClick
         )
     }

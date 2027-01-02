@@ -1,5 +1,8 @@
 package com.example.yeddit.profilesettings
 
+import java.io.IOException
+import com.example.yeddit.auth.network.RemoteAuthRepository
+import com.example.yeddit.ui.goBackOnce
 import androidx.compose.runtime.*
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -69,7 +72,7 @@ fun ProfileSettingsNavHost(
         if (startInSettings && navController.currentDestination?.route == Routes.SETTINGS) {
             onExit()
         } else {
-            navController.popBackStack()
+            navController.goBackOnce()
         }
     }
     // Clears an old error message before opening a screen
@@ -140,14 +143,17 @@ fun ProfileSettingsNavHost(
         }
 
         composable(Routes.CHANGE_PASSWORD) {
-            ChangePasswordScreen(onBackClick = back)
+            ChangePasswordScreen(
+                onBackClick = back,
+                onConfirm = { current, new -> changePassword(profile?.email.orEmpty(), current, new) }
+            )
         }
 
         composable(Routes.PRIVACY) {
             PrivacySettingsScreen(
                 initialPrivate = profile?.isPrivate ?: false,
                 onBackClick = back,
-                onPrivacyChanged = viewModel::updatePrivacy
+                onConfirmClick = { viewModel.updatePrivacy(it); back() }
             )
         }
 
@@ -203,7 +209,15 @@ fun ProfileSettingsNavHost(
     }
 }
 
+// Returns an error message, or null when the password was changed
+private suspend fun changePassword(email: String, current: String, new: String): String? = try {
+    if (RemoteAuthRepository().changePassword(email, current, new)) null
+    else "Current password is not correct"
+} catch (e: IOException) {
+    "Could not connect to the server"
+}
 
+// The account as other users see it. Department and biography come from Edit Profile.
 fun ProfileData.toUserProfile() = UserProfile(
     id = "session-$userId",
     name = fullName,

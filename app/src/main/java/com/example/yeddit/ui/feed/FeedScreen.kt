@@ -65,6 +65,7 @@ fun FeedScreen(viewModel: FeedViewModel = viewModel(), showBottomBar: Boolean = 
             FeedReplyScreen(post = replyPost, user = viewModel.currentUser,
                 onBack = { replyId = null },
                 onLike = { viewModel.toggleLike(replyPost.id) },
+                onSave = { viewModel.toggleSave(replyPost.id) },
                 replyTo = state.commentsByPostId[replyPost.id].orEmpty().firstOrNull { it.id == replyCommentId },
                 onSend = { text, photo ->
                     // A reply to a reply is added to the same main comment
@@ -94,6 +95,7 @@ fun FeedScreen(viewModel: FeedViewModel = viewModel(), showBottomBar: Boolean = 
                 onSaveComment = { viewModel.toggleCommentSave(it) })
         } else if (page == "create") {
             FeedCreatePostScreen(user = viewModel.currentUser, onBack = { goTo("feed") },
+                draft = viewModel.draft, onDraftChange = { viewModel.draft = it },
                 onPublish = { content, tags, category, commentsEnabled, uri ->
                     if (viewModel.createPost(content, tags, category, commentsEnabled, uri)) goTo("feed")
                 })
@@ -222,10 +224,10 @@ private fun TopBarAction(iconId: Int, description: String, onClick: () -> Unit) 
 
 @Composable
 private fun AnnouncementCard(onClick: () -> Unit) {
-    Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(defaultElevation = 3.dp), modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+    Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(defaultElevation = 5.dp), modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) { ForumIcon(R.drawable.yeddit_ic_megaphone, null); Spacer(Modifier.width(8.dp)); Text(appText("ANNOUNCEMENT", "DUYURU"), color = ForumInk, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium) }
-            Text(appText("The Photography Club shared a new event", "Fotoğraf Kulübü Yeni Bir Etkinlik Yükledi"), color = ForumInk, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+            Row(verticalAlignment = Alignment.CenterVertically) { ForumIcon(R.drawable.yeddit_ic_megaphone, null); Spacer(Modifier.width(8.dp)); Text(appText("ANNOUNCEMENT", "DUYURU"), color = ForumWine, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium) }
+            Text(appText("The Photography Club shared a new event", "Fotoğraf Kulübü Yeni Bir Etkinlik Yükledi"), color = ForumWine, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
             Text(appText("Come and join us!", "Sen de aramıza katıl!"), color = ForumMuted, style = MaterialTheme.typography.bodySmall)
             Spacer(Modifier.height(10.dp))
         }

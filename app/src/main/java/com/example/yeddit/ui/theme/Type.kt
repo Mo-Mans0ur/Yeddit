@@ -2,33 +2,29 @@ package com.example.yeddit.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
+import com.example.yeddit.campus.ui.Inter
+import com.example.yeddit.campus.ui.Manrope
 
-// Set of Material typography styles to start with
-val Typography = Typography(
-    bodyLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
-        fontSize = 16.sp,
-        lineHeight = 24.sp,
-        letterSpacing = 0.5.sp
+// Figma: Inter in the feed, profile and settings rows, Manrope for the large settings titles
+private fun TextStyle.inter() = copy(fontFamily = Inter)
+private fun TextStyle.manrope() = copy(fontFamily = Manrope)
+
+val Typography: Typography = Typography().run {
+    Typography(
+        displayLarge = displayLarge.manrope(),
+        displayMedium = displayMedium.manrope(),
+        displaySmall = displaySmall.manrope(),
+        headlineLarge = headlineLarge.manrope(),
+        headlineMedium = headlineMedium.manrope(),
+        headlineSmall = headlineSmall.inter(),
+        titleLarge = titleLarge.inter(),
+        titleMedium = titleMedium.inter(),
+        titleSmall = titleSmall.inter(),
+        bodyLarge = bodyLarge.inter(),
+        bodyMedium = bodyMedium.inter(),
+        bodySmall = bodySmall.inter(),
+        labelLarge = labelLarge.inter(),
+        labelMedium = labelMedium.inter(),
+        labelSmall = labelSmall.inter()
     )
-    /* Other default text styles to override
-    titleLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
-        fontSize = 22.sp,
-        lineHeight = 28.sp,
-        letterSpacing = 0.sp
-    ),
-    labelSmall = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Medium,
-        fontSize = 11.sp,
-        lineHeight = 16.sp,
-        letterSpacing = 0.5.sp
-    )
-    */
-)
+}

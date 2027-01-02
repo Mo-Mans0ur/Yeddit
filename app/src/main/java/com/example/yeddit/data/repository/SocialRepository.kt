@@ -96,6 +96,9 @@ class SocialRepository(
         version.intValue++
     }
 
+    // Current name of an account that logged in on this phone
+    fun accountName(id: String): String? = accounts[id]?.name?.ifBlank { null }
+
     fun profile(id: String): UserProfile {
         me()
         return profiles[id] ?: accounts[id] ?: UserProfile(id, id, id)

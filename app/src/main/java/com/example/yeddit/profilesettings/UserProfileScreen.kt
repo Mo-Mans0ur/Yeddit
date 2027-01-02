@@ -1,5 +1,8 @@
 package com.example.yeddit.profilesettings
 
+import com.example.yeddit.R
+import com.example.yeddit.BackButtonArrow
+import com.example.yeddit.BackButtonRed
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -9,8 +12,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -68,10 +69,10 @@ fun UserProfileScreen(
     // Top bar from the Figma profile frame: back button and "Profil"
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(
-            Modifier.size(36.dp).clip(CircleShape).background(AppAccent).clickable(onClick = onBack),
+            Modifier.size(36.dp).clip(CircleShape).background(BackButtonRed).clickable(onClick = onBack),
             contentAlignment = Alignment.Center
         ) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, appText("Back", "Geri"), tint = Color.White, modifier = Modifier.size(18.dp))
+            Icon(painterResource(R.drawable.campus_ic_chevron_left), appText("Back", "Geri"), tint = BackButtonArrow, modifier = Modifier.size(22.dp))
         }
         Spacer(Modifier.width(10.dp))
         Text(appText("Profile", "Profil"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)

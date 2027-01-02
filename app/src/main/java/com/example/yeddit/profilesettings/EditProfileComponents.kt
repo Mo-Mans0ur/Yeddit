@@ -177,6 +177,8 @@ internal fun localizedError(message: String): String = appText(
         message == "Enter your current password" -> "Mevcut şifreni gir"
         message.startsWith("New password must be at least") -> "Yeni şifre en az 6 karakter olmalı"
         message.startsWith("New password must be different") -> "Yeni şifre eskisinden farklı olmalı"
+        message == "Current password is not correct" -> "Mevcut şifre yanlış"
+        message == "Could not connect to the server" -> "Sunucuya bağlanılamadı. Lütfen tekrar dene."
         message == "Passwords do not match" -> "Şifreler eşleşmiyor"
         message.startsWith("Unable to save") -> "Değişiklikler kaydedilemedi. Tekrar dene."
         else -> message

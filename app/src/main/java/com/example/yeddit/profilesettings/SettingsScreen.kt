@@ -1,5 +1,10 @@
 package com.example.yeddit.profilesettings
 
+import androidx.compose.ui.res.painterResource
+import com.example.yeddit.ui.theme.AppTheme
+import com.example.yeddit.R
+import com.example.yeddit.AppButton
+import com.example.yeddit.AppSurface
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -55,6 +60,8 @@ fun SettingsScreen(
             title = com.example.yeddit.auth.appText("Notification Preferences", "Bildirim Tercihleri"),
             onClick = onNotificationPreferencesClick
         )
+        Spacer(Modifier.height(24.dp))
+        DarkThemeRow()
         val languageContext = androidx.compose.ui.platform.LocalContext.current
         Spacer(Modifier.height(24.dp))
         Text(com.example.yeddit.auth.appText("Language", "Dil"), modifier = Modifier.padding(start = 20.dp), color = AppAccent)
@@ -67,7 +74,7 @@ fun SettingsScreen(
             onClick = onLogoutClick,
             shape = RoundedCornerShape(10.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = AppAccent,
+                containerColor = AppButton,
                 contentColor = Color.White
             ),
             modifier = Modifier
@@ -82,6 +89,47 @@ fun SettingsScreen(
 }
 
 @Composable
+private fun DarkThemeRow() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    Card(
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(containerColor = AppSurface),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(painterResource(R.drawable.campus_ic_moon), contentDescription = null, tint = AppAccent, modifier = Modifier.size(24.dp))
+            Spacer(Modifier.width(16.dp))
+            Text(
+                text = com.example.yeddit.auth.appText("Dark theme", "Koyu tema"),
+                color = AppAccent,
+                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f)
+            )
+            Switch(
+                checked = AppTheme.isDark,
+                onCheckedChange = { AppTheme.setDark(context, it) },
+                colors = SwitchDefaults.colors(
+                    checkedTrackColor = AppButton,
+                    checkedThumbColor = Color.White,
+                    checkedBorderColor = AppButton,
+                    uncheckedTrackColor = Color(0xFFBDBDBD),
+                    uncheckedThumbColor = Color.White,
+                    uncheckedBorderColor = Color.Transparent
+                )
+            )
+        }
+    }
+}
+
+@Composable
 private fun SettingsRow(
     icon: ImageVector,
     title: String,
@@ -90,7 +138,7 @@ private fun SettingsRow(
     Card(
         onClick = onClick,
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = AppSurface),
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 20.dp)

@@ -1,5 +1,7 @@
 package com.example.yeddit.profilesettings
 
+import com.example.yeddit.AppSoftAccent
+import com.example.yeddit.AppButton
 import com.example.yeddit.ui.photos.UriImage
 import com.example.yeddit.ui.photos.GallerySheet
 import com.example.yeddit.ui.photos.GalleryKind
@@ -65,7 +67,7 @@ fun EditProfileScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .clip(CircleShape)
-                        .background(Color(0xFFE8D5D8)),
+                        .background(AppSoftAccent),
                     contentAlignment = Alignment.Center
                 ) {
                     if (photoUri != null) UriImage(photoUri, appText("Profile picture", "Profil fotoğrafı"), Modifier.fillMaxSize())
@@ -81,7 +83,7 @@ fun EditProfileScreen(
                         .align(Alignment.BottomEnd)
                         .size(36.dp)
                         .clip(CircleShape)
-                        .background(AppAccent),
+                        .background(AppButton),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(

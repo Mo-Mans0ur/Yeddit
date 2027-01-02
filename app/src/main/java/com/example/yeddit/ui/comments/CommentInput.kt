@@ -1,5 +1,6 @@
 package com.example.yeddit.ui.comments
 
+import com.example.yeddit.ui.feed.components.forumButtonColors
 import com.example.yeddit.auth.appText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -32,6 +33,7 @@ fun CommentInput(onSend: (String) -> Unit, modifier: Modifier = Modifier) {
         )
         Button(
             enabled = text.isNotBlank(),
+            colors = forumButtonColors(),
             onClick = {
                 onSend(text.trim())
                 text = ""

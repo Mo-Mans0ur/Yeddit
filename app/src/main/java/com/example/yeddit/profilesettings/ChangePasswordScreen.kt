@@ -1,5 +1,7 @@
 package com.example.yeddit.profilesettings
 
+import com.example.yeddit.AppButton
+import com.example.yeddit.AppSurface
 import kotlinx.coroutines.launch
 import androidx.compose.ui.platform.LocalContext
 import android.widget.Toast
@@ -110,7 +112,7 @@ fun ChangePasswordScreen(
                 enabled = !isSaving,
                 shape = RoundedCornerShape(10.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = AppAccent,
+                    containerColor = AppButton,
                     contentColor = Color.White
                 ),
                 modifier = Modifier
@@ -147,8 +149,8 @@ private fun PasswordInput(
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
         shape = RoundedCornerShape(14.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = Color.White,
-            unfocusedContainerColor = Color.White,
+            focusedContainerColor = AppSurface,
+            unfocusedContainerColor = AppSurface,
             focusedBorderColor = AppAccent,
             unfocusedBorderColor = Color.Transparent,
             cursorColor = AppAccent

@@ -169,7 +169,7 @@ fun FeedSearchScreen(state: FeedUiState, onQuery: (String) -> Unit,
     }
 }
 @Composable private fun SearchPill(label: String, selected: Boolean, onClick: () -> Unit) {
-    Surface(shape = CircleShape, color = if (selected) ForumWine else ForumWhite, modifier = Modifier.clip(CircleShape).clickable(onClick = onClick)) {
+    Surface(shape = CircleShape, color = if (selected) ForumButton else ForumWhite, modifier = Modifier.clip(CircleShape).clickable(onClick = onClick)) {
         Text(label, color = if (selected) Color.White else ForumWine, fontSize = 11.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp), maxLines = 1)
     }
 }
@@ -219,7 +219,7 @@ fun FeedSearchScreen(state: FeedUiState, onQuery: (String) -> Unit,
 @Composable private fun SearchAction(label: String, onClick: () -> Unit) {
     Surface(
         shape = CircleShape,
-        color = ForumWine,
+        color = ForumButton,
         modifier = Modifier.clip(CircleShape).clickable(onClick = onClick)
     ) {
         Text(label, modifier = Modifier.padding(horizontal = 11.dp, vertical = 8.dp), color = Color.White, fontSize = 11.sp, maxLines = 1)

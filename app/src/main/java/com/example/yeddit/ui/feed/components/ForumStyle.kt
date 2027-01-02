@@ -1,5 +1,9 @@
 package com.example.yeddit.ui.feed.components
 
+import com.example.yeddit.ui.theme.AppTheme
+import com.example.yeddit.ui.theme.DarkScheme
+import com.example.yeddit.ui.theme.DarkPalette
+import com.example.yeddit.ui.theme.themed
 import com.example.yeddit.ui.photos.UriImage
 import com.example.yeddit.ui.photos.ProfilePhotos
 import com.example.yeddit.auth.appText
@@ -25,17 +29,21 @@ import com.example.yeddit.R
 import com.example.yeddit.data.model.Post
 
 // Figma background (#F7F3F2), same as the campus screens
-internal val ForumBg = Color(0xFFF7F3F2)
-internal val ForumWine = Color(0xFF721E2B)
-internal val ForumRose = Color(0xFFC69B9B)
-internal val ForumInk = Color(0xFF161513)
-internal val ForumMuted = Color(0xFF665D58)
-internal val ForumLine = Color(0xFFE0D2C8)
-internal val ForumWhite = Color.White
+internal val ForumBg get() = themed(Color(0xFFF7F3F2), DarkPalette.Background)
+internal val ForumWine get() = themed(Color(0xFF721E2B), DarkPalette.Accent)     // texts and icons
+internal val ForumButton get() = themed(Color(0xFF721E2B), DarkPalette.Button)   // filled areas with white text
+internal val ForumRose get() = themed(Color(0xFFC69B9B), DarkPalette.Accent)
+internal val ForumInk get() = themed(Color(0xFF161513), DarkPalette.Text)
+internal val ForumMuted get() = themed(Color(0xFF665D58), DarkPalette.TextMuted)
+internal val ForumLine get() = themed(Color(0xFFE0D2C8), DarkPalette.Line)
+internal val ForumWhite get() = themed(Color.White, DarkPalette.Surface)
+
+@Composable
+internal fun forumButtonColors() = ButtonDefaults.buttonColors(containerColor = ForumButton, contentColor = Color.White)
 
 @Composable
 internal fun ForumTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = lightColorScheme(primary = ForumWine, onPrimary = Color.White,
+    MaterialTheme(colorScheme = if (AppTheme.isDark) DarkScheme else lightColorScheme(primary = ForumWine, onPrimary = Color.White,
         background = ForumBg, onBackground = ForumInk, surface = Color.White, onSurface = ForumInk,
         surfaceVariant = Color(0xFFF2E9E9), onSurfaceVariant = ForumMuted, secondary = ForumWine), content = content)
 }
@@ -65,7 +73,7 @@ internal fun ForumAvatar(name: String, modifier: Modifier = Modifier, userId: St
         else -> null
     }
     val initials = name.split(" ").filter { it.isNotBlank() }.take(2).joinToString("") { it.take(1) }.uppercase()
-    Box(modifier.size(40.dp).clip(CircleShape).background(ForumWine), contentAlignment = Alignment.Center) {
+    Box(modifier.size(40.dp).clip(CircleShape).background(ForumButton), contentAlignment = Alignment.Center) {
         if (pickedPhoto != null) UriImage(pickedPhoto, null, Modifier.fillMaxSize())
         else if (photo != null) Image(painterResource(photo), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         else if (clubIcon != null) ForumIcon(clubIcon, null, tint = Color.White)

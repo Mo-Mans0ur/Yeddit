@@ -1,5 +1,9 @@
 package com.example.yeddit.ui.feed.components
 
+import androidx.compose.ui.graphics.ColorFilter
+import com.example.yeddit.ui.theme.AppTheme
+import com.example.yeddit.ui.theme.DarkPalette
+import com.example.yeddit.ui.theme.themed
 import com.example.yeddit.auth.appText
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -42,7 +46,7 @@ fun ForumBottomBar(
                 .width(257.dp)
                 .height(48.dp)
                 .clip(CircleShape)
-                .background(Color(0xFFC09595).copy(alpha = 0.84f))
+                .background(themed(Color(0xFFC09595).copy(alpha = 0.84f), DarkPalette.NavBar.copy(alpha = 0.94f)))
                 .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
@@ -59,7 +63,7 @@ fun ForumBottomBar(
                     val photo = if (route == "profile" && userId != null) ProfilePhotos.avatar(userId) else null
                     when {
                         route == "create" -> Box(
-                            Modifier.size(36.dp).clip(CircleShape).background(ForumWine),
+                            Modifier.size(36.dp).clip(CircleShape).background(ForumButton),
                             contentAlignment = Alignment.Center
                         ) { ForumIcon(icon, label, tint = Color.White) }
 
@@ -68,11 +72,12 @@ fun ForumBottomBar(
 
                         // The open page has a filled icon, no circle behind it
                         isSelected && route == "feed" ->
-                            Image(painterResource(R.drawable.campus_ic_home_filled), label, Modifier.size(24.dp))
+                            Image(painterResource(if (AppTheme.isDark) R.drawable.campus_ic_home_filled_dark else R.drawable.campus_ic_home_filled), label, Modifier.size(24.dp))
                         isSelected && route == "events" ->
-                            Image(painterResource(R.drawable.campus_ic_calendar_filled), label, Modifier.size(24.dp))
+                            Image(painterResource(if (AppTheme.isDark) R.drawable.campus_ic_calendar_filled_dark else R.drawable.campus_ic_calendar_filled), label, Modifier.size(24.dp))
                         isSelected && route == "search" ->
-                            Image(painterResource(R.drawable.yeddit_ic_search_bold), label, Modifier.size(23.dp))
+                            Image(painterResource(R.drawable.yeddit_ic_search_bold), label, Modifier.size(23.dp),
+                                colorFilter = if (AppTheme.isDark) ColorFilter.tint(DarkPalette.Text) else null)
 
                         else -> ForumIcon(icon, label)
                     }

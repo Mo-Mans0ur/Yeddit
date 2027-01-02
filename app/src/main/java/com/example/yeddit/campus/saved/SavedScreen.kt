@@ -202,7 +202,7 @@ private fun FilterChips(
             Row(
                 Modifier
                     .clip(RoundedCornerShape(50))
-                    .background(if (isSelected) CampusColors.Maroon else CampusColors.Surface)
+                    .background(if (isSelected) CampusColors.Button else CampusColors.Surface)
                     .clickable { onSelect(f) }
                     .padding(horizontal = 14.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -415,7 +415,7 @@ private fun SavedCommentCard(post: Post, comment: Comment, onUnsave: () -> Unit,
                 .padding(top = 12.dp)
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp))
-                .background(Color(0xFFF6F0EF))
+                .background(CampusColors.NumberBadge)
                 .padding(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {

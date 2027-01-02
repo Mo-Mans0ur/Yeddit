@@ -1,5 +1,9 @@
 package com.example.yeddit.profilesettings
 
+import com.example.yeddit.ui.theme.DarkPalette
+import com.example.yeddit.ui.theme.themed
+import com.example.yeddit.AppButton
+import com.example.yeddit.AppSurface
 import com.example.yeddit.R
 import com.example.yeddit.BackButtonArrow
 import com.example.yeddit.BackButtonRed
@@ -94,7 +98,7 @@ fun UserProfileScreen(
                 Surface(
                     onClick = onToggleFollow,
                     shape = RoundedCornerShape(50),
-                    color = AppAccent,
+                    color = AppButton,
                     border = null
                 ) {
                     Text(label, color = Color.White,
@@ -114,7 +118,7 @@ fun UserProfileScreen(
                             appText("Follows you", "Seni takip ediyor"),
                             style = MaterialTheme.typography.labelSmall,
                             color = AppAccent,
-                            modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(Color(0xFFF8E3E8)).padding(horizontal = 6.dp, vertical = 2.dp)
+                            modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(themed(Color(0xFFF8E3E8), DarkPalette.Chip)).padding(horizontal = 6.dp, vertical = 2.dp)
                         )
                     }
                 }
@@ -178,7 +182,7 @@ fun UserProfileScreen(
 private fun Header(profile: UserProfile) {
     val avatarSize = 88.dp
     Box(Modifier.fillMaxWidth()) {
-        Box(Modifier.fillMaxWidth().height(130.dp).background(AppAccent)) {
+        Box(Modifier.fillMaxWidth().height(130.dp).background(AppButton)) {
             // Photo picked on this phone first, then the sample cover
             val picked = ProfilePhotos.cover(profile.id)
             if (picked != null) UriImage(picked, null, Modifier.fillMaxSize())
@@ -198,7 +202,7 @@ private fun Header(profile: UserProfile) {
 @Composable
 private fun Stats(isClub: Boolean, followers: Int, following: Int, onFollowers: () -> Unit, onFollowing: () -> Unit, modifier: Modifier) {
     val shape = RoundedCornerShape(8.dp)
-    Row(modifier.width(IntrinsicSize.Max).height(IntrinsicSize.Min).clip(shape).background(Color.White).border(1.dp, AppAccent, shape)) {
+    Row(modifier.width(IntrinsicSize.Max).height(IntrinsicSize.Min).clip(shape).background(AppSurface).border(1.dp, AppAccent, shape)) {
         StatItem(followers, if (isClub) appText("Members", "Üye") else appText("Followers", "Takipçi"), onFollowers, Modifier.weight(1f))
         if (!isClub) {
             Box(Modifier.fillMaxHeight().width(1.dp).background(AppAccent))

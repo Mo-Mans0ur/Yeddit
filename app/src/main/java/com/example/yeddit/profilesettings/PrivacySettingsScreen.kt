@@ -1,5 +1,7 @@
 package com.example.yeddit.profilesettings
 
+import com.example.yeddit.AppButton
+import com.example.yeddit.AppSurface
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.example.yeddit.auth.appText
 import androidx.compose.foundation.layout.*
@@ -11,7 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.yeddit.AppAccent
 
 // Two options and a confirm button, like the "hesap gizliliği" frame in Figma
 @Composable
@@ -47,7 +48,7 @@ private fun PrivacyOption(title: String, selected: Boolean, onClick: () -> Unit)
         selected = selected,
         onClick = onClick,
         shape = RoundedCornerShape(14.dp),
-        color = if (selected) AppAccent else Color.White,
+        color = if (selected) AppButton else AppSurface,
         contentColor = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
         modifier = Modifier
             .fillMaxWidth()

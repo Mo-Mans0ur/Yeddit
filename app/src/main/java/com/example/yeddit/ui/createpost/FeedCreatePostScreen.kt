@@ -1,5 +1,7 @@
 package com.example.yeddit.ui.createpost
 
+import com.example.yeddit.ui.theme.DarkPalette
+import com.example.yeddit.ui.theme.themed
 import com.example.yeddit.ui.feed.PostDraft
 import com.example.yeddit.ui.photos.GallerySheet
 import com.example.yeddit.ui.photos.GalleryKind
@@ -45,11 +47,11 @@ fun FeedCreatePostScreen(user: User, onBack: () -> Unit, draft: PostDraft, onDra
                 Spacer(Modifier.width(12.dp))
                 Column { Text(appText("Share something", "Bir şey paylaş"), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge); Text(appText("Your draft is kept on this screen", "Taslak bu ekranda korunur"), color = ForumMuted, style = MaterialTheme.typography.bodySmall) }
             }
-            HorizontalDivider(color = ForumWhite)
+            HorizontalDivider(color = themed(Color.White, DarkPalette.Line))
         }
     }, bottomBar = {
         Box(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(16.dp)) {
-            Button(onClick = { onPublish(content, tags, draft.category, commentsEnabled, uri) }, enabled = content.isNotBlank() || uri != null, shape = CircleShape, modifier = Modifier.fillMaxWidth().height(50.dp)) { ForumIcon(R.drawable.yeddit_ic_send, null, tint = Color.White); Spacer(Modifier.width(8.dp)); Text(appText("Share", "Paylaş")) }
+            Button(onClick = { onPublish(content, tags, draft.category, commentsEnabled, uri) }, enabled = content.isNotBlank() || uri != null, shape = CircleShape, colors = forumButtonColors(), modifier = Modifier.fillMaxWidth().height(50.dp)) { ForumIcon(R.drawable.yeddit_ic_send, null, tint = Color.White); Spacer(Modifier.width(8.dp)); Text(appText("Share", "Paylaş")) }
         }
     }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -84,7 +86,8 @@ fun FeedCreatePostScreen(user: User, onBack: () -> Unit, draft: PostDraft, onDra
             }
             Card(colors = CardDefaults.cardColors(containerColor = ForumWhite), shape = RoundedCornerShape(12.dp)) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                    ForumIcon(R.drawable.yeddit_ic_comment, null); Spacer(Modifier.width(8.dp)); Text(appText("Everyone can comment", "Herkes yorum yapabilir"), Modifier.weight(1f)); Switch(checked = commentsEnabled, onCheckedChange = { onDraftChange(draft.copy(commentsEnabled = it)) })
+                    ForumIcon(R.drawable.yeddit_ic_comment, null); Spacer(Modifier.width(8.dp)); Text(appText("Everyone can comment", "Herkes yorum yapabilir"), Modifier.weight(1f)); Switch(checked = commentsEnabled, onCheckedChange = { onDraftChange(draft.copy(commentsEnabled = it)) },
+                        colors = SwitchDefaults.colors(checkedTrackColor = ForumButton, checkedThumbColor = Color.White))
                 }
             }
             Box {

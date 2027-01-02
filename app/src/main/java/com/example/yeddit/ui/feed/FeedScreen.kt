@@ -1,5 +1,7 @@
 package com.example.yeddit.ui.feed
 
+import com.example.yeddit.ui.theme.DarkPalette
+import com.example.yeddit.ui.theme.themed
 import com.example.yeddit.auth.appText
 import com.example.yeddit.campus.data.CampusEvent
 import androidx.activity.compose.BackHandler
@@ -192,7 +194,7 @@ private fun ForumTopBar(
                     .padding(horizontal = 4.dp)
                     .width(1.dp)
                     .height(26.dp)
-                    .background(Color(0xFFE6DADA))
+                    .background(themed(Color(0xFFE6DADA), DarkPalette.Line))
             )
 
             TopBarAction(R.drawable.yeddit_ic_bookmark, com.example.yeddit.auth.appText("Saved", "Kaydedilenler"), onBookmarks)
@@ -203,7 +205,7 @@ private fun ForumTopBar(
                     .padding(horizontal = 4.dp)
                     .width(1.dp)
                     .height(26.dp)
-                    .background(Color(0xFFE6DADA))
+                    .background(themed(Color(0xFFE6DADA), DarkPalette.Line))
             )
 
             Box {
@@ -224,7 +226,7 @@ private fun TopBarAction(iconId: Int, description: String, onClick: () -> Unit) 
 
 @Composable
 private fun AnnouncementCard(onClick: () -> Unit) {
-    Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(defaultElevation = 5.dp), modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+    Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = ForumWhite), elevation = CardDefaults.cardElevation(defaultElevation = 5.dp), modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) { ForumIcon(R.drawable.yeddit_ic_megaphone, null); Spacer(Modifier.width(8.dp)); Text(appText("ANNOUNCEMENT", "DUYURU"), color = ForumWine, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium) }
             Text(appText("The Photography Club shared a new event", "Fotoğraf Kulübü Yeni Bir Etkinlik Yükledi"), color = ForumWine, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)

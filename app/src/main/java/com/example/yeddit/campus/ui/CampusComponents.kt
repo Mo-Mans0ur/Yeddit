@@ -143,7 +143,7 @@ fun DateBadge(date: LocalDate, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(10.dp))
-            .background(CampusColors.Maroon.copy(alpha = 0.92f))
+            .background(CampusColors.Button.copy(alpha = 0.92f))
             .padding(horizontal = 11.dp, vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -256,7 +256,7 @@ fun AttendeeDots(modifier: Modifier = Modifier) {
                     .size(20.dp)
                     .clip(CircleShape)
                     .background(color)
-                    .border(1.5.dp, Color.White, CircleShape)
+                    .border(1.5.dp, CampusColors.Surface, CircleShape)
             )
         }
     }
@@ -281,7 +281,7 @@ fun MaroonPillButton(
             )
         } else {
             ButtonDefaults.buttonColors(
-                containerColor = CampusColors.Maroon,
+                containerColor = CampusColors.Button,
                 contentColor = Color.White
             )
         },
@@ -304,7 +304,7 @@ fun CampusBottomBar(
             .width(257.dp)
             .height(48.dp)
             .clip(RoundedCornerShape(50))
-            .background(Color(0xFF721E2B))
+            .background(CampusColors.NavBar)
             .padding(horizontal = 22.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
@@ -327,7 +327,7 @@ fun CampusBottomBar(
             Modifier
                 .size(35.dp)
                 .clip(CircleShape)
-                .background(CampusColors.Maroon)
+                .background(CampusColors.Button)
                 .clickable { onSelect(CampusNavItem.CREATE) },
             contentAlignment = Alignment.Center
         ) {

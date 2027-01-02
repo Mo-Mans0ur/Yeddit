@@ -56,7 +56,7 @@ fun AuthGoogleButton(
 
         color = AuthColors.Surface,
 
-        contentColor = AuthColors.Primary,
+        contentColor = AuthColors.PrimaryText,
 
         tonalElevation = 0.dp,
 
@@ -98,9 +98,9 @@ fun AuthGoogleButton(
                 style = AuthTypography.ButtonText,
 
                 color = if (enabled) {
-                    AuthColors.Primary
+                    AuthColors.PrimaryText
                 } else {
-                    AuthColors.Primary.copy(
+                    AuthColors.PrimaryText.copy(
                         alpha = 0.5f
                     )
                 }

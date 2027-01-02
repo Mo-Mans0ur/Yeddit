@@ -1,5 +1,8 @@
 package com.example.yeddit.auth
 
+import androidx.compose.ui.graphics.ColorFilter
+import com.example.yeddit.ui.theme.AppTheme
+import com.example.yeddit.ui.theme.DarkPalette
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -145,6 +148,7 @@ fun WelcomeScreen(
                         id = R.drawable.yeddit_wordmark
                     ),
                     contentDescription = "Yeddit",
+                    colorFilter = if (AppTheme.isDark) ColorFilter.tint(DarkPalette.Accent) else null,
                     contentScale = ContentScale.Fit,
                     modifier = Modifier
                         .offset(

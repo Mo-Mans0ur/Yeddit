@@ -1,5 +1,8 @@
 package com.example.yeddit.profilesettings
 
+import com.example.yeddit.AppSoftAccent
+import com.example.yeddit.AppButton
+import com.example.yeddit.AppSurface
 import androidx.compose.ui.res.painterResource
 import com.example.yeddit.R
 import com.example.yeddit.BackButtonArrow
@@ -111,8 +114,8 @@ internal fun FollowListScreen(
                 singleLine = true,
                 shape = RoundedCornerShape(14.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White,
+                    focusedContainerColor = AppSurface,
+                    unfocusedContainerColor = AppSurface,
                     focusedBorderColor = AppAccent,
                     unfocusedBorderColor = Color.Transparent,
                     cursorColor = AppAccent
@@ -194,7 +197,7 @@ private fun FollowAvatar(name: String, userId: String?) {
         modifier = Modifier
             .size(48.dp)
             .clip(CircleShape)
-            .background(Color(0xFFE8D5D8)),
+            .background(AppSoftAccent),
         contentAlignment = Alignment.Center
     ) {
         Icon(
@@ -216,7 +219,7 @@ private fun FollowUserRow(
     Card(
         onClick = onUserClick,
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = AppSurface),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -249,7 +252,7 @@ private fun FollowUserRow(
                 onClick = onButtonClick,
                 shape = RoundedCornerShape(50),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = AppAccent,
+                    containerColor = AppButton,
                     contentColor = Color.White
                 ),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),

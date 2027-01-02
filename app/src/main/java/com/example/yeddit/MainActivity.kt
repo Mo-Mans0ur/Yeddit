@@ -1,6 +1,11 @@
 
 package com.example.yeddit
 
+import androidx.core.view.WindowCompat
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.SideEffect
+import android.content.res.Configuration
+import com.example.yeddit.ui.theme.AppTheme
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -31,6 +36,10 @@ class MainActivity : ComponentActivity() {
             storage = sessionStorage
         )
 
+        val phoneIsDark = resources.configuration.uiMode and
+                Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        AppTheme.load(applicationContext, phoneIsDark)
+
         enableEdgeToEdge(
 
             statusBarStyle = SystemBarStyle.light(
@@ -46,12 +55,23 @@ class MainActivity : ComponentActivity() {
 
         setContent {
 
+            // Dark status bar icons on the light theme, light icons on the dark one
+            val isDark = AppTheme.isDark
+            SideEffect {
+                WindowCompat.getInsetsController(window, window.decorView).run {
+                    isAppearanceLightStatusBars = !isDark
+                    isAppearanceLightNavigationBars = !isDark
+                }
+            }
+
             YedditTheme {
 
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
 
-                    containerColor = AuthColors.Background
+                    containerColor = AuthColors.Background,
+
+                    contentColor = MaterialTheme.colorScheme.onBackground
 
                 ) { innerPadding ->
 

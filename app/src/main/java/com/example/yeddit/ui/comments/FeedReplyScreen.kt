@@ -47,7 +47,7 @@ fun FeedReplyScreen(post: Post, user: User, onBack: () -> Unit, onLike: () -> Un
                 Spacer(Modifier.width(5.dp)); Text(if (replyTo != null) appText("Your reply will appear under this comment.", "Yanıtın bu yorumun altında görünecek.")
                     else appText("Your reply will appear under this post.", "Yanıtın bu gönderinin altında görünecek."), color = ForumMuted, fontSize = 11.sp)
             }
-            Button(onClick = { onSend(content.trim(), imageUri) }, enabled = post.commentsEnabled && (content.isNotBlank() || imageUri != null), shape = CircleShape, modifier = Modifier.fillMaxWidth().height(49.dp)) {
+            Button(onClick = { onSend(content.trim(), imageUri) }, enabled = post.commentsEnabled && (content.isNotBlank() || imageUri != null), shape = CircleShape, colors = forumButtonColors(), modifier = Modifier.fillMaxWidth().height(49.dp)) {
                 Text(appText("Reply", "Yanıtla"), fontWeight = FontWeight.Medium); Spacer(Modifier.width(8.dp)); ForumIcon(R.drawable.yeddit_ic_send, null, tint = Color.White)
             }
         }

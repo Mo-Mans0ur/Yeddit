@@ -99,7 +99,7 @@ fun GoogleAccountSelector(
 
             shape = RoundedCornerShape(24.dp),
 
-            color = Color.White,
+            color = AuthColors.Surface,
 
             shadowElevation = 8.dp
         ) {
@@ -147,7 +147,7 @@ fun GoogleAccountSelector(
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = 22.sp,
                         lineHeight = 28.sp,
-                        color = Color(0xFF252326)
+                        color = AuthColors.HeadingText
                     ),
 
                     textAlign = TextAlign.Center
@@ -182,7 +182,7 @@ fun GoogleAccountSelector(
 
                 HorizontalDivider(
                     thickness = 1.dp,
-                    color = Color(0xFFE8D9DD)
+                    color = AuthColors.LanguageBorder
                 )
 
                 // Valid Yeditepe demo account
@@ -212,7 +212,7 @@ fun GoogleAccountSelector(
 
                 HorizontalDivider(
                     thickness = 1.dp,
-                    color = Color(0xFFE8D9DD)
+                    color = AuthColors.LanguageBorder
                 )
 
                 // Personal account used to test email restrictions
@@ -246,7 +246,7 @@ fun GoogleAccountSelector(
 
                 HorizontalDivider(
                     thickness = 1.dp,
-                    color = Color(0xFFE8D9DD)
+                    color = AuthColors.LanguageBorder
                 )
 
                 Spacer(
@@ -301,7 +301,7 @@ fun GoogleAccountSelector(
                             fontFamily = manrope,
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.sp,
-                            color = AuthColors.Primary
+                            color = AuthColors.PrimaryText
                         )
                     )
                 }
@@ -379,7 +379,7 @@ private fun GoogleAccountItem(
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
                     lineHeight = 20.sp,
-                    color = Color(0xFF252326)
+                    color = AuthColors.HeadingText
                 )
             )
 

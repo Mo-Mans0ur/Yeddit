@@ -1,5 +1,6 @@
 package com.example.yeddit.social
 
+import com.example.yeddit.data.repository.UserProfile
 import com.example.yeddit.data.model.Category
 import com.example.yeddit.data.model.Comment
 import com.example.yeddit.data.model.Post
@@ -65,6 +66,13 @@ class SocialTest {
         )
         assertEquals(listOf(NotificationKind.LIKE, NotificationKind.COMMENT), list.map { it.kind })
         assertTrue(list.all { it.actorId == "b" })
+    }
+
+    @Test
+    fun changedProfileName_isUsedForTheAccount() {
+        assertEquals(null, social.accountName(account))
+        social.updateAccount(UserProfile(account, "New Name", "student"))
+        assertEquals("New Name", social.accountName(account))
     }
 
     @Test

@@ -57,7 +57,7 @@ fun NotificationsScreen(
 
     Column(modifier.fillMaxSize().background(CampusColors.Background)) {
         YedditHeader(
-            title = appText("Notifications", "Bildirimler"),
+            title = "",
             notificationsOnly = true,
             onBack = onBack,
             onSettingsClick = onSettings,
@@ -68,6 +68,7 @@ fun NotificationsScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            item(key = "page-title") { Text(appText("Notifications", "Bildirimler"), style = CampusText.PageTitle) }
             item(key = "filters") {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Pill(appText("All", "Tümü"), !onlyUnread) { onlyUnread = false }
@@ -108,7 +109,7 @@ private fun Pill(label: String, selected: Boolean, onClick: () -> Unit) {
         label,
         style = CampusText.Chip.copy(color = if (selected) Color.White else CampusColors.Maroon),
         modifier = Modifier.clip(RoundedCornerShape(50))
-            .background(if (selected) CampusColors.Maroon else CampusColors.Surface)
+            .background(if (selected) CampusColors.Button else CampusColors.Surface)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 8.dp)
     )

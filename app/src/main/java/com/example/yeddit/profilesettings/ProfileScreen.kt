@@ -1,5 +1,9 @@
 package com.example.yeddit.profilesettings
 
+import com.example.yeddit.AppSoftAccent
+import com.example.yeddit.AppButton
+import com.example.yeddit.AppSurface
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -15,11 +19,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import com.example.yeddit.R
 import androidx.compose.ui.draw.clip
@@ -48,7 +50,7 @@ fun ProfileScreen(
     // Optional: fills the Posts (0) / Comments (1) tab with the user's real content
     tabContent: (LazyListScope.(tab: Int) -> Unit)? = null
 ) {
-    var selectedTab by remember { mutableIntStateOf(0) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) } // kept while a post is open
     val tabs = listOf(com.example.yeddit.auth.appText("Posts", "Gönderiler"), com.example.yeddit.auth.appText("Comments", "Yorumlar"))
 
     if (profile == null) {
@@ -219,7 +221,7 @@ private fun FollowStats(
             .width(IntrinsicSize.Max)
             .height(IntrinsicSize.Min)
             .clip(shape)
-            .background(Color.White)
+            .background(AppSurface)
             .border(1.dp, AppAccent, shape)
     ) {
         FollowStatItem(followerCount, com.example.yeddit.auth.appText("Followers", "Takipçi"), onFollowersClick, Modifier.weight(1f))
@@ -274,7 +276,7 @@ private fun ProfileHeader(avatarUri: String?, coverUri: String?) {
             modifier = Modifier
                 .fillMaxWidth()
                 .height(130.dp)
-                .background(AppAccent)
+                .background(AppButton)
         ) { if (coverUri != null) UriImage(coverUri, null, Modifier.fillMaxSize()) }
 
         // Profile picture: bottom-left of the banner, overlapping its lower edge
@@ -285,7 +287,7 @@ private fun ProfileHeader(avatarUri: String?, coverUri: String?) {
                 .offset(y = avatarSize / 2)
                 .size(avatarSize)
                 .clip(CircleShape)
-                .background(Color(0xFFE8D5D8))
+                .background(AppSoftAccent)
                 .border(3.dp, ForumBg, CircleShape),
             contentAlignment = Alignment.Center
         ) {
@@ -314,7 +316,7 @@ private fun ProfileActions(
     ) {
         OutlinedButton(
             onClick = onEditProfileClick,
-            colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White, contentColor = AppAccent),
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = AppSurface, contentColor = AppAccent),
             border = BorderStroke(1.dp, AppAccent.copy(alpha = 0.25f))
         ) {
             Icon(
@@ -331,7 +333,7 @@ private fun ProfileActions(
             modifier = Modifier
                 .size(40.dp)
                 .clip(CircleShape)
-                .background(Color.White)
+                .background(AppSurface)
                 .border(1.dp, AppAccent.copy(alpha = 0.25f), CircleShape)
                 .clickable(onClick = onSettingsClick),
             contentAlignment = Alignment.Center

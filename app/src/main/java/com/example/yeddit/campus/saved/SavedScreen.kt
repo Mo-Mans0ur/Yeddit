@@ -77,6 +77,7 @@ fun SavedScreen(
     eventsViewModel: EventsViewModel,
     feedViewModel: FeedViewModel,
     onBack: () -> Unit,
+    hasUnread: Boolean = false,
     onEventClick: (CampusEvent) -> Unit,
     onOpenPost: (String) -> Unit = {},
     onOpenComment: (Comment) -> Unit = {},
@@ -98,7 +99,7 @@ fun SavedScreen(
     val total = savedEvents.size + savedPosts.size + savedComments.size
 
     Column(modifier.fillMaxSize().background(CampusColors.Background)) {
-        YedditHeader(title = appText("Saved", "Kaydedilenler"), savedOnly = true, onBack = onBack, onBookmarkClick = onBack,
+        YedditHeader(title = "", savedOnly = true, hasUnread = hasUnread, onBack = onBack, onBookmarkClick = onBack,
             onSettingsClick = onSettings, onNotificationsClick = onNotifications)
 
         LazyColumn(
@@ -108,7 +109,7 @@ fun SavedScreen(
         ) {
             item(key = "title") {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(appText("Your saved items", "Kaydettiklerin"), style = CampusText.SectionTitle, modifier = Modifier.weight(1f))
+                    Text(appText("Saved", "Kaydedilenler"), style = CampusText.PageTitle, modifier = Modifier.weight(1f))
                     Text(appText("$total saved", "$total kayıt"), style = CampusText.Price)
                 }
             }
@@ -201,7 +202,7 @@ private fun FilterChips(
             Row(
                 Modifier
                     .clip(RoundedCornerShape(50))
-                    .background(if (isSelected) CampusColors.Maroon else CampusColors.Surface)
+                    .background(if (isSelected) CampusColors.Button else CampusColors.Surface)
                     .clickable { onSelect(f) }
                     .padding(horizontal = 14.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -414,7 +415,7 @@ private fun SavedCommentCard(post: Post, comment: Comment, onUnsave: () -> Unit,
                 .padding(top = 12.dp)
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp))
-                .background(Color(0xFFF6F0EF))
+                .background(CampusColors.NumberBadge)
                 .padding(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {

@@ -35,7 +35,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -269,7 +268,7 @@ fun RegisterScreen(
                                     fontSize = 30.sp,
                                     lineHeight = 35.4.sp,
                                     letterSpacing = (-0.6).sp,
-                                    color = Color(0xFF252326)
+                                    color = AuthColors.HeadingText
                                 )
                             )
                         }
@@ -413,7 +412,7 @@ fun RegisterScreen(
                                         if (isEnglish) "Show" else "Göster"
                                     },
 
-                                    color = AuthColors.Primary,
+                                    color = AuthColors.PrimaryText,
 
                                     fontFamily = hankenGrotesk,
 
@@ -508,7 +507,7 @@ fun RegisterScreen(
                                     .padding(end = 16.dp)
                                     .size(20.dp),
 
-                                color = AuthColors.Primary,
+                                color = AuthColors.PrimaryText,
 
                                 strokeWidth = 2.dp
                             )
@@ -537,7 +536,7 @@ fun RegisterScreen(
 
                             thickness = 1.dp,
 
-                            color = Color(0xFF8C8B8B)
+                            color = AuthColors.DividerLine
                         )
 
                         Text(
@@ -553,7 +552,7 @@ fun RegisterScreen(
                                 fontSize = 16.sp,
                                 lineHeight = 23.sp,
                                 letterSpacing = 0.48.sp,
-                                color = Color.Black
+                                color = AuthColors.FieldLabel
                             )
                         )
 
@@ -562,7 +561,7 @@ fun RegisterScreen(
 
                             thickness = 1.dp,
 
-                            color = Color(0xFF8C8B8B)
+                            color = AuthColors.DividerLine
                         )
                     }
 
@@ -679,7 +678,7 @@ private fun RegistrationFieldLabel(
                 fontWeight = FontWeight.Medium,
                 fontSize = 16.sp,
                 letterSpacing = 0.sp,
-                color = Color.Black
+                color = AuthColors.FieldLabel
             )
         )
     }
@@ -712,7 +711,7 @@ private fun RegistrationInput(
             fontFamily = fontFamily,
             fontWeight = FontWeight.Normal,
             fontSize = 16.sp,
-            color = Color.Black
+            color = AuthColors.FieldLabel
         ),
 
         keyboardOptions = KeyboardOptions(
@@ -721,7 +720,7 @@ private fun RegistrationInput(
 
         visualTransformation = visualTransformation,
 
-        cursorBrush = SolidColor(AuthColors.Primary),
+        cursorBrush = SolidColor(AuthColors.PrimaryText),
 
         modifier = modifier
             .size(
@@ -729,7 +728,7 @@ private fun RegistrationInput(
                 height = 50.dp
             )
             .clip(RoundedCornerShape(9.dp))
-            .background(Color.White),
+            .background(AuthColors.InputBackground),
 
         decorationBox = { innerTextField ->
 

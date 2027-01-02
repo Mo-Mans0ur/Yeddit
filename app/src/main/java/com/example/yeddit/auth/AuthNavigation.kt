@@ -1,5 +1,6 @@
 package com.example.yeddit.auth
 
+import com.example.yeddit.ui.goBackOnce
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -123,7 +124,7 @@ fun AuthNavigation(
 
                 onBackClick = {
 
-                    navController.popBackStack()
+                    navController.goBackOnce()
                 },
 
                 onForgotPasswordClick = {
@@ -207,7 +208,7 @@ fun AuthNavigation(
 
                 onBackClick = {
 
-                    navController.popBackStack()
+                    navController.goBackOnce()
                 }
             )
         }
@@ -227,12 +228,12 @@ fun AuthNavigation(
 
                 onBackClick = {
 
-                    navController.popBackStack()
+                    navController.goBackOnce()
                 },
 
                 onSignInClick = {
 
-                    navController.popBackStack()
+                    navController.goBackOnce()
                 }
             )
         }

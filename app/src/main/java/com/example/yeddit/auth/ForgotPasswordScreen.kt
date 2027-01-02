@@ -35,7 +35,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.layout.ContentScale
@@ -242,7 +241,7 @@ fun ForgotPasswordScreen(
                                     fontSize = 28.sp,
                                     lineHeight = 33.04.sp,
                                     letterSpacing = (-0.6).sp,
-                                    color = Color(0xFF252326)
+                                    color = AuthColors.HeadingText
                                 )
                             )
                         }
@@ -300,7 +299,7 @@ fun ForgotPasswordScreen(
                                 fontWeight = FontWeight.Medium,
                                 fontSize = 16.sp,
                                 letterSpacing = 0.sp,
-                                color = Color.Black
+                                color = AuthColors.FieldLabel
                             )
                         )
                     }
@@ -319,7 +318,7 @@ fun ForgotPasswordScreen(
                             fontFamily = hankenGrotesk,
                             fontWeight = FontWeight.Normal,
                             fontSize = 16.sp,
-                            color = Color.Black
+                            color = AuthColors.FieldLabel
                         ),
 
                         keyboardOptions = KeyboardOptions(
@@ -340,7 +339,7 @@ fun ForgotPasswordScreen(
                         ),
 
                         cursorBrush = SolidColor(
-                            AuthColors.Primary
+                            AuthColors.PrimaryText
                         ),
 
                         modifier = Modifier
@@ -353,7 +352,7 @@ fun ForgotPasswordScreen(
                                 height = 50.dp
                             )
                             .clip(RoundedCornerShape(9.dp))
-                            .background(Color.White)
+                            .background(AuthColors.InputBackground)
                             .semantics {
                                 contentDescription = emailLabel
                             },
@@ -489,7 +488,7 @@ fun ForgotPasswordScreen(
                             val stroke = 1.8.dp.toPx()
 
                             drawLine(
-                                color = AuthColors.Primary,
+                                color = AuthColors.PrimaryText,
 
                                 start = Offset(
                                     x = size.width * 0.62f,
@@ -507,7 +506,7 @@ fun ForgotPasswordScreen(
                             )
 
                             drawLine(
-                                color = AuthColors.Primary,
+                                color = AuthColors.PrimaryText,
 
                                 start = Offset(
                                     x = size.width * 0.35f,
@@ -553,7 +552,7 @@ fun ForgotPasswordScreen(
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 12.sp,
                                     letterSpacing = 0.sp,
-                                    color = AuthColors.Primary
+                                    color = AuthColors.PrimaryText
                                 )
                             )
                         }
@@ -570,7 +569,7 @@ fun ForgotPasswordScreen(
                                 )
                                 .width(354.dp)
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(Color.White)
+                                .background(AuthColors.InputBackground)
                                 .padding(16.dp),
 
                             horizontalAlignment =
@@ -591,7 +590,7 @@ fun ForgotPasswordScreen(
                                     fontFamily = manrope,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 14.sp,
-                                    color = AuthColors.Primary
+                                    color = AuthColors.PrimaryText
                                 ),
 
                                 textAlign = TextAlign.Center

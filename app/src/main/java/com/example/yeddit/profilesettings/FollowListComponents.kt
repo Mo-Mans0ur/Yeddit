@@ -1,5 +1,12 @@
 package com.example.yeddit.profilesettings
 
+import com.example.yeddit.AppSoftAccent
+import com.example.yeddit.AppButton
+import com.example.yeddit.AppSurface
+import androidx.compose.ui.res.painterResource
+import com.example.yeddit.R
+import com.example.yeddit.BackButtonArrow
+import com.example.yeddit.BackButtonRed
 import com.example.yeddit.ui.feed.components.ForumAvatar
 import com.example.yeddit.auth.sampleText
 import com.example.yeddit.auth.appText
@@ -10,7 +17,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.*
@@ -108,8 +114,8 @@ internal fun FollowListScreen(
                 singleLine = true,
                 shape = RoundedCornerShape(14.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White,
+                    focusedContainerColor = AppSurface,
+                    unfocusedContainerColor = AppSurface,
                     focusedBorderColor = AppAccent,
                     unfocusedBorderColor = Color.Transparent,
                     cursorColor = AppAccent
@@ -164,11 +170,11 @@ private fun FollowTopBar(title: String, onBackClick: () -> Unit) {
                 onClick = onBackClick,
                 modifier = Modifier.size(36.dp),
                 colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = AppAccent,
-                    contentColor = Color.White
+                    containerColor = BackButtonRed,
+                    contentColor = BackButtonArrow
                 )
             ) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = appText("Back", "Geri"))
+                Icon(painterResource(R.drawable.campus_ic_chevron_left), contentDescription = appText("Back", "Geri"))
             }
             Spacer(Modifier.width(12.dp))
             Text(
@@ -191,7 +197,7 @@ private fun FollowAvatar(name: String, userId: String?) {
         modifier = Modifier
             .size(48.dp)
             .clip(CircleShape)
-            .background(Color(0xFFE8D5D8)),
+            .background(AppSoftAccent),
         contentAlignment = Alignment.Center
     ) {
         Icon(
@@ -213,7 +219,7 @@ private fun FollowUserRow(
     Card(
         onClick = onUserClick,
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = AppSurface),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -246,7 +252,7 @@ private fun FollowUserRow(
                 onClick = onButtonClick,
                 shape = RoundedCornerShape(50),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = AppAccent,
+                    containerColor = AppButton,
                     contentColor = Color.White
                 ),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),

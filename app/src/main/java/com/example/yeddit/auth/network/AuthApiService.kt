@@ -24,6 +24,12 @@ interface AuthApiService { // interface defines the API contract that Retrofit i
         @Body request: ForgotPasswordRequest
     ): Response<AuthResponse>
 
+    // Change the password of a signed-in student
+    @POST("/auth/change-password")
+    suspend fun changePassword(
+        @Body request: ChangePasswordRequest
+    ): Response<AuthResponse>
+
     // Sign in with Google
     @POST("/auth/google")
     suspend fun googleSignIn(

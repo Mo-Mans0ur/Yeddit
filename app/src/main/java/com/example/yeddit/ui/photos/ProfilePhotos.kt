@@ -1,5 +1,7 @@
 package com.example.yeddit.ui.photos
 
+import com.example.yeddit.ui.theme.DarkPalette
+import com.example.yeddit.ui.theme.themed
 import android.content.Context
 import android.content.SharedPreferences
 import android.graphics.ImageDecoder
@@ -82,5 +84,5 @@ fun UriImage(
     }
     val image = bitmap
     if (image != null) Image(image, description, modifier, contentScale = contentScale)
-    else Box(modifier.background(Color(0xFFF2E9E9)))
+    else Box(modifier.background(themed(Color(0xFFF2E9E9), DarkPalette.SurfaceRaised)))
 }

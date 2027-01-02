@@ -6,6 +6,14 @@ import androidx.lifecycle.ViewModel
 import com.example.yeddit.data.model.*
 import com.example.yeddit.data.repository.*
 import java.util.UUID
+// A post that is not shared yet
+data class PostDraft(
+    val content: String = "",
+    val tags: List<String> = emptyList(),
+    val commentsEnabled: Boolean = true,
+    val category: Category = Category.GENERAL,
+    val imageUri: String? = null
+)
 class FeedViewModel : ViewModel() {
     private val postRepository = DemoRepositories.posts
     private val commentRepository = DemoRepositories.comments
@@ -13,6 +21,8 @@ class FeedViewModel : ViewModel() {
     var uiState by mutableStateOf(FeedUiState())
         private set
     init { refreshData() }
+    // Kept here so an unfinished post is still there after leaving the page
+    var draft by mutableStateOf(PostDraft())
     fun selectCategory(category: Category) { uiState = uiState.copy(selectedCategory = category) }
     fun search(query: String) { uiState = uiState.copy(search = query) }
     fun toggleLike(postId: String) { postRepository.toggleLike(postId); refreshData() }
@@ -33,13 +43,17 @@ class FeedViewModel : ViewModel() {
         if ((content.isBlank() && imageUri == null) || content.length > 2000) return false
         postRepository.addPost(Post(UUID.randomUUID().toString(), currentUser, "", content.trim(),
             if (category == Category.ALL) Category.GENERAL else category, "Şimdi", tags = tags.map { it.trim().removePrefix("#") }.filter { it.isNotBlank() }.distinct().take(3), commentsEnabled = commentsEnabled, imageUri = imageUri, authorSubtitle = "Kişisel hesabım"))
+        draft = PostDraft()
         uiState = uiState.copy(selectedCategory = Category.ALL, search = "")
         refreshData()
         return true
     }
+    private fun withCurrentName(author: User): User =
+        DemoRepositories.social.accountName(author.id)?.let { author.copy(displayName = it) } ?: author
     fun refreshData() {
-        val posts = postRepository.getPosts()
-        val comments = posts.associate { it.id to commentRepository.getComments(it.id) }
+        // Posts and comments show the current name of their author
+        val posts = postRepository.getPosts().map { it.copy(author = withCurrentName(it.author)) }
+        val comments = posts.associate { it.id to commentRepository.getComments(it.id).map { c -> c.copy(author = withCurrentName(c.author)) } }
         uiState = uiState.copy(posts = posts.map { it.copy(commentCount = comments[it.id].orEmpty().size) }, commentsByPostId = comments)
     }
 }

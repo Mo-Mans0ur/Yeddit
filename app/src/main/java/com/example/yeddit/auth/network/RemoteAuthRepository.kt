@@ -1,6 +1,7 @@
 
 package com.example.yeddit.auth.network
 
+import java.io.IOException
 import com.example.yeddit.auth.AuthRepository
 import com.example.yeddit.auth.session.SessionManager
 
@@ -82,6 +83,33 @@ class RemoteAuthRepository(
 
         return response.isSuccessful &&
                 response.body()?.success == true
+    }
+
+    // Returns false when the current password is wrong.
+    // Any other server answer is treated as a connection problem.
+    suspend fun changePassword(
+        email: String,
+        currentPassword: String,
+        newPassword: String
+    ): Boolean {
+
+        val response = authApiService.changePassword(
+            ChangePasswordRequest(
+                email = email.trim(),
+                currentPassword = currentPassword,
+                newPassword = newPassword
+            )
+        )
+
+        if (response.code() == 401) {
+            return false
+        }
+
+        if (!response.isSuccessful || response.body()?.success != true) {
+            throw IOException("Password was not changed: ${response.code()}")
+        }
+
+        return true
     }
 
     // Authenticate using simulated Google Sign-In

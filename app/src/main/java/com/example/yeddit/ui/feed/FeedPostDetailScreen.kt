@@ -46,7 +46,7 @@ fun FeedPostDetailScreen(post: Post, comments: List<Comment>, onBack: () -> Unit
         Surface(color = ForumWhite) {
             Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(12.dp)) {
                 if (post.commentsEnabled) {
-                    if (onReply != null) Button(onClick = onReply, modifier = Modifier.fillMaxWidth()) { Text(com.example.yeddit.auth.appText("Reply", "Yanıt ver")) }
+                    if (onReply != null) Button(onClick = onReply, colors = forumButtonColors(), modifier = Modifier.fillMaxWidth()) { Text(com.example.yeddit.auth.appText("Reply", "Yanıt ver")) }
                     else key(post.id) { CommentInput(onSend) }
                 }
                 else Text(com.example.yeddit.auth.appText("Comments are disabled for this post.", "Bu gönderiye yorum yapma kapalı."))

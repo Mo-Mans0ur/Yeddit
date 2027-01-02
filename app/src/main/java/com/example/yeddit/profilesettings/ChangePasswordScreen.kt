@@ -1,5 +1,10 @@
 package com.example.yeddit.profilesettings
 
+import com.example.yeddit.AppButton
+import com.example.yeddit.AppSurface
+import kotlinx.coroutines.launch
+import androidx.compose.ui.platform.LocalContext
+import android.widget.Toast
 import com.example.yeddit.auth.appText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -23,13 +28,18 @@ import com.example.yeddit.LogoBar
 @Composable
 fun ChangePasswordScreen(
     onBackClick: () -> Unit = {},
-    onConfirmClick: (currentPassword: String, newPassword: String) -> Unit = { _, _ -> },
+    // Returns an error message, or null when the password was changed
+    onConfirm: suspend (currentPassword: String, newPassword: String) -> String? = { _, _ -> null },
     modifier: Modifier = Modifier
 ) {
     var currentPassword by rememberSaveable { mutableStateOf("") }
     var newPassword by rememberSaveable { mutableStateOf("") }
     var repeatPassword by rememberSaveable { mutableStateOf("") }
     var errorMessage by rememberSaveable { mutableStateOf<String?>(null) }
+    var isSaving by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val changedMessage = appText("Your password was changed.", "Şifren değiştirildi.")
 
     Column(
         modifier = modifier
@@ -86,12 +96,23 @@ fun ChangePasswordScreen(
                     if (error != null) {
                         errorMessage = error
                     } else {
-                        onConfirmClick(currentPassword, newPassword)
+                        isSaving = true
+                        scope.launch {
+                            val result = onConfirm(currentPassword, newPassword)
+                            isSaving = false
+                            if (result != null) {
+                                errorMessage = result
+                            } else {
+                                Toast.makeText(context, changedMessage, Toast.LENGTH_SHORT).show()
+                                onBackClick()
+                            }
+                        }
                     }
                 },
+                enabled = !isSaving,
                 shape = RoundedCornerShape(10.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = AppAccent,
+                    containerColor = AppButton,
                     contentColor = Color.White
                 ),
                 modifier = Modifier
@@ -128,8 +149,8 @@ private fun PasswordInput(
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
         shape = RoundedCornerShape(14.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = Color.White,
-            unfocusedContainerColor = Color.White,
+            focusedContainerColor = AppSurface,
+            unfocusedContainerColor = AppSurface,
             focusedBorderColor = AppAccent,
             unfocusedBorderColor = Color.Transparent,
             cursorColor = AppAccent

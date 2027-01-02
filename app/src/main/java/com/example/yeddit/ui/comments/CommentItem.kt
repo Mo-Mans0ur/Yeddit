@@ -1,4 +1,5 @@
 package com.example.yeddit.ui.comments
+import com.example.yeddit.ui.feed.components.ForumWhite
 import com.example.yeddit.ui.feed.components.ForumAvatar
 import com.example.yeddit.ui.photos.UriImage
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -11,7 +12,6 @@ import com.example.yeddit.auth.appText
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.graphics.Color
 import com.example.yeddit.ui.feed.components.ForumWine
 
 import androidx.compose.foundation.layout.Arrangement
@@ -39,7 +39,7 @@ fun CommentItem(comment: Comment, modifier: Modifier = Modifier, onSave: (() -> 
     highlighted: Boolean = false) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = Color.White,
+        color = ForumWhite,
         border = if (highlighted) BorderStroke(1.5.dp, ForumWine) else null,
         shape = MaterialTheme.shapes.medium
     ) {

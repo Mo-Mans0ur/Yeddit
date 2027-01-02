@@ -1,5 +1,9 @@
 package com.example.yeddit.profilesettings
 
+import com.example.yeddit.ui.theme.DarkPalette
+import com.example.yeddit.ui.theme.themed
+import com.example.yeddit.AppButton
+import com.example.yeddit.AppSurface
 import com.example.yeddit.auth.appText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -76,7 +80,7 @@ private fun NotificationRow(
 ) {
     Card(
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = AppSurface),
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 20.dp)
@@ -100,10 +104,10 @@ private fun NotificationRow(
                 checked = checked,
                 onCheckedChange = onCheckedChange,
                 colors = SwitchDefaults.colors(
-                    checkedTrackColor = AppAccent,
+                    checkedTrackColor = AppButton,
                     checkedThumbColor = Color.White,
-                    checkedBorderColor = AppAccent,
-                    uncheckedTrackColor = Color(0xFFBDBDBD),
+                    checkedBorderColor = AppButton,
+                    uncheckedTrackColor = themed(Color(0xFFBDBDBD), DarkPalette.SurfaceRaised),
                     uncheckedThumbColor = Color.White,
                     uncheckedBorderColor = Color.Transparent
                 )

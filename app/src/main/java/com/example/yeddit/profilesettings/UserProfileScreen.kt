@@ -1,5 +1,12 @@
 package com.example.yeddit.profilesettings
 
+import com.example.yeddit.ui.theme.DarkPalette
+import com.example.yeddit.ui.theme.themed
+import com.example.yeddit.AppButton
+import com.example.yeddit.AppSurface
+import com.example.yeddit.R
+import com.example.yeddit.BackButtonArrow
+import com.example.yeddit.BackButtonRed
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -9,8 +16,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -68,10 +73,10 @@ fun UserProfileScreen(
     // Top bar from the Figma profile frame: back button and "Profil"
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(
-            Modifier.size(36.dp).clip(CircleShape).background(AppAccent).clickable(onClick = onBack),
+            Modifier.size(36.dp).clip(CircleShape).background(BackButtonRed).clickable(onClick = onBack),
             contentAlignment = Alignment.Center
         ) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, appText("Back", "Geri"), tint = Color.White, modifier = Modifier.size(18.dp))
+            Icon(painterResource(R.drawable.campus_ic_chevron_left), appText("Back", "Geri"), tint = BackButtonArrow, modifier = Modifier.size(22.dp))
         }
         Spacer(Modifier.width(10.dp))
         Text(appText("Profile", "Profil"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -93,7 +98,7 @@ fun UserProfileScreen(
                 Surface(
                     onClick = onToggleFollow,
                     shape = RoundedCornerShape(50),
-                    color = AppAccent,
+                    color = AppButton,
                     border = null
                 ) {
                     Text(label, color = Color.White,
@@ -113,7 +118,7 @@ fun UserProfileScreen(
                             appText("Follows you", "Seni takip ediyor"),
                             style = MaterialTheme.typography.labelSmall,
                             color = AppAccent,
-                            modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(Color(0xFFF8E3E8)).padding(horizontal = 6.dp, vertical = 2.dp)
+                            modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(themed(Color(0xFFF8E3E8), DarkPalette.Chip)).padding(horizontal = 6.dp, vertical = 2.dp)
                         )
                     }
                 }
@@ -177,7 +182,7 @@ fun UserProfileScreen(
 private fun Header(profile: UserProfile) {
     val avatarSize = 88.dp
     Box(Modifier.fillMaxWidth()) {
-        Box(Modifier.fillMaxWidth().height(130.dp).background(AppAccent)) {
+        Box(Modifier.fillMaxWidth().height(130.dp).background(AppButton)) {
             // Photo picked on this phone first, then the sample cover
             val picked = ProfilePhotos.cover(profile.id)
             if (picked != null) UriImage(picked, null, Modifier.fillMaxSize())
@@ -197,7 +202,7 @@ private fun Header(profile: UserProfile) {
 @Composable
 private fun Stats(isClub: Boolean, followers: Int, following: Int, onFollowers: () -> Unit, onFollowing: () -> Unit, modifier: Modifier) {
     val shape = RoundedCornerShape(8.dp)
-    Row(modifier.width(IntrinsicSize.Max).height(IntrinsicSize.Min).clip(shape).background(Color.White).border(1.dp, AppAccent, shape)) {
+    Row(modifier.width(IntrinsicSize.Max).height(IntrinsicSize.Min).clip(shape).background(AppSurface).border(1.dp, AppAccent, shape)) {
         StatItem(followers, if (isClub) appText("Members", "Üye") else appText("Followers", "Takipçi"), onFollowers, Modifier.weight(1f))
         if (!isClub) {
             Box(Modifier.fillMaxHeight().width(1.dp).background(AppAccent))

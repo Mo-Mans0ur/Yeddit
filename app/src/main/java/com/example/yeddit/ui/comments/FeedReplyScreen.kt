@@ -26,7 +26,7 @@ import com.example.yeddit.data.model.User
 import com.example.yeddit.ui.feed.components.*
 
 @Composable
-fun FeedReplyScreen(post: Post, user: User, onBack: () -> Unit, onLike: () -> Unit, onSend: (String, String?) -> Unit, replyTo: Comment? = null) {
+fun FeedReplyScreen(post: Post, user: User, onBack: () -> Unit, onLike: () -> Unit, onSend: (String, String?) -> Unit, replyTo: Comment? = null, onSave: () -> Unit = {}) {
     var content by rememberSaveable(post.id, replyTo?.id) { mutableStateOf("") }
     var imageUri by rememberSaveable(post.id, replyTo?.id) { mutableStateOf<String?>(null) }
     var showGallery by rememberSaveable { mutableStateOf(false) }
@@ -47,7 +47,7 @@ fun FeedReplyScreen(post: Post, user: User, onBack: () -> Unit, onLike: () -> Un
                 Spacer(Modifier.width(5.dp)); Text(if (replyTo != null) appText("Your reply will appear under this comment.", "Yanıtın bu yorumun altında görünecek.")
                     else appText("Your reply will appear under this post.", "Yanıtın bu gönderinin altında görünecek."), color = ForumMuted, fontSize = 11.sp)
             }
-            Button(onClick = { onSend(content.trim(), imageUri) }, enabled = post.commentsEnabled && (content.isNotBlank() || imageUri != null), shape = CircleShape, modifier = Modifier.fillMaxWidth().height(49.dp)) {
+            Button(onClick = { onSend(content.trim(), imageUri) }, enabled = post.commentsEnabled && (content.isNotBlank() || imageUri != null), shape = CircleShape, colors = forumButtonColors(), modifier = Modifier.fillMaxWidth().height(49.dp)) {
                 Text(appText("Reply", "Yanıtla"), fontWeight = FontWeight.Medium); Spacer(Modifier.width(8.dp)); ForumIcon(R.drawable.yeddit_ic_send, null, tint = Color.White)
             }
         }
@@ -55,7 +55,7 @@ fun FeedReplyScreen(post: Post, user: User, onBack: () -> Unit, onLike: () -> Un
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(15.dp)) {
             // Shows what is being answered: the comment, or the post itself
             if (replyTo != null) CommentItem(replyTo)
-            else PostCard(post, onLike, {}, onPostClick = {}, expanded = true, showTags = false)
+            else PostCard(post, onLike, {}, onPostClick = {}, expanded = true, showTags = false, onSaveClick = onSave)
             val target = replyTo?.author?.displayName ?: post.author.displayName
             Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 VerticalDivider(Modifier.height(32.dp), color = ForumRose)

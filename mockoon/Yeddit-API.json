@@ -383,6 +383,106 @@
       "streamingInterval": 0
     },
     {
+      "uuid": "041289b7-de44-408a-bfb8-549d25792f52",
+      "type": "http",
+      "documentation": "",
+      "method": "post",
+      "endpoint": "auth/change-password",
+      "responses": [
+        {
+          "uuid": "e7314674-649c-4205-9413-9d57f884189d",
+          "body": "{\n  \"success\": false,\n  \"message\": \"New password must be at least 6 characters\"\n}",
+          "latency": 0,
+          "statusCode": 400,
+          "label": "",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "newPassword",
+              "value": "^.{6,}$",
+              "invert": true,
+              "operator": "regex"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "eda541d1-9566-488f-a68d-a492355857c1",
+          "body": "{{#each (dataRaw 'users')}}{{#if (eq (lowercase this.email) (lowercase (bodyRaw 'email')))}}{{#if (eq this.password (bodyRaw 'currentPassword'))}}{{setData 'set' 'users' (concat @index '.password') (bodyRaw 'newPassword')}}{{/if}}{{/if}}{{/each}}\n{\n  \"success\": true,\n  \"message\": \"Password changed successfully\"\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "templating",
+              "modifier": "{{#each (dataRaw 'users')}}{{#if (eq (lowercase this.email) (lowercase (bodyRaw 'email')))}}{{#if (eq this.password (bodyRaw 'currentPassword'))}}1{{/if}}{{/if}}{{/each}}",
+              "value": "^1+$",
+              "invert": false,
+              "operator": "regex"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "d179fac4-f474-4f5b-83f9-22c7010a689c",
+          "body": "{\n  \"success\": false,\n  \"message\": \"Current password is not correct\"\n}",
+          "latency": 0,
+          "statusCode": 401,
+          "label": "",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
       "uuid": "834c9b4c-68ad-4c53-a3e1-4970a562ef7c",
       "type": "http",
       "documentation": "",
@@ -565,6 +665,10 @@
     {
       "type": "route",
       "uuid": "0482c56c-c5b4-4058-a715-5177a0fea10f"
+    },
+    {
+      "type": "route",
+      "uuid": "041289b7-de44-408a-bfb8-549d25792f52"
     },
     {
       "type": "route",

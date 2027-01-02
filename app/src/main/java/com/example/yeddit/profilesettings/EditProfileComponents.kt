@@ -1,5 +1,9 @@
 package com.example.yeddit.profilesettings
 
+import com.example.yeddit.ui.theme.DarkPalette
+import com.example.yeddit.ui.theme.themed
+import com.example.yeddit.AppButton
+import com.example.yeddit.AppSurface
 import com.example.yeddit.auth.appText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -18,7 +22,7 @@ import com.example.yeddit.AppAccent
 import com.example.yeddit.AppBackground
 import com.example.yeddit.LogoBar
 
-internal val EditMutedText = Color(0xFF8A7F80)
+internal val EditMutedText get() = themed(Color(0xFF8A7F80), DarkPalette.TextMuted)
 
 @Composable
 internal fun EditScaffold(
@@ -65,8 +69,8 @@ internal fun EditRoundedField(
         readOnly = readOnly,
         shape = RoundedCornerShape(14.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = Color.White,
-            unfocusedContainerColor = Color.White,
+            focusedContainerColor = AppSurface,
+            unfocusedContainerColor = AppSurface,
             focusedBorderColor = AppAccent,
             unfocusedBorderColor = Color.Transparent,
             cursorColor = AppAccent
@@ -99,7 +103,7 @@ internal fun EditPrimaryButton(
         onClick = onClick,
         shape = RoundedCornerShape(10.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = AppAccent,
+            containerColor = AppButton,
             contentColor = Color.White
         ),
         modifier = modifier.height(48.dp)
@@ -134,7 +138,7 @@ internal fun EditProfileRow(
     Card(
         onClick = onClick,
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = AppSurface),
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 20.dp)
@@ -177,6 +181,8 @@ internal fun localizedError(message: String): String = appText(
         message == "Enter your current password" -> "Mevcut şifreni gir"
         message.startsWith("New password must be at least") -> "Yeni şifre en az 6 karakter olmalı"
         message.startsWith("New password must be different") -> "Yeni şifre eskisinden farklı olmalı"
+        message == "Current password is not correct" -> "Mevcut şifre yanlış"
+        message == "Could not connect to the server" -> "Sunucuya bağlanılamadı. Lütfen tekrar dene."
         message == "Passwords do not match" -> "Şifreler eşleşmiyor"
         message.startsWith("Unable to save") -> "Değişiklikler kaydedilemedi. Tekrar dene."
         else -> message

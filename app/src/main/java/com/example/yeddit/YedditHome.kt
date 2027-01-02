@@ -65,16 +65,28 @@ private enum class HomeScreen { FEED, EVENTS, PROFILE, SAVED, NOTIFICATIONS, SET
 @Composable
 fun YedditHome(onLogout: () -> Unit) {
     var screen by rememberSaveable { mutableStateOf(HomeScreen.FEED) }
-    var settingsReturnScreen by rememberSaveable { mutableStateOf(HomeScreen.FEED) }
+    // Screens under the current one. Settings, saved, notifications and events opened
+    // from another screen go back to where they were opened.
+    var previousScreens by rememberSaveable { mutableStateOf(emptyList<HomeScreen>()) }
 
-    fun openSettings() {
-        settingsReturnScreen = screen
-        screen = HomeScreen.SETTINGS
+    fun openOnTop(target: HomeScreen) {
+        previousScreens = previousScreens + screen
+        screen = target
     }
+
+    // Used by the bottom bar, which starts from a main page again
+    fun openTab(target: HomeScreen) {
+        previousScreens = emptyList()
+        screen = target
+    }
+
+    fun openSettings() = openOnTop(HomeScreen.SETTINGS)
     // Which page of the feed to open ("feed", "search", "create") when coming
     // back from another module through the bottom bar
     var feedPage by rememberSaveable { mutableStateOf("feed") }
     var openEventId by rememberSaveable { mutableStateOf<String?>(null) }
+    // True when the event was opened from search or a notification, not from the events page
+    var eventFromOutside by rememberSaveable { mutableStateOf(false) }
 
     val feedViewModel: FeedViewModel = viewModel()
     val eventsViewModel: EventsViewModel = viewModel()
@@ -85,7 +97,30 @@ fun YedditHome(onLogout: () -> Unit) {
     fun openFeed(page: String) {
         feedPage = page
         feedVisit++
-        screen = HomeScreen.FEED
+        openTab(HomeScreen.FEED)
+    }
+
+    fun goBack() {
+        val previous = previousScreens.lastOrNull()
+        if (previous == null) openFeed("feed")
+        else {
+            previousScreens = previousScreens.dropLast(1)
+            screen = previous
+        }
+    }
+
+    fun openEventFromOutside(eventId: String) {
+        openEventId = eventId
+        eventFromOutside = true
+        openOnTop(HomeScreen.EVENTS)
+    }
+
+    fun closeEvent() {
+        openEventId = null
+        if (eventFromOutside) {
+            eventFromOutside = false
+            goBack()
+        }
     }
 
     // Saved photos and profile of the logged-in account
@@ -97,7 +132,9 @@ fun YedditHome(onLogout: () -> Unit) {
             social.updateAccount(LocalProfileRepository(context).getProfile(user).toUserProfile())
         }
     }
-    social.version.intValue // recompose after follow / unfollow
+    // Recompose after follow / unfollow, and show a changed profile name in posts and comments
+    val socialVersion = social.version.intValue
+    LaunchedEffect(socialVersion) { feedViewModel.refreshData() }
 
     val me = feedViewModel.currentUser.id
     val eventsState by eventsViewModel.uiState.collectAsState()
@@ -120,7 +157,7 @@ fun YedditHome(onLogout: () -> Unit) {
     fun openProfile(userId: String) {
         if (userId == me) {
             profileStack = emptyList()
-            screen = HomeScreen.PROFILE
+            openTab(HomeScreen.PROFILE)
         } else {
             profileStack = profileStack + userId
         }
@@ -197,14 +234,14 @@ fun YedditHome(onLogout: () -> Unit) {
             HomeScreen.FEED -> FeedScreen(
                 viewModel = feedViewModel,
                 startPage = feedPage,
-                onEvents = { screen = HomeScreen.EVENTS },
-                onProfile = { screen = HomeScreen.PROFILE },
+                onEvents = { openTab(HomeScreen.EVENTS) },
+                onProfile = { openTab(HomeScreen.PROFILE) },
                 onSettings = { openSettings() },
-                onBookmarks = { screen = HomeScreen.SAVED },
-                onNotifications = { screen = HomeScreen.NOTIFICATIONS },
+                onBookmarks = { openOnTop(HomeScreen.SAVED) },
+                onNotifications = { openOnTop(HomeScreen.NOTIFICATIONS) },
                 hasUnread = hasUnread,
                 events = eventsState.events,
-                onOpenEvent = { openEventId = it; screen = HomeScreen.EVENTS },
+                onOpenEvent = { openEventFromOutside(it) },
                 onOpenProfile = { openProfile(it) }
             )
 
@@ -212,11 +249,11 @@ fun YedditHome(onLogout: () -> Unit) {
                 BackHandler(enabled = openEventId == null) { openFeed("feed") }
                 val eventId = openEventId
                 if (eventId != null) {
-                    BackHandler { openEventId = null }
+                    BackHandler { closeEvent() }
                     EventDetailScreen(
                         eventId = eventId,
                         viewModel = eventsViewModel,
-                        onBack = { openEventId = null },
+                        onBack = { closeEvent() },
                         modifier = Modifier.statusBarsPadding()
                     )
                 } else {
@@ -225,8 +262,9 @@ fun YedditHome(onLogout: () -> Unit) {
                             YedditHeader(
                                 title = "", // no title in Figma
                                 onSettingsClick = { openSettings() },
-                                onBookmarkClick = { screen = HomeScreen.SAVED },
-                                onNotificationsClick = { screen = HomeScreen.NOTIFICATIONS }
+                                hasUnread = hasUnread,
+                                onBookmarkClick = { openOnTop(HomeScreen.SAVED) },
+                                onNotificationsClick = { openOnTop(HomeScreen.NOTIFICATIONS) }
                             )
                             EventsScreen(
                                 onEventClick = { openEventId = it.id },
@@ -240,7 +278,7 @@ fun YedditHome(onLogout: () -> Unit) {
                             onSelect = { route ->
                                 when (route) {
                                     "events" -> Unit
-                                    "profile" -> screen = HomeScreen.PROFILE
+                                    "profile" -> openTab(HomeScreen.PROFILE)
                                     else -> openFeed(route)
                                 }
                             },
@@ -251,34 +289,35 @@ fun YedditHome(onLogout: () -> Unit) {
             }
 
             HomeScreen.SAVED -> CampusTheme {
-                BackHandler(enabled = openEventId == null) { openFeed("feed") }
+                BackHandler(enabled = openEventId == null) { goBack() }
                 val eventId = openEventId
                 if (eventId != null) {
-                    BackHandler { openEventId = null }
+                    BackHandler { closeEvent() }
                     EventDetailScreen(
                         eventId = eventId,
                         viewModel = eventsViewModel,
-                        onBack = { openEventId = null },
+                        onBack = { closeEvent() },
                         modifier = Modifier.statusBarsPadding()
                     )
                 } else {
                     SavedScreen(
                         eventsViewModel = eventsViewModel,
                         feedViewModel = feedViewModel,
-                        onBack = { openFeed("feed") },
+                        onBack = { goBack() },
+                        hasUnread = hasUnread,
                         onEventClick = { openEventId = it.id },
                         onOpenPost = { openPost(it) },
                         onOpenComment = { openComment(it) },
                         onOpenProfile = { openProfile(it) },
                         onSettings = { openSettings() },
-                        onNotifications = { screen = HomeScreen.NOTIFICATIONS },
+                        onNotifications = { openOnTop(HomeScreen.NOTIFICATIONS) },
                         modifier = Modifier.statusBarsPadding()
                     )
                 }
             }
 
             HomeScreen.NOTIFICATIONS -> CampusTheme {
-                BackHandler { openFeed("feed") }
+                BackHandler { goBack() }
                 NotificationsScreen(
                     notifications = notifications,
                     isRead = { NotificationCenter.isRead(me, it) },
@@ -287,25 +326,22 @@ fun YedditHome(onLogout: () -> Unit) {
                         val event = n.event
                         val postId = n.postId
                         when {
-                            event != null -> { openEventId = event.id; screen = HomeScreen.EVENTS }
+                            event != null -> openEventFromOutside(event.id)
                             postId != null -> openPost(postId, n.commentId.orEmpty())
                             n.actorId.isNotEmpty() -> openProfile(n.actorId)
                         }
                     },
                     onMarkAllRead = { notifications.forEach { NotificationCenter.markRead(me, it.id) } },
-                    onBack = { openFeed("feed") },
+                    onBack = { goBack() },
                     onSettings = { openSettings() },
-                    onBookmarks = { screen = HomeScreen.SAVED },
+                    onBookmarks = { openOnTop(HomeScreen.SAVED) },
                     modifier = Modifier.statusBarsPadding()
                 )
             }
 
             HomeScreen.PROFILE, HomeScreen.SETTINGS -> {
                 val startInSettings = screen == HomeScreen.SETTINGS
-                val onExit: () -> Unit = {
-                    if (startInSettings) screen = settingsReturnScreen
-                    else openFeed("feed")
-                }
+                val onExit: () -> Unit = { goBack() }
                 BackHandler(onBack = onExit)
                 ProfileSettingsNavHost(
                     onLogout = onLogout,
@@ -360,7 +396,7 @@ fun YedditHome(onLogout: () -> Unit) {
                             onSelect = { route ->
                                 when (route) {
                                     "profile" -> Unit
-                                    "events" -> screen = HomeScreen.EVENTS
+                                    "events" -> openTab(HomeScreen.EVENTS)
                                     else -> openFeed(route)
                                 }
                             },

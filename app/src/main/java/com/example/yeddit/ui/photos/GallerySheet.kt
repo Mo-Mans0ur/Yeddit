@@ -1,5 +1,8 @@
 package com.example.yeddit.ui.photos
 
+import com.example.yeddit.ui.theme.DarkPalette
+import com.example.yeddit.ui.theme.themed
+import com.example.yeddit.AppButton
 import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -96,13 +99,13 @@ fun GallerySheet(kind: GalleryKind, onDismiss: () -> Unit, onPicked: (String) ->
                             GalleryKind.AVATAR -> appText("Choose a profile photo", "Profil fotoğrafını seç")
                             GalleryKind.POST -> appText("Choose a photo", "Bir fotoğraf seç")
                         },
-                        fontSize = 13.sp, color = Color(0xFF8A7F80)
+                        fontSize = 13.sp, color = themed(Color(0xFF8A7F80), DarkPalette.TextMuted)
                     )
                 }
                 Button(
                     onClick = { selected?.let { onPicked(it.toUri(context)) } },
                     enabled = selected != null,
-                    colors = ButtonDefaults.buttonColors(containerColor = AppAccent, contentColor = Color.White)
+                    colors = ButtonDefaults.buttonColors(containerColor = AppButton, contentColor = Color.White)
                 ) { Text(appText("Use", "Kullan"), fontWeight = FontWeight.Bold) }
             }
             if (failed) Text(
@@ -120,7 +123,7 @@ fun GallerySheet(kind: GalleryKind, onDismiss: () -> Unit, onPicked: (String) ->
                 val ratio = if (kind == GalleryKind.COVER) 1.6f else 1f
                 item {
                     Column(
-                        Modifier.aspectRatio(ratio).clip(RoundedCornerShape(12.dp)).background(Color(0xFFF8E3E8))
+                        Modifier.aspectRatio(ratio).clip(RoundedCornerShape(12.dp)).background(themed(Color(0xFFF8E3E8), DarkPalette.Chip))
                             .clickable {
                                 phonePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                             }
@@ -144,7 +147,7 @@ fun GallerySheet(kind: GalleryKind, onDismiss: () -> Unit, onPicked: (String) ->
                         Image(painterResource(photo.resId), appText("Gallery photo", "Galeri fotoğrafı"),
                             Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                         if (isSelected) Box(
-                            Modifier.align(Alignment.TopEnd).padding(8.dp).size(24.dp).clip(CircleShape).background(AppAccent),
+                            Modifier.align(Alignment.TopEnd).padding(8.dp).size(24.dp).clip(CircleShape).background(AppButton),
                             contentAlignment = Alignment.Center
                         ) { Icon(Icons.Default.Check, null, tint = Color.White, modifier = Modifier.size(16.dp)) }
                     }

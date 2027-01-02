@@ -1,6 +1,7 @@
 
 package com.example.yeddit.auth
 
+import com.example.yeddit.auth.network.ChangePasswordRequest
 import com.example.yeddit.auth.network.AuthApiService
 import com.example.yeddit.auth.network.AuthResponse
 import com.example.yeddit.auth.network.AuthUser
@@ -70,6 +71,10 @@ class RemoteAuthRepositoryTest {
 
             return getApiResponse()
         }
+
+        override suspend fun changePassword(
+            request: ChangePasswordRequest
+        ): Response<AuthResponse> = getApiResponse()
 
         override suspend fun register(
             request: RegisterRequest

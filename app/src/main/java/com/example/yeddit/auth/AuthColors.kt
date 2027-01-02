@@ -1,39 +1,47 @@
 
 package com.example.yeddit.auth
 
+import com.example.yeddit.ui.theme.DarkPalette
+import com.example.yeddit.ui.theme.themed
 import androidx.compose.ui.graphics.Color
 
 object AuthColors {
 
     // Main authentication background
-    val Background = Color(0xFFF7F3F2)
+    val Background get() = themed(Color(0xFFF7F3F2), DarkPalette.Background)
 
     // Primary button background
-    val Primary = Color(0xFF7A2340)
+    val Primary get() = themed(Color(0xFF7A2340), DarkPalette.Button)
+
+    // Text and icons in the primary color
+    val PrimaryText get() = themed(Color(0xFF7A2340), DarkPalette.Accent)
+
+    // Headings of the registration, password and Google screens
+    val HeadingText get() = themed(Color(0xFF252326), DarkPalette.Text)
 
     // Secondary button background
-    val Surface = Color(0xFFFFFFFF)
+    val Surface get() = themed(Color(0xFFFFFFFF), DarkPalette.Surface)
 
     // Primary button text
     val OnPrimary = Color(0xFFFFFFFF)
 
     // Welcome screen footer
-    val FooterText = Color(0xFF6F6B72)
+    val FooterText get() = themed(Color(0xFF6F6B72), DarkPalette.TextMuted)
 
     // Supporting descriptions
-    val SupportingText = Color(0xFF777174)
+    val SupportingText get() = themed(Color(0xFF777174), DarkPalette.TextMuted)
 
     // Figma brand/bordo color
-    val BrandBordo = Color(0xFF8E2948)
+    val BrandBordo get() = themed(Color(0xFF8E2948), DarkPalette.Accent)
 
     // Language selector background
-    val LanguageBackground = Color(0xFFFFFFFF)
+    val LanguageBackground get() = themed(Color(0xFFFFFFFF), DarkPalette.Surface)
 
     // Language selector outer border
-    val LanguageBorder = Color(0xFFE8D9DD)
+    val LanguageBorder get() = themed(Color(0xFFE8D9DD), DarkPalette.Line)
 
     // Selected language background
-    val LanguageSelected = Color(0xFF7D2243)
+    val LanguageSelected get() = themed(Color(0xFF7D2243), DarkPalette.Button)
 
     // Unselected language background
     val LanguageUnselected = Color(0x00FFFFFF)
@@ -42,7 +50,7 @@ object AuthColors {
     val LanguageSelectedText = Color(0xFFFFFFFF)
 
     // Unselected language label
-    val LanguageUnselectedText = Color(0xFF70283B)
+    val LanguageUnselectedText get() = themed(Color(0xFF70283B), DarkPalette.Accent)
 
     // Secondary button drop shadow
     val ButtonShadow = Color(0xFF000000).copy(
@@ -50,35 +58,35 @@ object AuthColors {
     )
 
     // Authentication headings
-    val TitleText = Color(0xFF000000)
+    val TitleText get() = themed(Color(0xFF000000), DarkPalette.Text)
 
     // Input field labels
-    val FieldLabel = Color(0xFF000000)
+    val FieldLabel get() = themed(Color(0xFF000000), DarkPalette.Text)
 
     // Input field background
-    val InputBackground = Color(0xFFFFFFFF)
+    val InputBackground get() = themed(Color(0xFFFFFFFF), DarkPalette.Surface)
 
     // Text entered inside input fields
-    val InputText = Color(0xFF000000)
+    val InputText get() = themed(Color(0xFF000000), DarkPalette.Text)
 
     // Input cursor
-    val InputCursor = Primary
+    val InputCursor get() = PrimaryText
 
     // Clickable authentication links
-    val LinkText = BrandBordo
+    val LinkText get() = BrandBordo
 
     // Alternative authentication divider
-    val DividerLine = Color(0xFF8C8B8B)
+    val DividerLine get() = themed(Color(0xFF8C8B8B), DarkPalette.TextMuted)
 
     // Alternative divider text
-    val DividerText = Color(0xFF000000)
+    val DividerText get() = themed(Color(0xFF000000), DarkPalette.Text)
 
     // Validation and authentication errors
-    val ErrorText = Color(0xFFBA1A1A)
+    val ErrorText get() = themed(Color(0xFFBA1A1A), DarkPalette.Error)
 
     // Input focus indicator
-    val InputFocused = Primary
+    val InputFocused get() = PrimaryText
 
     // Disabled input background
-    val InputDisabled = Color(0xFFE8D9DD)
+    val InputDisabled get() = themed(Color(0xFFE8D9DD), DarkPalette.SurfaceRaised)
 }

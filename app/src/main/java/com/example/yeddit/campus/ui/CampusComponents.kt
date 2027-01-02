@@ -57,6 +57,7 @@ fun YedditHeader(
     modifier: Modifier = Modifier,
     savedOnly: Boolean = false,          // true = bookmark icon drawn filled
     notificationsOnly: Boolean = false,  // true = bell icon drawn filled
+    hasUnread: Boolean = false,          // dot on the bell
     onBack: (() -> Unit)? = null,
     onSettingsClick: () -> Unit = {},
     onBookmarkClick: () -> Unit = {},
@@ -100,14 +101,14 @@ fun YedditHeader(
                 onBookmarkClick
             )
             HeaderSeparator()
-            HeaderIcon(if (notificationsOnly) R.drawable.campus_ic_bell_filled else R.drawable.campus_ic_bell, appText("Notifications", "Bildirimler"), onNotificationsClick)
+            HeaderIcon(if (notificationsOnly) R.drawable.campus_ic_bell_filled else R.drawable.campus_ic_bell, appText("Notifications", "Bildirimler"), onNotificationsClick, showDot = hasUnread)
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(CampusColors.HeaderDivider))
     }
 }
 
 @Composable
-private fun HeaderIcon(@DrawableRes icon: Int, description: String, onClick: () -> Unit) {
+private fun HeaderIcon(@DrawableRes icon: Int, description: String, onClick: () -> Unit, showDot: Boolean = false) {
     Box(
         Modifier
             .size(width = 52.dp, height = 48.dp)
@@ -120,6 +121,10 @@ private fun HeaderIcon(@DrawableRes icon: Int, description: String, onClick: () 
             contentDescription = description,
             tint = CampusColors.Maroon,
             modifier = Modifier.size(27.dp)
+        )
+        if (showDot) Box(
+            Modifier.align(Alignment.TopEnd).padding(top = 9.dp, end = 11.dp).size(9.dp)
+                .clip(CircleShape).background(CampusColors.Maroon)
         )
     }
 }
@@ -138,7 +143,7 @@ fun DateBadge(date: LocalDate, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(10.dp))
-            .background(CampusColors.Maroon.copy(alpha = 0.92f))
+            .background(CampusColors.Button.copy(alpha = 0.92f))
             .padding(horizontal = 11.dp, vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -251,7 +256,7 @@ fun AttendeeDots(modifier: Modifier = Modifier) {
                     .size(20.dp)
                     .clip(CircleShape)
                     .background(color)
-                    .border(1.5.dp, Color.White, CircleShape)
+                    .border(1.5.dp, CampusColors.Surface, CircleShape)
             )
         }
     }
@@ -276,7 +281,7 @@ fun MaroonPillButton(
             )
         } else {
             ButtonDefaults.buttonColors(
-                containerColor = CampusColors.Maroon,
+                containerColor = CampusColors.Button,
                 contentColor = Color.White
             )
         },
@@ -299,7 +304,7 @@ fun CampusBottomBar(
             .width(257.dp)
             .height(48.dp)
             .clip(RoundedCornerShape(50))
-            .background(Color(0xFF721E2B))
+            .background(CampusColors.NavBar)
             .padding(horizontal = 22.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
@@ -322,7 +327,7 @@ fun CampusBottomBar(
             Modifier
                 .size(35.dp)
                 .clip(CircleShape)
-                .background(CampusColors.Maroon)
+                .background(CampusColors.Button)
                 .clickable { onSelect(CampusNavItem.CREATE) },
             contentAlignment = Alignment.Center
         ) {

@@ -5,7 +5,10 @@ object DemoRepositories {
     // The logged-in user from the session (no demo person / photo)
     val currentUser: User
         get() = SessionManager.instance.currentUser.value
-            ?.let { User("session-${it.id}", it.fullName) }
+            ?.let { user ->
+                val id = "session-${user.id}"
+                User(id, social.accountName(id) ?: user.fullName) // the name from Edit Profile, if changed
+            }
             ?: User("me", "Sen")
     val posts: PostRepository = InMemoryPostRepository { currentUser.id }
     val comments: CommentRepository = InMemoryCommentRepository { currentUser.id }
